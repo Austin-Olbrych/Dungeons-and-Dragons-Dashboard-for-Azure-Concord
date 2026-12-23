@@ -249,7 +249,15 @@ main.wrap.wide{max-width:1680px}
 .pc-conc{color:var(--info);font-weight:700}.pc-cond{color:var(--bad)}.pc-buff{color:var(--good)}
 @media (max-width:1279px){.party-rail{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.party-rail .rail-h{grid-column:1/-1}.party-rail .pm{margin:0}
   .hand-rail .cards{flex-direction:row;overflow-x:auto;gap:8px;padding:6px 2px 10px}.hand-rail .gcard{margin-top:0;min-width:200px;max-width:220px;transform:none}}
-@media (prefers-reduced-motion:reduce){.gcard{transition:none}}
+@keyframes deal{from{opacity:0;margin-top:-84px;transform:translate(-28px,-6px) rotate(-14deg) scale(.92)}60%{opacity:1}}
+@keyframes unroll{from{max-height:0;padding-top:0;padding-bottom:0}to{max-height:var(--mh,700px)}}
+.deckw:not(.shown).open .cards,.deckw:not(.shown):hover .cards{animation:unroll .38s ease-out backwards;overflow:hidden}
+@media (max-width:1279px){.deckw:not(.shown).open .cards,.deckw:not(.shown):hover .cards{--mh:260px}}
+@keyframes dealrow{from{opacity:0;transform:translateX(-40px) rotate(-6deg) scale(.94)}}
+.deckw:not(.shown).open .gcard,.deckw:not(.shown):hover .gcard{animation:deal .42s cubic-bezier(.2,.8,.25,1.08) backwards;animation-delay:calc(var(--j,0)*70ms)}
+.deckw:not(.shown) .gcard:first-child{animation-name:dealrow}
+@media (max-width:1279px){.deckw:not(.shown).open .gcard,.deckw:not(.shown):hover .gcard{animation-name:dealrow}}
+@media (prefers-reduced-motion:reduce){.gcard{transition:none}.deckw .gcard,.deckw .cards{animation:none!important}}
 /* item cards on Party/Loot */
 .igrid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}.igrid.mini{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
 .icard{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;border:2px solid var(--rc);border-radius:10px;background:var(--surface);padding:8px 6px;cursor:pointer;font:inherit;color:var(--ink);min-width:0}
@@ -468,6 +476,7 @@ body[data-page=shop] .panel{border-color:#e2c98f;box-shadow:0 2px 0 #ecd9ae}
 .nlog li.dmn{border-left:4px solid var(--ink);padding:8px 12px}
 @media (prefers-color-scheme:dark){.nlog li.th{background:color-mix(in srgb,var(--ca) 16%,var(--surface))}.nlog li.th b{color:color-mix(in srgb,var(--ca) 55%,white)}}
 .nico{width:20px;height:20px;flex:none}
+<div style="position:fixed;left:0;right:0;bottom:0;z-index:70;background:#7b3b5c;color:#fff;text-align:center;font:600 13px system-ui;padding:4px">Preview of the Encounter tab. The fight here is a test copy; everything else is the live party data.</div>
 body[data-page=house] .panel,body[data-page=house] .tile,body[data-page=house] .st,body[data-page=shop] .panel,body[data-page=shop] .tile,body[data-page=shop] .st{background:color-mix(in srgb,var(--surface) 93%,transparent)}
 body[data-page=shop] main :is(h2,h3,.sub,.empty,p),body[data-page=house] main :is(h2,h3,.sub,.empty,p){text-shadow:0 0 6px var(--bg),0 0 2px var(--bg)}
 body[data-page=shop] :is(.panel,.tile,.st) :is(h2,h3,.sub,.empty,p),body[data-page=house] :is(.panel,.tile,.st) :is(h2,h3,.sub,.empty,p){text-shadow:none}
@@ -476,7 +485,6 @@ body[data-page=shop] :is(.panel,.tile,.st) :is(h2,h3,.sub,.empty,p),body[data-pa
 .runp{border-top:4px solid var(--accent)}
 .routes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
 .route{display:flex;flex-direction:column;gap:3px;text-align:left;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface);color:var(--ink);cursor:pointer;font:inherit}
-<div style="position:fixed;left:0;right:0;bottom:0;z-index:70;background:#7b3b5c;color:#fff;text-align:center;font:600 13px system-ui;padding:4px">Preview of the Encounter tab. The fight here is a test copy; everything else is the live party data.</div>
 .route b{font-size:1.02rem}.route[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent)}
 .packl{list-style:none;margin:0;padding:0}.packl li{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}.packl li:first-child{border-top:0}
 .trk{display:flex;flex-direction:column;gap:6px;padding:6px 0 0}
@@ -1862,10 +1870,16 @@ function handOf(c){const G={start:[],hit:[],hurt:[],ally:[],keep:[]};
     else if((f.w==='reaction'&&f.s==='ally')||f.w==='aura')G.ally.push(x);else if(['reaction','damage','defense','save'].includes(f.w))G.hurt.push(x);else G.keep.push(x)}}
   for(const a of (c.dnd||{}).acts||[]){if(START_RX.test(a.d||''))G.start.push({name:a.n,t:a.d,kind:'note'})}
   return G}
+/* the hand rolls out once when a deck opens; later refreshes don't replay it */
+const SHOWN=new Set();
+function dealDone(k){const w=document.querySelector(`.deckw[data-deck="${k}"]`),n=w?w.querySelectorAll('.gcard').length:4;
+  setTimeout(()=>{const w=document.querySelector(`.deckw[data-deck="${k}"]`);if(w&&(HAND===k||w.matches(':hover'))){SHOWN.add(k);w.classList.add('shown')}},420+Math.min(n,8)*70)}
+document.addEventListener('pointerover',e=>{const w=e.target.closest&&e.target.closest('.deckw');if(!w||(e.relatedTarget&&w.contains(e.relatedTarget)))return;if(!SHOWN.has(w.dataset.deck))dealDone(w.dataset.deck)});
+document.addEventListener('pointerout',e=>{const w=e.target.closest&&e.target.closest('.deckw');if(!w||(e.relatedTarget&&w.contains(e.relatedTarget)))return;const k=w.dataset.deck;if(HAND!==k){SHOWN.delete(k);w.classList.remove('shown')}});
 function hand(c){const G=handOf(c),who=first(c.name),col=crestCol(c.id);
   return `<aside class="rail hand-rail" aria-label="${esc(who)}’s cards"><h3 class="rail-h">${esc(who)}’s hand</h3>${DECKS.map(([k,l,dc])=>{const cs=G[k],open=HAND===k;
-    return `<div class="deckw${open?' open':''}"><button class="deck" style="--dc:${dc}" data-act="ft-deck" data-k="${k}" aria-expanded="${open}"><b>${l}</b><span class="n">${cs.length}</span></button>
-      ${cs.length?`<div class="cards">${cs.map((x,j)=>{const K=KIND_COL[x.kind]||KIND_COL.note;const id=k+':'+j;return `<button class="gcard${HCARD===id?' big':''}" style="--bc:${K[0]};--cc:${col};--r:${((j%3)-1)*2}deg" data-act="ft-card" data-k="${id}"><span class="who">${esc(who)}</span><b>${esc(x.name)}</b><span class="tx">${esc(x.t)}</span><span class="kd">${esc(K[1])}</span></button>`}).join('')}</div>`:''}</div>`}).join('')}
+    return `<div class="deckw${open?' open':''}${SHOWN.has(k)?' shown':''}" data-deck="${k}" style="--mh:${Math.max(1,cs.length)*80+60}px"><button class="deck" style="--dc:${dc}" data-act="ft-deck" data-k="${k}" aria-expanded="${open}"><b>${l}</b><span class="n">${cs.length}</span></button>
+      ${cs.length?`<div class="cards">${cs.map((x,j)=>{const K=KIND_COL[x.kind]||KIND_COL.note;const id=k+':'+j;return `<button class="gcard${HCARD===id?' big':''}" style="--bc:${K[0]};--cc:${col};--r:${((j%3)-1)*2}deg;--j:${j}" data-act="ft-card" data-k="${id}"><span class="who">${esc(who)}</span><b>${esc(x.name)}</b><span class="tx">${esc(x.t)}</span><span class="kd">${esc(K[1])}</span></button>`}).join('')}</div>`:''}</div>`}).join('')}
     <div class="legend">${Object.values(KIND_COL).map(([c2,l])=>`<span style="--bc:${c2}">${l}</span>`).join('')}</div></aside>`}
 
 /* ---- the party rail ---- */
@@ -1928,7 +1942,7 @@ function ftClick(a,b){const v=b.dataset.v,k=b.dataset.k,id=b.dataset.id;const fo
     case 'ft-insp':FBUFF={to:new Set(),last:'used',conc:false,name:'Bardic Inspiration',text:'Add a d10 to one ability check, attack roll or save (or, as Magical Inspiration, to a spell’s damage or healing).'};render();break;
     case 'ft-bgo':{keepBuffForm();const B=FBUFF;if(!B.name){toast('Name the buff.',true);return}if(!B.to.size){toast('Pick who gets it.',true);return}
       FBUFF=false;STRIP=null;ftDo('buff_add',{name:B.name,text:B.text||'',to:[...B.to],last:B.last,conc:!!B.conc},B.name+' given');break}
-    case 'ft-deck':HAND=HAND===k?null:k;HCARD=null;render();break;
+    case 'ft-deck':HAND=HAND===k?null:k;HCARD=null;{const w=b.closest('.deckw'),hov=w&&w.matches(':hover');if(HAND){if(!SHOWN.has(k))dealDone(k)}else if(!hov)SHOWN.delete(k)}render();break;
     case 'ft-card':HCARD=HCARD===k?null:k;render();break;
     case 'ft-session':STRIP=null;act('dm_fight',{pin:PIN,fid:FIGHT_ID,op:'session'},'New session');break;
   }}
