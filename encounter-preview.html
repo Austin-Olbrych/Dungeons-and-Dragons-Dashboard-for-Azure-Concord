@@ -224,6 +224,34 @@ main.wrap.wide{max-width:1680px}
 .mseg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .bcols{display:grid;gap:12px;grid-template-columns:1fr}.bcols>*{min-width:0}.logrow .row{flex-wrap:wrap}.logrow .field{min-width:0}.logrow .field input,.logrow .field select{max-width:100%;box-sizing:border-box}@media (min-width:980px){.bcols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
 .follow{border:2px solid #d3ab50;border-radius:10px;padding:10px;background:color-mix(in srgb,#d3ab50 10%,var(--surface));display:flex;flex-direction:column;gap:8px}
+.flow{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.fsteps{list-style:none;margin:0;padding:0;display:flex;gap:6px;flex-wrap:wrap;counter-reset:s}
+.fsteps li{flex:1 1 0;min-width:96px}
+.fsteps li>span,.fsteps li>button{display:flex;align-items:center;gap:7px;width:100%;border:0;border-bottom:3px solid var(--line);background:none;padding:4px 2px 7px;font:600 .82rem var(--f-body,inherit);color:var(--muted);text-align:left}
+.fsteps li>button{cursor:pointer}
+.fsteps i{font-style:normal;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:2px solid currentColor;font-size:.75rem;flex:none}
+.fsteps li.now>span{color:var(--ink);border-bottom-color:var(--accent)}.fsteps li.now i{background:var(--accent);border-color:var(--accent);color:#fff}
+.fsteps li.done>*{color:var(--good);border-bottom-color:var(--good)}.fsteps li.done i{background:var(--good);border-color:var(--good);color:#fff}
+.fsteps li.done>button:hover{text-decoration:underline}
+.fbody{gap:10px}.fbody .row{flex-wrap:wrap}.fbody .field{min-width:0}.fbody .field input,.fbody .field select{max-width:100%;box-sizing:border-box}
+.fhint{margin:0;font-size:.98rem;color:var(--ink)}
+.fpick b{font:400 1.25rem var(--f-display)}
+.froll{align-items:end;gap:8px}.froll .field{width:150px}.froll .field input{font-size:1.25rem;padding:8px 10px}
+.btn.fbig{padding:10px 18px;font-size:1.02rem}.flow .lnk.fundo{align-self:flex-start;font-size:.85rem}
+.fverd{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg)}
+.fverd>div:first-child{flex:1;display:flex;flex-direction:column}.fverd b{font:400 1.2rem var(--f-display)}
+.fverd.good{background:var(--good-bg);border-color:var(--good)}.fverd.good>div:first-child b{color:var(--good)}
+.fverd.bad{background:var(--bad-bg);border-color:var(--bad)}.fverd.bad>div:first-child b{color:var(--bad)}
+.fnum{display:flex;flex-direction:column;align-items:flex-end}.fnum b.n{font:700 1.7rem var(--f-mono,monospace);color:var(--ink)}
+.ftiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+.ftile{display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid var(--line);border-left:5px solid var(--bc);border-radius:9px;background:#fffaf0;color:#2b2418;padding:7px 10px;cursor:pointer;font:inherit;min-width:0}
+.ftile b{font-size:.92rem;overflow-wrap:anywhere}.ftile span{font-size:.72rem;color:#7a705e;text-transform:uppercase;letter-spacing:.05em}
+.ftile:hover,.ftile.on{box-shadow:0 0 0 2px var(--bc)}
+.ftiles.atk .ftile{padding:10px 12px}.ftiles.atk .ftile b{font:400 1.08rem var(--f-display)}
+.ftdetail{border:2px solid var(--bc);border-radius:10px;background:#fffaf0;color:#2b2418;padding:8px 12px}.ftdetail p{margin:4px 0 0}
+.abseg button{min-width:44px}
+.fdone{border:1px solid var(--good);background:var(--good-bg);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}.fdone b{color:var(--good)}
+.ddb{margin:0;border-left:3px solid var(--accent);padding-left:8px}
 .know{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);display:flex;flex-direction:column;gap:8px;min-width:0}
 .acbox{display:flex;flex-direction:column}.acbox b{font:400 1.5rem var(--f-display);color:var(--accent)}
 .btn.good{border-color:var(--good);color:var(--good)}.btn.bad{border-color:var(--bad);color:var(--bad)}
@@ -448,6 +476,7 @@ body[data-page=shop] .panel{border-color:#e2c98f;box-shadow:0 2px 0 #ecd9ae}
 @media (prefers-color-scheme:dark){
   body[data-page=char]{--accent:color-mix(in srgb,var(--ca) 62%,white);background:radial-gradient(ellipse 90% 60% at 85% 0,color-mix(in srgb,var(--ca) 30%,transparent),transparent 70%) fixed,linear-gradient(180deg,color-mix(in srgb,var(--cd) 45%,var(--bg)),var(--bg) 900px) fixed}
   body[data-page=char] #bgart{opacity:.2}
+<div style="position:fixed;left:0;right:0;bottom:0;z-index:70;background:#7b3b5c;color:#fff;text-align:center;font:600 13px system-ui;padding:4px">Preview of the Encounter tab. The fight here is a test copy; everything else is the live party data.</div>
   body[data-page=char] .sh-head h2{color:color-mix(in srgb,var(--ca) 55%,white)}
   body[data-page=char] .art .hole{fill:var(--bg)}
   body[data-page=char] .fig{background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--ca) 25%,transparent),transparent 70%)}
@@ -476,7 +505,6 @@ body[data-page=shop] .panel{border-color:#e2c98f;box-shadow:0 2px 0 #ecd9ae}
 .nlog li.dmn{border-left:4px solid var(--ink);padding:8px 12px}
 @media (prefers-color-scheme:dark){.nlog li.th{background:color-mix(in srgb,var(--ca) 16%,var(--surface))}.nlog li.th b{color:color-mix(in srgb,var(--ca) 55%,white)}}
 .nico{width:20px;height:20px;flex:none}
-<div style="position:fixed;left:0;right:0;bottom:0;z-index:70;background:#7b3b5c;color:#fff;text-align:center;font:600 13px system-ui;padding:4px">Preview of the Encounter tab. The fight here is a test copy; everything else is the live party data.</div>
 body[data-page=house] .panel,body[data-page=house] .tile,body[data-page=house] .st,body[data-page=shop] .panel,body[data-page=shop] .tile,body[data-page=shop] .st{background:color-mix(in srgb,var(--surface) 93%,transparent)}
 body[data-page=shop] main :is(h2,h3,.sub,.empty,p),body[data-page=house] main :is(h2,h3,.sub,.empty,p){text-shadow:0 0 6px var(--bg),0 0 2px var(--bg)}
 body[data-page=shop] :is(.panel,.tile,.st) :is(h2,h3,.sub,.empty,p),body[data-page=house] :is(.panel,.tile,.st) :is(h2,h3,.sub,.empty,p){text-shadow:none}
@@ -1584,7 +1612,7 @@ function pinForm(err){return `<div class="stack" style="max-width:420px"><h2 sty
   <form id="pinform" class="panel stack" style="gap:8px"><label class="field"><span class="lbl">PIN</span><input type="password" id="pin" autocomplete="current-password" required></label>${err?`<p class="warn" style="margin:0">${esc(err)}</p>`:''}<div class="row"><button class="btn primary" type="submit">Unlock</button><button class="btn" type="button" data-act="switch">Back</button></div></form></div>`}
 
 /* ---------- encounter reminders ---------- */
-const EQ={mode:'attacked',kind:'melee',ab:'dex',magic:true,dmg:'slashing',close:true,seven:true,you:new Set(),tgt:new Set(),aura:new Set()};
+const EQ={mode:'attacked',kind:'melee',ab:'dex',magic:false,dmg:'slashing',close:true,seven:true,you:new Set(),tgt:new Set(),aura:new Set()};
 const DMG=['bludgeoning','piercing','slashing','fire','cold','lightning','thunder','acid','poison','necrotic','radiant','psychic','force'];
 const YOU_C=[['prone','Prone'],['restrained','Restrained'],['blinded','Blinded'],['poisoned','Poisoned'],['frightened','Frightened'],['invisible','Invisible'],['dodging','Dodging'],['incap','Stunned, paralyzed or unconscious']];
 const TGT_C=[['prone','Prone'],['restrained','Restrained'],['blinded','Blinded'],['incap','Stunned, paralyzed or unconscious'],['invisible','Invisible'],['dodging','Dodging']];
@@ -1614,7 +1642,8 @@ function encAnalyze(c){
       if(f.t==='reduce'&&!/bludg|pierc|slash/.test(EQ.dmg))continue;R.dmg.push([{resist:'Resistant: take half',immune:'Immune: take none',vuln:'Vulnerable: take double',absorb:'Absorb it: heal instead',reduce:'Reduce it by '+(f.v||'?')}[f.t]||f.t,e.name])}
   }else if(EQ.mode==='attacking'){
     const ranged=k==='ranged'||(k==='spell'&&!close);
-    if(T.has('prone'))(close&&!ranged?R.adv:R.dis).push(close&&!ranged?'Target is prone and you’re within 5 ft':'Target is prone and you’re at range');
+    if(T.has('prone'))(k==='melee'?R.adv:R.dis).push(k==='melee'?'Target is prone and you’re within 5 ft':'Target is prone and you’re at range');
+    if(k!=='melee'&&close)R.dis.push('Ranged attack with an enemy within 5 ft of you');
     if(T.has('restrained'))R.adv.push('Target is restrained');
     if(T.has('blinded'))R.adv.push('Target is blinded');
     if(T.has('incap')){R.adv.push('Target is stunned, paralyzed or unconscious');if(close)R.alarms.push('A hit from within 5 ft is a critical hit if the target is paralyzed or unconscious.')}
@@ -1821,33 +1850,6 @@ function board(c){const F=FT(),foes=F.foes||[],lore=F.lore||{};
   const modes=[['atk','I’m attacking it'],['spell','I made it save'],['hitme','It’s attacking me'],['saveme','It made me save']];
   const seg=`<div class="seg mseg">${modes.map(([k,l])=>`<button data-act="ft-mode" data-v="${k}" aria-pressed="${FMODE===k}">${l}</button>`).join('')}</div>`;
   EQ.mode=FMODE==='hitme'?'attacked':FMODE==='saveme'?'save':'attacking';
-  const helper=FMODE==='spell'?'':encounter(c,true);
-  const dmgSel=(id,req)=>`<select id="${id}" aria-label="Damage type"><option value="">${req?'Damage type… (required)':'Damage type (if any)'}</option>${DMG.map(d=>`<option${d===FDMG?' selected':''}>${d}</option>`).join('')}</select>`;
-  const halfRow=`<div class="row" style="gap:6px"><span class="lbl">If it deals damage</span><span class="sub">Failed: full damage. Passed:</span>${[['half','Half'],['none','None']].map(([k,l])=>`<button class="chip" data-act="ft-half" data-v="${k}" aria-pressed="${FHALF===k}">${l}</button>`).join('')}</div>`;
-  const resBtns=`<div class="row" style="gap:6px"><span class="lbl">How did it take it?</span>${Object.entries(RES).map(([k,v])=>`<button class="chip" data-act="ft-res" data-v="${k}" aria-pressed="${(FHIT&&FHIT.res||'normal')===k}" title="${esc(v[1])}">${v[0]}</button>`).join('')}</div>`;
-  let log='';
-  if(FMODE==='atk')log=FHIT&&FHIT.m==='atk'?`<div class="follow"><b>Log the hit on ${esc(tokName(fo,FSEL.i))}: ${FHIT.t}</b><div class="row">${dmgSel('ft-ht',true)}</div>${resBtns}<div class="row"><button class="btn primary" data-act="ft-hit-go">Save the hit</button><button class="btn" data-act="ft-hit-cancel">Cancel</button></div></div>`
-    :`<div class="row logrow" style="align-items:end"><label class="field" style="width:110px"><span class="lbl">Attack total</span><input id="ft-t" type="number" inputmode="numeric" min="-5" max="60" placeholder="17"></label>
-      <button class="btn good" data-act="ft-roll" data-v="1">It hit</button><button class="btn bad" data-act="ft-roll" data-v="0">It missed</button>${(L.rolls||[]).length?`<button class="btn sm" data-act="ft-undo">Undo last</button>`:''}</div>`;
-  else if(FMODE==='spell'){const sp=(((c.dnd||{}).spells)||[]).map(s=>s.n);
-    log=`<div class="stack logrow" style="gap:8px"><span class="sub">A spell or effect that made ${esc(tokName(fo,FSEL.i))} roll a save.${c.dc?` Your spell save DC is ${esc(c.dc)}.`:''}</span>
-      <div class="row" style="align-items:end"><label class="field" style="flex:1;min-width:140px"><span class="lbl">Spell or effect</span><input id="ft-sp" list="ft-sps" maxlength="60" placeholder="Fireball"></label><datalist id="ft-sps">${sp.map(s=>`<option value="${esc(s)}">`).join('')}</datalist>
-        <label class="field"><span class="lbl">Save</span><select id="ft-ab">${AB6.map(a=>`<option value="${a}">${a.toUpperCase()}</option>`).join('')}</select></label>
-        <label class="field" style="width:80px"><span class="lbl">DC</span><input id="ft-dc" type="number" min="1" max="40" value="${esc(c.dc||'')}"></label></div>
-      <div class="row">${dmgSel('ft-st',false)}</div>${halfRow}${resBtns}
-      <div class="row"><button class="btn bad" data-act="ft-save" data-v="0">It failed</button><button class="btn good" data-act="ft-save" data-v="1">It passed</button></div></div>`}
-  else if(FMODE==='hitme'){const seenN=[...new Set((L.seen||[]).filter(s=>s.kind==='atk').map(s=>s.what))];
-    log=`<div class="stack logrow" style="gap:8px"><span class="sub">Log what ${esc(fo.name)} hit you with, so the party learns its attacks.</span>
-      <div class="row" style="align-items:end"><label class="field" style="flex:1;min-width:140px"><span class="lbl">Its attack</span><input id="ft-w" list="ft-ws" maxlength="60" placeholder="Shortsword"></label><datalist id="ft-ws">${seenN.map(s=>`<option value="${esc(s)}">`).join('')}</datalist>
-        <label class="field" style="width:90px"><span class="lbl">Its roll</span><input id="ft-wt" type="number" min="-5" max="60" placeholder="19"></label></div>
-      <div class="row">${dmgSel('ft-wd',false)}</div>
-      <div class="row"><button class="btn bad" data-act="ft-seen-atk" data-v="1">It hit me</button><button class="btn good" data-act="ft-seen-atk" data-v="0">It missed</button></div></div>`}
-  else{log=`<div class="stack logrow" style="gap:8px"><span class="sub">Log the save ${esc(fo.name)} forced, so the party learns its DCs.</span>
-      <div class="row" style="align-items:end"><label class="field" style="flex:1;min-width:140px"><span class="lbl">What it used</span><input id="ft-w" maxlength="60" placeholder="Smoke bomb"></label>
-        <label class="field"><span class="lbl">Save</span><select id="ft-wab">${AB6.map(a=>`<option value="${a}"${a===EQ.ab?' selected':''}>${a.toUpperCase()}</option>`).join('')}</select></label>
-        <label class="field" style="width:80px"><span class="lbl">DC</span><input id="ft-wdc" type="number" min="1" max="40" placeholder="15"></label></div>
-      <div class="row">${dmgSel('ft-wd',false)}</div>${halfRow}
-      <div class="row"><button class="btn bad" data-act="ft-seen-save" data-v="0">I failed</button><button class="btn good" data-act="ft-seen-save" data-v="1">I passed</button></div></div>`}
   const rolls=(L.rolls||[]).slice(-6).reverse(),dm=Object.entries(L.dmg||{}),seen=(L.seen||[]).map((s,n)=>({...s,n})).reverse().slice(0,8),saves=(L.saves||[]).map((s,n)=>({...s,n})).reverse().slice(0,6);
   const know=`<div class="know"><span class="lbl">What the party knows about ${esc(fo.name)}s</span>
     <div class="acbox"><b>${esc(acb)}</b><span class="sub">${esc(acs)}</span></div>
@@ -1857,7 +1859,154 @@ function board(c){const F=FT(),foes=F.foes||[],lore=F.lore||{};
     <span class="lbl">Seen from it</span>${seen.length?`<ul class="seen">${seen.map(s=>`<li><b>${esc(s.what)}</b>: ${s.kind==='save'?`${(s.ab||'').toUpperCase()} save DC ${s.dc}, ${esc(partyName(s.by))} ${s.pass?'passed':'failed'}`:`${s.hit?'hit':'missed'} ${esc(partyName(s.by))}${s.t!=null?' on a '+s.t:''}`}${s.type?', '+esc(s.type):''}${s.took?' ('+({full:'full',half:'half',none:'no'})[s.took]+' damage)':''} <button class="lnk" data-act="ft-wdel" data-n="${s.n}" aria-label="Delete">✕</button></li>`).join('')}</ul>`:'<span class="sub">Nothing logged yet.</span>'}
     <span class="lbl">Notes</span>${(L.notes||[]).map((n,i)=>`<div class="sub">• ${esc(n.text)} <span class="rar">${esc(partyName(n.by))}</span> <button class="lnk" data-act="ft-ndel" data-i="${i}" aria-label="Delete note">✕</button></div>`).join('')}
     <div class="row"><input id="ft-note" maxlength="200" placeholder="Rina recalls they hate radiant" style="flex:1;min-width:0"><button class="btn sm" data-act="ft-note">Add</button></div></div>`;
-  return `<section class="board panel">${head}${seg}${helper}<div class="bcols"><div class="stack" style="gap:10px">${log}</div>${know}</div></section>`}
+  return `<section class="board panel">${head}${seg}<div class="bcols">${flow(c,fo,L)}${know}</div></section>`}
+
+/* ---- the click-along flow on the center board ----
+   Attack: pick an attack, roll to hit, roll damage. Spell save: pick the spell, it saves, damage.
+   Defending: what's attacking, does it hit, damage you take. Your save: the save, roll it, damage you take. */
+let FL=null;
+function flReset(keepAtk){const atk=keepAtk&&FL&&FL.m===FMODE?FL.atk:null;
+  FL={m:FMODE,step:atk?2:1,atk,t:'',sp:'',ab:(FL&&FL.ab)||'dex',dc:'',pass:null,type:FDMG||'',res:'normal',half:'half',what:'',wt:'',wkind:'melee',open:null,msg:null,hit:null}}
+const FL_STEPS={atk:['Pick an attack','Roll to hit','Roll damage'],spell:['Pick the spell','It rolls a save','Damage'],
+  hitme:['Does it hit you?','Damage you take'],saveme:['Roll your save','Damage you take']};
+function attackOpts(c){const o=[],seen=new Set(),add=x=>{const k=x.n.toLowerCase();if(seen.has(k))return;seen.add(k);o.push(x)};
+  const ws=(c.entries||[]).filter(e=>isOn(e)&&!e.in&&itemCat(e)==='weapon');const magicW=e=>!['common','doc','quest'].includes(rarKey(e));
+  const rk=n=>/bow|crossbow|sling|dart|javelin|gun|cannon/i.test(n)?'ranged':'melee';
+  const lab=c.atkLabel||'Weapon',lw=ws.find(e=>e.name.toLowerCase()===lab.toLowerCase());
+  if(/spell/i.test(lab))add({n:'Spell attack',kind:'spell',magic:true,sub:'+'+(+c.toHit||0)+' to hit'});
+  else if(!/^weapon$/i.test(lab))add({n:lab,kind:lw?rk(lw.name):rk(lab),magic:lw?magicW(lw):false,sub:'+'+(+c.toHit||0)+' to hit'});
+  for(const e of ws)add({n:e.name,kind:rk(e.name),magic:magicW(e),sub:magicW(e)?'Magic weapon':'Weapon'});
+  add({n:'Melee weapon',kind:'melee',magic:false,sub:'Swing or stab'});add({n:'Ranged weapon',kind:'ranged',magic:false,sub:'Bow, crossbow, thrown'});
+  add({n:'Spell attack',kind:'spell',magic:true,sub:'A spell that rolls to hit'});
+  return o}
+/* small tiles for abilities, opened to read */
+function fTiles(list,label){if(!list.length)return'';
+  const open=list.find(x=>x.id===FL.open);
+  return `<div class="stack" style="gap:6px"><span class="lbl">${label}</span><div class="ftiles">${list.map(x=>{const K=KIND_COL[x.kind]||KIND_COL.note;
+      return `<button class="ftile${FL.open===x.id?' on':''}" style="--bc:${K[0]}" data-act="fl-tile" data-v="${esc(x.id)}" aria-expanded="${FL.open===x.id}"><b>${esc(x.name)}</b><span>${esc(x.sub||K[1])}</span></button>`}).join('')}</div>
+    ${open?`<div class="ftdetail" style="--bc:${(KIND_COL[open.kind]||KIND_COL.note)[0]}"><b>${esc(open.name)}</b>${open.sub?` <span class="rar">${esc(open.sub)}</span>`:''}<p>${esc(open.text)}</p></div>`:''}</div>`}
+const fxTiles=(xs,pre)=>xs.map((x,j)=>{const t=fxLine(x.f);return{id:pre+j,name:x.e.name,text:t,kind:cardKind(x.f,t),sub:x.who?x.who.join(', ')+(x.f.r?', within '+x.f.r+' ft':''):''}});
+const noteTiles=R=>R.notes.map((n,j)=>{const i=n.indexOf(': ');return/^All seven bands/.test(n)?{id:'n'+j,name:'Unbroken Circle',text:n,kind:'ac',sub:'+1 AC'}:{id:'n'+j,name:i>0?n.slice(0,i):'Remember',text:i>0?n.slice(i+2):n,kind:'note'}});
+function verdictBox(R,them){let v='flat',big='Straight roll',sm='Roll 1d20';
+  if(R.adv.length&&R.dis.length)sm='Advantage and disadvantage cancel out';
+  else if(R.adv.length){v=them?'bad':'good';big=them?'It rolls with advantage':'Roll with advantage';sm='2d20, keep the higher'}
+  else if(R.dis.length){v=them?'good':'bad';big=them?'It rolls with disadvantage':'Roll with disadvantage';sm='2d20, keep the lower'}
+  const why=[...R.adv.map(r=>`<li class="up">+ ${esc(r)}</li>`),...R.dis.map(r=>`<li class="down">− ${esc(r)}</li>`)].join('');
+  const n=R.nums[0];
+  return `<div class="fverd ${v}"><div><b>${big}</b><span class="sub">${sm}</span></div>${n?`<div class="fnum" title="${esc(n.parts.map(([a,b])=>a+' '+(typeof b==='number'?sgn(b):b)).join(' · '))}"><span class="lbl">${esc(n.label)}</span><b class="n">${esc(n.val)}</b></div>`:''}</div>
+    ${why?`<ul class="why">${why}</ul>`:''}${R.alarms.map(a=>`<div class="alarm">${esc(a)}</div>`).join('')}`}
+const flChk=(k,l,on)=>`<label class="chk"><input type="checkbox" data-flc="${k}"${on?' checked':''}> ${l}</label>`;
+const flChips=(k,list,set)=>`<div class="row" style="gap:6px">${list.map(([v,l])=>`<button class="chip" data-act="eqset" data-k="${k}" data-v="${v}" aria-pressed="${set.has(v)}">${l}</button>`).join('')}</div>`;
+const flDmg=(req)=>`<label class="field"><span class="lbl">Damage type</span><select data-fls="type"><option value="">${req?'Pick one…':'Pick one…'}</option>${DMG.map(d=>`<option value="${d}"${d===FL.type?' selected':''}>${cap(d)}</option>`).join('')}</select></label>`;
+const flRes=()=>`<div class="row" style="gap:6px"><span class="lbl">How did it take it?</span>${Object.entries(RES).map(([k,v])=>`<button class="chip" data-act="fl-set" data-k="res" data-v="${k}" aria-pressed="${FL.res===k}" title="${esc(v[1])}">${v[0]}</button>`).join('')}</div>`;
+const flHalf=()=>`<div class="row" style="gap:6px"><span class="lbl">On the pass it takes</span>${[['half','Half damage'],['none','No damage']].map(([k,l])=>`<button class="chip" data-act="fl-set" data-k="half" data-v="${k}" aria-pressed="${FL.half===k}">${l}</button>`).join('')}</div>`;
+const abSeg=k=>`<div class="seg abseg">${AB6.map(a=>`<button data-act="fl-set" data-k="${k}" data-v="${a}" aria-pressed="${FL[k]===a}">${a.toUpperCase()}</button>`).join('')}</div>`;
+const dndNote=`<p class="sub ddb">Roll the damage, apply what’s above, then take it off your HP on D&amp;D Beyond.</p>`;
+
+function flow(c,fo,L){if(!FL||FL.m!==FMODE)flReset();
+  const m=FMODE,name=tokName(fo,FSEL.i),you=first(c.name),S=FL_STEPS[m],step=FL.step;
+  // keep the roll helper in step with the flow
+  EQ.mode=m==='hitme'?'attacked':m==='saveme'?'save':'attacking';
+  if(m==='atk'&&FL.atk){EQ.kind=FL.atk.kind;if(FL.magic==null)FL.magic=FL.atk.magic;EQ.magic=FL.magic;EQ.close=FL.atk.kind==='melee'?true:!!FL.close}
+  if(m==='hitme'){EQ.kind=FL.wkind;EQ.magic=!!FL.magic;EQ.close=FL.wkind==='melee'?true:!!FL.close;EQ.dmg=FL.type||'slashing'}
+  if(m==='saveme'){EQ.ab=FL.ab;EQ.magic=!!FL.magic;EQ.dmg=FL.type||'fire'}
+  const R=m==='spell'?null:encAnalyze(c);
+  const bar=`<ol class="fsteps">${S.map((l,j)=>{const n=j+1,st=step==='done'||n<step?'done':n===step?'now':'next';
+    return `<li class="${st}">${st==='done'&&step!=='done'?`<button data-act="fl-go" data-v="${n}">`:'<span>'}<i>${st==='done'?'✓':n}</i>${l}${st==='done'&&step!=='done'?'</button>':'</span>'}</li>`}).join('')}</ol>`;
+  let body='';
+  if(step==='done'){body=`<div class="fdone"><b>✓ ${esc(FL.msg||'Logged')}</b><div class="row">${m==='atk'&&FL.atk?`<button class="btn primary" data-act="fl-again">Attack again with ${esc(FL.atk.n)}</button><button class="btn" data-act="fl-new">Pick another attack</button>`
+      :`<button class="btn primary" data-act="fl-new">${m==='spell'?'Log another spell':m==='hitme'?'Log another attack on you':'Log another save'}</button>`}</div></div>`}
+  else if(m==='atk'){
+    if(step===1)body=`<p class="sub fhint">What are you attacking ${esc(name)} with?</p><div class="ftiles atk">${attackOpts(c).map((x,j)=>`<button class="ftile" style="--bc:${x.kind==='spell'?'#5b3a7c':x.kind==='ranged'?'#2d5d93':'#a63e2e'}" data-act="fl-atk" data-v="${j}"><b>${esc(x.n)}</b><span>${esc(x.sub)}</span></button>`).join('')}</div>`;
+    else if(step===2){const [acb]=acTxt(L||{}),t=+FL.t,lo=(L||{}).lo,hi=(L||{}).hi;
+      const guess=FL.t===''?'':hi!=null&&t>=hi?'The party has seen this hit before: likely a hit.':lo!=null&&t<lo?'Lower than anything that’s hit it: likely a miss.':'Ask the DM.';
+      body=`<div class="row fpick"><b>${esc(FL.atk.n)}</b><span class="rar">${FL.atk.kind==='spell'?'spell attack':FL.atk.kind}</span>${flChk('magic','Magical',EQ.magic)}${FL.atk.kind!=='melee'?flChk('close','An enemy is within 5 ft of me',EQ.close):''}</div>
+        ${verdictBox(R,false)}
+        <details${EQ.tgt.size?' open':''}><summary class="lbl">${esc(name)} is…${EQ.tgt.size?' ('+EQ.tgt.size+')':''}</summary><div style="margin-top:6px">${flChips('tgt',TGT_C,EQ.tgt)}</div></details>
+        <div class="row froll"><label class="field"><span class="lbl">Your attack total</span><input data-fl="t" type="number" inputmode="numeric" min="-5" max="60" placeholder="17" value="${esc(FL.t)}"></label>
+          <button class="btn good fbig" data-act="fl-hit" data-v="1">It hit</button><button class="btn bad fbig" data-act="fl-hit" data-v="0">It missed</button></div>
+        <span class="sub">${esc(acb)}${guess?' · '+esc(guess):''}</span>
+        ${(L.rolls||[]).length?`<button class="lnk fundo" data-act="ft-undo">Undo the last logged roll</button>`:''}`}
+    else body=`<p class="sub fhint">${esc(FL.atk.n)} hit ${esc(name)} with a ${esc(FL.t)}. Roll your damage.</p>
+      ${fTiles(fxTiles(R.mine,'m'),'Add to the damage, or use on the hit')}
+      <div class="row" style="align-items:end">${flDmg(true)}</div>${flRes()}
+      <div class="row"><button class="btn primary" data-act="fl-log">Log the hit</button></div>`}
+  else if(m==='spell'){const sp=(((c.dnd||{}).spells)||[]).filter(s=>s.t!=='other').map(s=>s.n);
+    if(step===1)body=`<p class="sub fhint">Which spell or effect made ${esc(name)} roll a save?</p>
+      <label class="field"><span class="lbl">Spell or effect</span><input data-fl="sp" list="fl-sps" maxlength="60" placeholder="Fireball" value="${esc(FL.sp)}"></label><datalist id="fl-sps">${sp.map(s=>`<option value="${esc(s)}">`).join('')}</datalist>
+      <span class="lbl">Which save</span>${abSeg('ab')}
+      <div class="row" style="align-items:end"><label class="field" style="width:96px"><span class="lbl">Your DC</span><input data-fl="dc" type="number" min="1" max="40" value="${esc(FL.dc||c.dc||'')}"></label>
+        <button class="btn primary" data-act="fl-next">Next: it rolls</button></div>`;
+    else if(step===2)body=`<p class="sub fhint">${esc(name)} rolls a ${FL.ab.toUpperCase()} save against DC ${esc(FL.dc)}${FL.sp?' ('+esc(FL.sp)+')':''}.</p>
+      <div class="row" style="gap:6px">${savesSummary(L)}</div>
+      <div class="row froll"><button class="btn bad fbig" data-act="fl-pass" data-v="0">It failed</button><button class="btn good fbig" data-act="fl-pass" data-v="1">It passed</button></div>`;
+    else body=`<p class="sub fhint">${esc(name)} ${FL.pass?'passed':'failed'}. Did ${esc(FL.sp||'it')} deal damage?</p>
+      <div class="row" style="align-items:end">${flDmg(false)}<button class="btn" data-act="fl-nodmg">No damage, just log it</button></div>
+      ${FL.type?`${FL.pass?flHalf():'<p class="sub">A failed save takes the full damage.</p>'}${flRes()}<div class="row"><button class="btn primary" data-act="fl-log">Log it</button></div>`:''}`}
+  else if(m==='hitme'){const seenN=[...new Set((L.seen||[]).filter(s=>s.kind==='atk').map(s=>s.what))];
+    if(step===1){const ac=R.nums[0],t=+FL.wt;
+      body=`<p class="sub fhint">${esc(name)} is attacking you. What with?</p>
+        <div class="row" style="align-items:end"><label class="field" style="flex:1;min-width:140px"><span class="lbl">Its attack</span><input data-fl="what" list="fl-ws" maxlength="60" placeholder="Shortsword" value="${esc(FL.what)}"></label><datalist id="fl-ws">${seenN.map(s=>`<option value="${esc(s)}">`).join('')}</datalist>
+          <div class="seg">${[['melee','Melee'],['ranged','Ranged'],['spell','Spell']].map(([k,l])=>`<button data-act="fl-set" data-k="wkind" data-v="${k}" aria-pressed="${FL.wkind===k}">${l}</button>`).join('')}</div></div>
+        <div class="row">${flChk('magic','It’s magical',EQ.magic)}${flChips('you',[['dodging','I took the Dodge action']],EQ.you)}</div>
+        ${verdictBox(R,true)}
+        <div class="row froll"><label class="field"><span class="lbl">Its roll (if the DM says)</span><input data-fl="wt" type="number" min="-5" max="60" placeholder="19" value="${esc(FL.wt)}"></label>
+          <button class="btn bad fbig" data-act="fl-hit" data-v="1">It hit me</button><button class="btn good fbig" data-act="fl-hit" data-v="0">It missed</button></div>
+        ${FL.wt!==''&&ac?`<span class="sub">${t} against your AC ${esc(ac.val)}: ${t>=+ac.val?'that hits':'that misses'}, unless something changes it.</span>`:''}
+        ${fTiles(fxTiles(R.mine,'r'),'You can use')}${fTiles(fxTiles(R.allies,'a'),'Allies who can help, if they’re in range')}${fTiles(noteTiles(R),'Keep in mind')}`}
+    else body=`<p class="sub fhint">${esc(FL.what||'It')} hit you. What kind of damage?</p>
+      <div class="row" style="align-items:end">${flDmg(false)}</div>
+      ${FL.type?(R.dmg.length?fTiles(R.dmg.map(([a,b],j)=>({id:'d'+j,name:a,text:a+' ('+b+')',kind:'def',sub:b})),'The damage you take'):`<p class="sub">You take ${esc(FL.type)} damage normally.</p>`):''}
+      ${dndNote}<div class="row"><button class="btn primary" data-act="fl-log">Log it</button></div>`}
+  else{ // saveme
+    if(step===1)body=`<p class="sub fhint">${esc(name)} is making you save. What is it?</p>
+      <div class="row" style="align-items:end"><label class="field" style="flex:1;min-width:140px"><span class="lbl">What it used</span><input data-fl="what" maxlength="60" placeholder="Smoke bomb" value="${esc(FL.what)}"></label>
+        <label class="field" style="width:84px"><span class="lbl">DC</span><input data-fl="dc" type="number" min="1" max="40" placeholder="15" value="${esc(FL.dc)}"></label></div>
+      <span class="lbl">Which save</span>${abSeg('ab')}
+      <div class="row">${flChk('magic','It’s from a spell or magic',EQ.magic)}</div>
+      ${verdictBox(R,false)}
+      <div class="row froll"><button class="btn good fbig" data-act="fl-pass" data-v="1">I passed</button><button class="btn bad fbig" data-act="fl-pass" data-v="0">I failed</button></div>
+      ${fTiles(fxTiles(R.mine,'r'),'You can use')}${fTiles(fxTiles(R.allies,'a'),'Allies who can help, if they’re in range')}`;
+    else{const ev=FL.ab==='dex'&&fxOf(c,f=>f.w==='save'&&f.t==='evasion').length;
+      body=`<p class="sub fhint">You ${FL.pass?'passed':'failed'} the ${FL.ab.toUpperCase()} save. Did it deal damage?</p>
+      <div class="row" style="align-items:end">${flDmg(false)}<button class="btn" data-act="fl-nodmg">No damage, just log it</button></div>
+      ${FL.type?`${ev?`<p class="sub"><b>Evasion:</b> ${FL.pass?'no damage':'half damage'} on a save for half.</p>`:FL.pass?flHalf():'<p class="sub">A failed save takes the full damage.</p>'}
+        ${R.dmg.length?fTiles(R.dmg.map(([a,b],j)=>({id:'d'+j,name:a,text:a+' ('+b+')',kind:'def',sub:b})),'Then'):''}${dndNote}
+        <div class="row"><button class="btn primary" data-act="fl-log">Log it</button></div>`:''}`}}
+  return `<div class="flow">${bar}<div class="fbody stack">${body}</div></div>`}
+
+function flClick(a,b){const v=b.dataset.v,k=b.dataset.k,fo=(FT().foes||[]).find(f=>FSEL&&f.k===FSEL.k);const c=viewed();
+  const done=(msg)=>{FL.step='done';FL.msg=msg};
+  switch(a){
+    case 'fl-go':FL.step=+v;render();break;
+    case 'fl-tile':FL.open=FL.open===v?null:v;render();break;
+    case 'fl-set':FL[k]=v;if(k==='wkind'){FL.magic=v==='spell';}render();break;
+    case 'fl-atk':{const x=attackOpts(c)[+v];FL.atk=x;FL.magic=x.magic;FL.close=false;FL.step=2;render();const i=$('[data-fl="t"]');i&&i.focus();break}
+    case 'fl-again':flReset(true);render();{const i=$('[data-fl="t"]');i&&i.focus()}break;
+    case 'fl-new':flReset(false);render();break;
+    case 'fl-next':{if(!FL.dc&&c.dc)FL.dc=String(c.dc);if(!FL.dc){toast('Enter the save DC.',true);return}FL.step=2;render();break}
+    case 'fl-pass':{if(FMODE==='saveme'&&!FL.dc){toast('Enter the DC.',true);return}FL.pass=v==='1';FL.step=FMODE==='saveme'?2:3;FL.type='';render();break}
+    case 'fl-hit':{
+      if(FMODE==='atk'){if(FL.t===''){toast('Enter your attack total first.',true);const i=$('[data-fl="t"]');i&&i.focus();return}
+        if(v==='1'){FL.step=3;FL.type=FDMG||'';FL.res='normal';render();return}
+        done(`${FL.atk.n} missed ${tokName(fo,FSEL.i)} with a ${FL.t}. Logged.`);ftDo('roll',{k:FSEL.k,i:FSEL.i,t:+FL.t,hit:false},'Logged the miss');return}
+      if(!(FL.what||'').trim()){toast('Name the attack it used.',true);return}
+      if(v==='1'){FL.step=2;FL.type='';render();return}
+      done(`${FL.what} missed you. Logged.`);ftDo('seen',{k:FSEL.k,kind:'atk',what:FL.what.trim(),t:FL.wt===''?null:+FL.wt,hit:false},'Logged');return}
+    case 'fl-nodmg':FL.type='';flClick('fl-log',b);break;
+    case 'fl-log':{const t=FL.type;if(t)FDMG=t;
+      if(FMODE==='atk'){if(!t){toast('Pick the damage type for the hit.',true);return}
+        done(`${FL.atk.n} hit ${tokName(fo,FSEL.i)} for ${t} damage. Logged.`);ftDo('roll',{k:FSEL.k,i:FSEL.i,t:+FL.t,hit:true,type:t,res:FL.res},'Logged the hit');return}
+      if(FMODE==='spell'){const took=t?(FL.pass?FL.half:'full'):'';done(`${FL.sp||'Your spell'}: ${tokName(fo,FSEL.i)} ${FL.pass?'passed':'failed'}${t?', '+(took==='none'?'no':took)+' '+t+' damage':''}. Logged.`);
+        ftDo('save',{k:FSEL.k,i:FSEL.i,spell:FL.sp,ab:FL.ab,dc:+FL.dc,pass:FL.pass,type:t,res:t?FL.res:'',took},'Logged the save');return}
+      if(FMODE==='hitme'){done(`${FL.what} hit you${t?' for '+t+' damage':''}. Logged. Mark the HP on D&D Beyond.`);
+        ftDo('seen',{k:FSEL.k,kind:'atk',what:FL.what.trim(),t:FL.wt===''?null:+FL.wt,hit:true,type:t},'Logged');return}
+      {const ev=FL.ab==='dex'&&fxOf(c,f=>f.w==='save'&&f.t==='evasion').length;const took=t?(ev?(FL.pass?'none':'half'):(FL.pass?FL.half:'full')):'';
+        done(`${FL.what||'Its save'}: you ${FL.pass?'passed':'failed'}${t?', '+(took==='none'?'no':took)+' '+t+' damage':''}. Logged.${t&&took!=='none'?' Mark the HP on D&D Beyond.':''}`);
+        ftDo('seen',{k:FSEL.k,kind:'save',what:(FL.what||'').trim()||'A save',ab:FL.ab,dc:+FL.dc,pass:FL.pass,type:t,took},'Logged');return}}
+  }}
+document.addEventListener('input',ev=>{const k=ev.target.dataset&&ev.target.dataset.fl;if(k&&FL)FL[k]=ev.target.value});
+document.addEventListener('change',ev=>{const d=ev.target.dataset||{};if(!FL)return;if(d.fl==='t'||d.fl==='wt'){FL[d.fl]=ev.target.value;render()}else if(d.fls){FL[d.fls]=ev.target.value;render()}else if(d.flc){FL[d.flc]=ev.target.checked;render()}});
 
 /* ---- your hand: the "When this happens" decks in the side rail ---- */
 const START_RX=/initiative|surprise|combat starts/i,HEAL_RX=/heal|temp hp|temporary hit|hit points/i;
@@ -1902,9 +2051,9 @@ function ftClick(a,b){const v=b.dataset.v,k=b.dataset.k,id=b.dataset.id;const fo
     case 'ft-near':NEAR.has(k)?NEAR.delete(k):NEAR.add(k);if(STRIP&&STRIP.startsWith('a:'))STRIP=null;render();break;
     case 'ft-used':STRIP=null;ftDo('buff_used',{id},'Used');break;
     case 'ft-bend':STRIP=STRIP==='give'?'give':null;ftDo('buff_end',{id},'Buff ended');break;
-    case 'ft-pick':FSEL={k,i:+b.dataset.i};FEDIT=null;FHIT=null;render();break;
+    case 'ft-pick':FSEL={k,i:+b.dataset.i};FEDIT=null;FHIT=null;if(FL&&FL.step==='done')flReset(true);render();break;
     case 'ft-look':ftDo('foe_st',{k:FSEL.k,i:FSEL.i,st:v},'Saved');break;
-    case 'ft-mode':FMODE=v;FHIT=null;render();break;
+    case 'ft-mode':FMODE=v;FHIT=null;flReset();render();break;
     case 'ft-add':FADD=!FADD;render();if(FADD){const i=$('#ft-name');i&&i.focus()}break;
     case 'ft-add-go':{const nm=($('#ft-name').value||'').trim(),n=+$('#ft-n').value||1;if(!nm){toast('Give the enemy a name.',true);return}FADD=false;
       const key=nm.toLowerCase().replace(/\s+(#?\d+|[a-z])$/i,'').replace(/\s+/g,' ').slice(0,60);ftDo('foe_add',{name:nm,n},'Added').then(()=>{FSEL={k:key,i:1};render()});break}
@@ -2065,6 +2214,7 @@ document.addEventListener('click',ev=>{
   else if(a==='drop')doDrop(b.dataset.h,b.dataset.e,b.dataset.z);
   else if(a==='view'){VIEW=b.dataset.id;PICK=null;DMED=null;IEDIT=null;render()}
   else if(a.startsWith('ft-'))ftClick(a,b);
+  else if(a.startsWith('fl-'))flClick(a,b);
   else if(a==='isel'){ISEL=ISEL===b.dataset.id?null:b.dataset.id;render()}
   else if(a==='ifilt'){IFILT=b.dataset.v;ISEL=null;render()}
   else if(a==='eq'){EQ[b.dataset.k]=b.dataset.v;if(b.dataset.k==='kind')EQ.close=b.dataset.v==='melee';render()}
