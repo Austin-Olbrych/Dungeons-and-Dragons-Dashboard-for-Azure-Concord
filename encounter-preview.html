@@ -105,6 +105,13 @@ table.ledger{width:100%;border-collapse:collapse;font-size:.95rem}
 .caps{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 .pc{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:7px 10px;display:flex;flex-direction:column}
 .pc b{overflow-wrap:anywhere}
+.pc-h{display:flex;align-items:flex-start;gap:8px;width:100%;border:0;background:none;padding:0;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.pc-n{flex:1;display:flex;flex-direction:column;min-width:0}
+.pc-h .chev{color:var(--muted);transition:transform .2s ease;margin-top:2px}.pc.open .pc-h .chev{transform:rotate(90deg)}
+.pc-h:hover .chev{color:var(--ink)}
+.pc-b{display:flex;flex-direction:column;animation:pcopen .22s ease-out}
+@keyframes pcopen{from{opacity:0;transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.pc-b{animation:none}.pc-h .chev{transition:none}}
 .pc.cap{border-width:2px}
 .subs{display:flex;flex-direction:column;gap:6px;border-left:2px solid var(--line);margin-left:10px;padding-left:10px}
 .divn{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;font-weight:700;color:var(--accent)}
@@ -469,6 +476,7 @@ body[data-page=char] #bgart{opacity:.2}
 body[data-page=char] .sh-head{border-bottom-color:var(--ca)}
 body[data-page=char] .sh-head h2{color:var(--cd)}
 body[data-page=char] .panel,body[data-page=char] .slot,body[data-page=char] .ivs,body[data-page=char] .act,body[data-page=char] .st,body[data-page=house] .panel,body[data-page=house] .tile,body[data-page=house] .st,body[data-page=shop] .panel,body[data-page=shop] .tile,body[data-page=shop] .st{background:color-mix(in srgb,var(--surface) 74%,transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+<div style="position:fixed;left:0;right:0;bottom:0;z-index:70;background:#7b3b5c;color:#fff;text-align:center;font:600 13px system-ui;padding:4px">Preview of the Encounter tab. The fight here is a test copy; everything else is the live party data.</div>
 body[data-page=char] .slot.filled{border-color:color-mix(in srgb,var(--ca) 45%,var(--line))}
 body[data-page=char] .badge.on{color:var(--ca);border-color:var(--ca)}
 body[data-page=char] .fig{background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--cl) 90%,transparent),transparent 70%)}
@@ -476,7 +484,6 @@ body[data-page=char] .fig{background:radial-gradient(circle at 50% 42%,color-mix
 body[data-page=house]{--bg:#0c0f0d;--surface:#151916;--surface2:#1d221e;--ink:#ece6d3;--muted:#b4b8a4;--line:#2a312b;--accent:#d4aa4f;--accent-ink:#1a1407;--good:#7cc49a;--good-bg:#173022;--bad:#e58a76;--bad-bg:#3a201b;--info:#9ab8d6;--info-bg:#1a2633;color-scheme:dark;background:radial-gradient(ellipse 80% 50% at 50% 0,#1c2a21,transparent 70%) fixed,#0c0f0d}
 body[data-page=house]::before{background:#060807}
 body[data-page=house] header.top{background:linear-gradient(180deg,#060807,#0f1511);border-bottom:1px solid #26302a}
-<div style="position:fixed;left:0;right:0;bottom:0;z-index:70;background:#7b3b5c;color:#fff;text-align:center;font:600 13px system-ui;padding:4px">Preview of the Encounter tab. The fight here is a test copy; everything else is the live party data.</div>
 body[data-page=house] header.top .sub{color:#b4b8a4}
 body[data-page=house] .tabs{background:#121713}
 body[data-page=house] .tabs a{color:#cfd1c0}
@@ -1252,14 +1259,15 @@ function dmPoolPanel(){const pool=(((DMX&&DMX.contracts)||{}).pool)||[];const re
       <span class="row" style="gap:4px;display:inline-flex">${c.used?`<button class="btn sm" data-act="dm-pool" data-op="reuse" data-id="${esc(c.id)}">Put back in the deck</button>`:c.ready===false?`<button class="btn sm" data-act="dm-pool" data-op="ready" data-id="${esc(c.id)}">Ready</button>`:`<button class="btn sm" data-act="dm-pool" data-op="hold" data-id="${esc(c.id)}">Hold back</button>`}<button class="btn sm danger" data-act="dm-pool" data-op="delete" data-id="${esc(c.id)}">Delete</button></span></li>`).join('')}</ul>`:'<p class="sub" style="margin:0">The pool is empty. Add contracts below, or ask Claude to load the reviewed ones.</p>'}
     <details><summary class="lbl">Add a contract to the pool</summary><div class="stack" style="gap:6px;margin-top:6px"><input type="text" id="np-title" placeholder="Title"><input type="text" id="np-desk" placeholder="Whose desk it comes from"><textarea id="np-told" rows="3" placeholder="What the players read"></textarea><input type="text" id="np-dm" placeholder="DM-only note">
       ${side('sign','If they sign')}${side('leave','If they leave it to the captains')}<div><button class="btn sm primary" data-act="dm-pool-add">Add to the pool</button></div></div></details></div></details>`}
+let PEXP=new Set(),PALL=false;
 function house(){const H=D.house||{};const ps=H.people||[];const X=dmx('house');const XP=X.people||{};
   const st=standing(H),band=Math.max(0,Math.min(5,Math.round(st)));
   const bar=(v,k)=>`<span class="bar5 ${v>=4?'good':v>=2?'mid':'bad'}" title="${k} ${v}">${[1,2,3,4,5].map(i=>`<span class="${i<=v?'on':''}"></span>`).join('')}</span>`;
-  const card=p=>{const x=XP[p.id]||{};return `<div class="pc${p.tier==='captain'?' cap':''}"><b>${esc(p.name)}</b>${p.id==='bellamy'?belBadge():''}<span class="rar">${esc(p.role||'')}</span>
-    ${p.link==='runner'?'':`<span class="meters"><span>L ${bar(+p.loyalty||0,'Loyalty')}</span><span>R ${bar(+p.respect||0,'Respect')}</span>${p.tier!=='outside'?`<span class="rar">Influence ${+p.influence||0}</span>`:''}</span>
+  const card=p=>{const x=XP[p.id]||{},open=PALL||PEXP.has(p.id);return `<div class="pc${p.tier==='captain'?' cap':''}${open?' open':''}"><button class="pc-h" data-act="pc-tog" data-id="${esc(p.id)}" aria-expanded="${open}"><span class="pc-n"><b>${esc(p.name)}</b>${p.id==='bellamy'?belBadge():''}<span class="rar">${esc(p.role||'')}</span></span><span class="chev" aria-hidden="true">▸</span></button>
+    ${open?`<div class="pc-b">${p.link==='runner'?'':`<span class="meters"><span>L ${bar(+p.loyalty||0,'Loyalty')}</span><span>R ${bar(+p.respect||0,'Respect')}</span>${p.tier!=='outside'?`<span class="rar">Influence ${+p.influence||0}</span>`:''}</span>
     <span class="rar">${esc(LOY_L[+p.loyalty||0]||'')} · ${esc(RES_L[+p.respect||0]||'')}</span>`}
     ${p.sees?`<span class="sees">${esc(p.sees)}</span>`:''}${dmPersonCtl(p)}
-    ${ME==='dm'&&(x.secret||x.up||x.down)?`<details class="dmbox"><summary class="lbl">DM only</summary>${x.secret?`<p style="margin:4px 0"><b>Secret:</b> ${esc(x.secret)}</p>`:''}${x.up?`<p style="margin:4px 0"><b>Raises loyalty:</b> ${esc(x.up)}</p>`:''}${x.down?`<p style="margin:4px 0"><b>Lowers loyalty:</b> ${esc(x.down)}</p>`:''}${x.notes?`<p style="margin:4px 0"><b>Notes:</b> ${esc(x.notes)}</p>`:''}</details>`:''}</div>`};
+    ${ME==='dm'&&(x.secret||x.up||x.down)?`<details class="dmbox"><summary class="lbl">DM only</summary>${x.secret?`<p style="margin:4px 0"><b>Secret:</b> ${esc(x.secret)}</p>`:''}${x.up?`<p style="margin:4px 0"><b>Raises loyalty:</b> ${esc(x.up)}</p>`:''}${x.down?`<p style="margin:4px 0"><b>Lowers loyalty:</b> ${esc(x.down)}</p>`:''}${x.notes?`<p style="margin:4px 0"><b>Notes:</b> ${esc(x.notes)}</p>`:''}</details>`:''}</div>`:''}</div>`};
   const caps=ps.filter(p=>p.tier==='captain'),mid=ps.filter(p=>p.tier==='ledger'||p.tier==='liaison'),outs=ps.filter(p=>p.tier==='outside');
   const wolfId=signetBearer();const name=id=>(ps.find(p=>p.id===id)||{}).name||id;
   const fin=H.fin;let finRow='';
@@ -1276,6 +1284,7 @@ function house(){const H=D.house||{};const ps=H.people||[];const X=dmx('house');
   ${(H.delivered||[]).length?`<section class="stack" style="gap:8px"><h3>Delivered to the party</h3>${H.delivered.map(x=>`<div class="ctr"><b style="font:400 1.1rem var(--f-display)">${esc(x.t)}</b>${x.at?`<span class="rar">Received ${esc(x.at)}</span>`:''}${x.letter?`<details><summary class="lbl">Read the letter</summary><div class="paper">${esc(x.letter)}</div></details>`:''}</div>`).join('')}</section>`:''}
   <div class="strip">${H.fin?(()=>{const inv=H.fin.involve||'hands',I=INVOLVE[inv]||[inv,''],sk=houseBooks(H).avg;return `<div class="st"><span class="lbl">House policy</span><b style="font:700 1rem var(--f-body)">${esc(I[0])}</b><small>${esc(I[1])} Captains keep about ${sk}% on average.${inv==='hands'&&H.policy&&H.policy.said?` “${esc(H.policy.said)}”`:''}</small></div>`})():''}${finRow}</div>
   <div class="org-top"><span class="lbl">The Seven</span><div class="row" style="gap:6px">${D.party.map(c=>`<span class="pchip${c.id===wolfId?' wolf':''}"${c.id===wolfId?' title="Wears the Silver Wolf Signet"':''}>${c.id===wolfId?'<span aria-hidden="true">◈ </span>':''}${esc(first(c.name))}${c.id===wolfId?'<span class="sr"> (wears the Silver Wolf Signet)</span>':''}</span>`).join('')}</div>${wolfId?'':'<p class="sub" style="margin:0">Nobody is wearing the Silver Wolf Signet right now.</p>'}<p class="sub" style="margin:0">${esc(wolfId&&wolfId===H.wolf?(H.leaderNote||''):wolfId?`${holderName(wolfId)} wears the Wolf now, so the Guild treats that word as the party’s.`:'')}</p></div>
+  <div class="row" style="justify-content:flex-end"><button class="btn sm" data-act="pc-all">${PALL?'Collapse everyone':'Show everyone’s loyalty and respect'}</button></div>
   <div class="midrow">${mid.map(card).join('')}</div>
   <div class="caps">${caps.map(c=>`<div class="stack" style="gap:6px"><span class="divn">${esc(c.div||'')}</span>${card(c)}<div class="subs">${ps.filter(p=>p.parent===c.id).map(card).join('')}</div></div>`).join('')}</div>
   ${outs.length?`<div class="stack" style="gap:6px"><span class="lbl">Outside the House</span><div class="caps">${outs.map(card).join('')}</div></div>`:''}
@@ -2269,6 +2278,8 @@ document.addEventListener('click',ev=>{
   else if(a==='view'){VIEW=b.dataset.id;PICK=null;DMED=null;IEDIT=null;render()}
   else if(a.startsWith('ft-'))ftClick(a,b);
   else if(a.startsWith('fl-'))flClick(a,b);
+  else if(a==='pc-tog'){const id=b.dataset.id;if(PALL){PALL=false;PEXP=new Set((D.house.people||[]).map(p=>p.id))}PEXP.has(id)?PEXP.delete(id):PEXP.add(id);render()}
+  else if(a==='pc-all'){PALL=!PALL;PEXP.clear();render()}
   else if(a==='isel'){ISEL=ISEL===b.dataset.id?null:b.dataset.id;render()}
   else if(a==='ifilt'){IFILT=b.dataset.v;ISEL=null;render()}
   else if(a==='eq'){EQ[b.dataset.k]=b.dataset.v;if(b.dataset.k==='kind')EQ.close=b.dataset.v==='melee';render()}
