@@ -222,7 +222,7 @@ main.wrap.wide{max-width:1680px}
 .addfoe{padding:8px;border:1px dashed var(--line);border-radius:10px}
 .mseg{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:9px;overflow:hidden}.mseg button{flex:1 1 140px;border:0;background:var(--surface);padding:7px;cursor:pointer;font:inherit;color:var(--ink)}
 .mseg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-.bcols{display:grid;gap:12px;grid-template-columns:1fr}@media (min-width:980px){.bcols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.bcols{display:grid;gap:12px;grid-template-columns:1fr}.bcols>*{min-width:0}.logrow .row{flex-wrap:wrap}.logrow .field{min-width:0}.logrow .field input,.logrow .field select{max-width:100%;box-sizing:border-box}@media (min-width:980px){.bcols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
 .follow{border:2px solid #d3ab50;border-radius:10px;padding:10px;background:color-mix(in srgb,#d3ab50 10%,var(--surface));display:flex;flex-direction:column;gap:8px}
 .know{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);display:flex;flex-direction:column;gap:8px;min-width:0}
 .acbox{display:flex;flex-direction:column}.acbox b{font:400 1.5rem var(--f-display);color:var(--accent)}
@@ -476,7 +476,7 @@ body[data-page=shop] :is(.panel,.tile,.st) :is(h2,h3,.sub,.empty,p),body[data-pa
 .runp{border-top:4px solid var(--accent)}
 .routes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
 .route{display:flex;flex-direction:column;gap:3px;text-align:left;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface);color:var(--ink);cursor:pointer;font:inherit}
-<div style="position:fixed;left:0;right:0;bottom:0;z-index:70;background:#7b3b5c;color:#fff;text-align:center;font:600 13px system-ui;padding:4px">Preview of Encounter round 2 and the new item cards. The fight here is a test copy; everything else is the live party data.</div>
+<div style="position:fixed;left:0;right:0;bottom:0;z-index:70;background:#7b3b5c;color:#fff;text-align:center;font:600 13px system-ui;padding:4px">Preview of the Encounter tab. The fight here is a test copy; everything else is the live party data.</div>
 .route b{font-size:1.02rem}.route[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent)}
 .packl{list-style:none;margin:0;padding:0}.packl li{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}.packl li:first-child{border-top:0}
 .trk{display:flex;flex-direction:column;gap:6px;padding:6px 0 0}
@@ -1674,7 +1674,7 @@ function encounter(c,embedded){
 // One shared document (D.fight): the Unbroken Circle, the enemies in this fight (numbered, each with how it looks) and
 // what the party has learned about each kind, who is concentrating, buffs given to each other, and marked conditions.
 const FIGHT_ID=window.FIGHT_DOC||'fight';
-let FSEL=null,FMODE='atk',FADD=false,FEDIT=null,FHIT=null,STRIP=null,FBUFF=false,FCONC=false,NEAR=new Set(),CIRCLE_OFF=false,HAND=null,HCARD=null,FDMG='';
+let FSEL=null,FMODE='atk',FADD=false,FEDIT=null,FHIT=null,STRIP=null,FBUFF=false,FCONC=false,NEAR=new Set(),CIRCLE_OFF=false,HAND=null,HCARD=null,FDMG='',FHALF='half';
 const FT=()=>(D&&D.fight)||{};
 const circleOn=()=>{const c=FT().circle;return !c||c.on!==false};
 const ftDo=(op,a,msg)=>act('p_fight',{fid:FIGHT_ID,actor:ME,who:ME==='dm'?(viewed()||{}).id:ME,op,a},msg||'Saved');
@@ -1815,6 +1815,7 @@ function board(c){const F=FT(),foes=F.foes||[],lore=F.lore||{};
   EQ.mode=FMODE==='hitme'?'attacked':FMODE==='saveme'?'save':'attacking';
   const helper=FMODE==='spell'?'':encounter(c,true);
   const dmgSel=(id,req)=>`<select id="${id}" aria-label="Damage type"><option value="">${req?'Damage type… (required)':'Damage type (if any)'}</option>${DMG.map(d=>`<option${d===FDMG?' selected':''}>${d}</option>`).join('')}</select>`;
+  const halfRow=`<div class="row" style="gap:6px"><span class="lbl">If it deals damage</span><span class="sub">Failed: full damage. Passed:</span>${[['half','Half'],['none','None']].map(([k,l])=>`<button class="chip" data-act="ft-half" data-v="${k}" aria-pressed="${FHALF===k}">${l}</button>`).join('')}</div>`;
   const resBtns=`<div class="row" style="gap:6px"><span class="lbl">How did it take it?</span>${Object.entries(RES).map(([k,v])=>`<button class="chip" data-act="ft-res" data-v="${k}" aria-pressed="${(FHIT&&FHIT.res||'normal')===k}" title="${esc(v[1])}">${v[0]}</button>`).join('')}</div>`;
   let log='';
   if(FMODE==='atk')log=FHIT&&FHIT.m==='atk'?`<div class="follow"><b>Log the hit on ${esc(tokName(fo,FSEL.i))}: ${FHIT.t}</b><div class="row">${dmgSel('ft-ht',true)}</div>${resBtns}<div class="row"><button class="btn primary" data-act="ft-hit-go">Save the hit</button><button class="btn" data-act="ft-hit-cancel">Cancel</button></div></div>`
@@ -1825,7 +1826,7 @@ function board(c){const F=FT(),foes=F.foes||[],lore=F.lore||{};
       <div class="row" style="align-items:end"><label class="field" style="flex:1;min-width:140px"><span class="lbl">Spell or effect</span><input id="ft-sp" list="ft-sps" maxlength="60" placeholder="Fireball"></label><datalist id="ft-sps">${sp.map(s=>`<option value="${esc(s)}">`).join('')}</datalist>
         <label class="field"><span class="lbl">Save</span><select id="ft-ab">${AB6.map(a=>`<option value="${a}">${a.toUpperCase()}</option>`).join('')}</select></label>
         <label class="field" style="width:80px"><span class="lbl">DC</span><input id="ft-dc" type="number" min="1" max="40" value="${esc(c.dc||'')}"></label></div>
-      <div class="row">${dmgSel('ft-st',false)}</div>${resBtns}
+      <div class="row">${dmgSel('ft-st',false)}</div>${halfRow}${resBtns}
       <div class="row"><button class="btn bad" data-act="ft-save" data-v="0">It failed</button><button class="btn good" data-act="ft-save" data-v="1">It passed</button></div></div>`}
   else if(FMODE==='hitme'){const seenN=[...new Set((L.seen||[]).filter(s=>s.kind==='atk').map(s=>s.what))];
     log=`<div class="stack logrow" style="gap:8px"><span class="sub">Log what ${esc(fo.name)} hit you with, so the party learns its attacks.</span>
@@ -1837,15 +1838,15 @@ function board(c){const F=FT(),foes=F.foes||[],lore=F.lore||{};
       <div class="row" style="align-items:end"><label class="field" style="flex:1;min-width:140px"><span class="lbl">What it used</span><input id="ft-w" maxlength="60" placeholder="Smoke bomb"></label>
         <label class="field"><span class="lbl">Save</span><select id="ft-wab">${AB6.map(a=>`<option value="${a}"${a===EQ.ab?' selected':''}>${a.toUpperCase()}</option>`).join('')}</select></label>
         <label class="field" style="width:80px"><span class="lbl">DC</span><input id="ft-wdc" type="number" min="1" max="40" placeholder="15"></label></div>
-      <div class="row">${dmgSel('ft-wd',false)}</div>
+      <div class="row">${dmgSel('ft-wd',false)}</div>${halfRow}
       <div class="row"><button class="btn bad" data-act="ft-seen-save" data-v="0">I failed</button><button class="btn good" data-act="ft-seen-save" data-v="1">I passed</button></div></div>`}
   const rolls=(L.rolls||[]).slice(-6).reverse(),dm=Object.entries(L.dmg||{}),seen=(L.seen||[]).map((s,n)=>({...s,n})).reverse().slice(0,8),saves=(L.saves||[]).map((s,n)=>({...s,n})).reverse().slice(0,6);
   const know=`<div class="know"><span class="lbl">What the party knows about ${esc(fo.name)}s</span>
     <div class="acbox"><b>${esc(acb)}</b><span class="sub">${esc(acs)}</span></div>
     ${rolls.length?`<div class="rolls">${rolls.map(r=>`<span class="${r.hit?'hit':'miss'}">${esc(partyName(r.by))} ${r.t} ${r.hit?'hit'+(r.type?' · '+esc(r.type):''):'missed'}</span>`).join('')}</div>`:''}
     <div class="row" style="gap:6px">${dm.length?dm.map(([t,v])=>`<span class="dtag ${esc(v.res)}" title="Logged by ${esc(partyName(v.by))}">${esc(RES[v.res][0])}: ${esc(t)}</span>`).join(''):'<span class="sub">No damage results yet.</span>'}</div>
-    ${saves.length?`<span class="lbl">Saves it’s made</span><div class="row" style="gap:6px">${savesSummary(L)}</div><ul class="seen">${saves.map(s=>`<li>${esc(s.spell||'Save')}: ${s.ab.toUpperCase()} DC ${s.dc}, ${s.pass?'passed':'failed'} <em>${esc(partyName(s.by))}</em> <button class="lnk" data-act="ft-sdel" data-n="${s.n}" aria-label="Delete">✕</button></li>`).join('')}</ul>`:''}
-    <span class="lbl">Seen from it</span>${seen.length?`<ul class="seen">${seen.map(s=>`<li><b>${esc(s.what)}</b>: ${s.kind==='save'?`${(s.ab||'').toUpperCase()} save DC ${s.dc}, ${esc(partyName(s.by))} ${s.pass?'passed':'failed'}`:`${s.hit?'hit':'missed'} ${esc(partyName(s.by))}${s.t!=null?' on a '+s.t:''}`}${s.type?', '+esc(s.type):''} <button class="lnk" data-act="ft-wdel" data-n="${s.n}" aria-label="Delete">✕</button></li>`).join('')}</ul>`:'<span class="sub">Nothing logged yet.</span>'}
+    ${saves.length?`<span class="lbl">Saves it’s made</span><div class="row" style="gap:6px">${savesSummary(L)}</div><ul class="seen">${saves.map(s=>`<li>${esc(s.spell||'Save')}: ${s.ab.toUpperCase()} DC ${s.dc}, ${s.pass?'passed':'failed'}${s.type?` · ${esc(s.type)}${s.took?', '+({full:'full',half:'half',none:'no'})[s.took]+' damage':''}`:''} <em>${esc(partyName(s.by))}</em> <button class="lnk" data-act="ft-sdel" data-n="${s.n}" aria-label="Delete">✕</button></li>`).join('')}</ul>`:''}
+    <span class="lbl">Seen from it</span>${seen.length?`<ul class="seen">${seen.map(s=>`<li><b>${esc(s.what)}</b>: ${s.kind==='save'?`${(s.ab||'').toUpperCase()} save DC ${s.dc}, ${esc(partyName(s.by))} ${s.pass?'passed':'failed'}`:`${s.hit?'hit':'missed'} ${esc(partyName(s.by))}${s.t!=null?' on a '+s.t:''}`}${s.type?', '+esc(s.type):''}${s.took?' ('+({full:'full',half:'half',none:'no'})[s.took]+' damage)':''} <button class="lnk" data-act="ft-wdel" data-n="${s.n}" aria-label="Delete">✕</button></li>`).join('')}</ul>`:'<span class="sub">Nothing logged yet.</span>'}
     <span class="lbl">Notes</span>${(L.notes||[]).map((n,i)=>`<div class="sub">• ${esc(n.text)} <span class="rar">${esc(partyName(n.by))}</span> <button class="lnk" data-act="ft-ndel" data-i="${i}" aria-label="Delete note">✕</button></div>`).join('')}
     <div class="row"><input id="ft-note" maxlength="200" placeholder="Rina recalls they hate radiant" style="flex:1;min-width:0"><button class="btn sm" data-act="ft-note">Add</button></div></div>`;
   return `<section class="board panel">${head}${seg}${helper}<div class="bcols"><div class="stack" style="gap:10px">${log}</div>${know}</div></section>`}
@@ -1902,16 +1903,17 @@ function ftClick(a,b){const v=b.dataset.v,k=b.dataset.k,id=b.dataset.id;const fo
       if(v==='1'){FHIT={m:'atk',t:+t,res:'normal'};render();const s=$('#ft-ht');s&&s.focus();return}
       ftDo('roll',{k:FSEL.k,i:FSEL.i,t:+t,hit:false},'Logged the miss');break}
     case 'ft-res':FHIT=FHIT||{m:FMODE,res:'normal'};FHIT.res=v;const keep=['ft-ht','ft-st','ft-sp','ft-ab','ft-dc'].map(x=>[x,($('#'+x)||{}).value]);render();keep.forEach(([x,val])=>{const el=$('#'+x);if(el&&val!=null)el.value=val});break;
+    case 'ft-half':{FHALF=v;const keep=['ft-st','ft-sp','ft-ab','ft-dc','ft-w','ft-wab','ft-wdc','ft-wd'].map(x=>[x,($('#'+x)||{}).value]);render();keep.forEach(([x,val])=>{const el=$('#'+x);if(el&&val!=null)el.value=val});break}
     case 'ft-hit-cancel':FHIT=null;render();break;
     case 'ft-hit-go':{const t=$('#ft-ht').value;if(!t){toast('Pick the damage type for the hit.',true);return}FDMG=t;const H=FHIT;FHIT=null;
       ftDo('roll',{k:FSEL.k,i:FSEL.i,t:H.t,hit:true,type:t,res:H.res||'normal'},'Logged the hit');break}
     case 'ft-undo':ftDo('roll_undo',{k:FSEL.k},'Undone');break;
     case 'ft-save':{const dc=$('#ft-dc').value;if(!dc){toast('Enter the save DC.',true);return}const t=$('#ft-st').value,r=(FHIT&&FHIT.res)||'normal';FHIT=null;if(t)FDMG=t;
-      ftDo('save',{k:FSEL.k,i:FSEL.i,spell:$('#ft-sp').value,ab:$('#ft-ab').value,dc:+dc,pass:v==='1',type:t,res:t?r:''},'Logged the save');break}
+      ftDo('save',{k:FSEL.k,i:FSEL.i,spell:$('#ft-sp').value,ab:$('#ft-ab').value,dc:+dc,pass:v==='1',type:t,res:t?r:'',took:t?(v==='1'?FHALF:'full'):''},'Logged the save');break}
     case 'ft-seen-atk':{const w=($('#ft-w').value||'').trim();if(!w){toast('Name the attack it used.',true);return}const t=$('#ft-wt').value;
       ftDo('seen',{k:FSEL.k,kind:'atk',what:w,t:t===''?null:+t,hit:v==='1',type:$('#ft-wd').value},'Logged');break}
     case 'ft-seen-save':{const w=($('#ft-w').value||'').trim(),dc=$('#ft-wdc').value;if(!w){toast('Name what it used.',true);return}if(!dc){toast('Enter the DC.',true);return}
-      ftDo('seen',{k:FSEL.k,kind:'save',what:w,ab:$('#ft-wab').value,dc:+dc,pass:v==='1',type:$('#ft-wd').value},'Logged');break}
+      {const t=$('#ft-wd').value;ftDo('seen',{k:FSEL.k,kind:'save',what:w,ab:$('#ft-wab').value,dc:+dc,pass:v==='1',type:t,took:t?(v==='1'?FHALF:'full'):''},'Logged')};break}
     case 'ft-sdel':ftDo('save_del',{k:FSEL.k,n:+b.dataset.n},'Removed');break;
     case 'ft-wdel':ftDo('seen_del',{k:FSEL.k,n:+b.dataset.n},'Removed');break;
     case 'ft-note':{const t=($('#ft-note').value||'').trim();if(!t)return;ftDo('note',{k:FSEL.k,text:t},'Note added');break}
