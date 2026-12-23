@@ -15,6 +15,10 @@
 --
 -- Run after fix-17. Safe to run more than once.
 
+-- the docs table only allows its original kinds; add the two fight documents
+alter table public.docs drop constraint if exists docs_kind_check;
+alter table public.docs add constraint docs_kind_check check (kind in ('char', 'stash', 'shop', 'house', 'journal', 'fight', 'fight-test'));
+
 insert into docs(id, kind, data, updated_at) values
   ('fight', 'fight', '{"circle": {"on": true, "out": []}, "foes": [], "lore": {}, "conc": {}, "buffs": [], "conds": {}}'::jsonb, now()),
   ('fight-test', 'fight-test', '{"circle": {"on": true, "out": []}, "foes": [], "lore": {}, "conc": {}, "buffs": [], "conds": {}}'::jsonb, now())
