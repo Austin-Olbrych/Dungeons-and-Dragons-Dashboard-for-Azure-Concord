@@ -259,7 +259,7 @@ main.wrap.wide{max-width:1680px}
 .ftile:hover,.ftile:focus-visible,.ftile.on{transform:rotate(0) translateY(-3px) scale(1.03);z-index:3;box-shadow:0 0 0 2px var(--bc),0 8px 18px rgba(0,0,0,.16)}
 .ftile:hover .ftx,.ftile:focus-visible .ftx,.ftile.on .ftx{grid-template-rows:1fr;margin-top:4px}
 .ftiles.deal .ftile{animation:deal .42s cubic-bezier(.2,.8,.25,1.08) backwards;animation-name:dealrow;animation-delay:calc(var(--j,0)*70ms)}
-.xsave{border:1px dashed var(--line);border-radius:10px;padding:8px 10px}
+.xsave{border:1px dashed var(--line);border-radius:10px;padding:8px 10px;align-self:flex-start;max-width:100%;animation:dealrow .3s ease-out}.xbtn{align-self:flex-start;width:auto}
 @media (prefers-reduced-motion:reduce){.ftile,.ftile .ftx{transition:none}.ftiles.deal .ftile{animation:none}}
 .kbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px}
 .kbar>span{display:flex;flex-direction:column;gap:3px;min-width:0}.kbar .kdm{flex-direction:row;flex-wrap:wrap;align-items:center;gap:5px}.kbar .kdm>.lbl{width:100%}
@@ -1975,7 +1975,7 @@ function flow(c,fo,L){if(!FL||FL.m!==FMODE)flReset();
     else body=`<p class="sub fhint">${esc(FL.atk.n)} hit ${esc(name)} with a ${esc(FL.t)}. Roll your damage.</p>
       ${fTiles(fxTiles(R.mine.filter(isDmgFx),'m'),'Changes your damage')}${fTiles(fxTiles(R.mine.filter(x=>!isDmgFx(x)),'h'),'On a hit')}
       <div class="row" style="align-items:end">${flDmg(true)}</div>${flRes()}
-      ${FL.xs?`<div class="xsave stack"><span class="lbl">It rolls a save against your DC</span>${abSeg('xab')}<div class="row" style="align-items:end"><label class="field" style="width:84px"><span class="lbl">DC</span><input data-fl="xdc" type="number" min="1" max="40" value="${esc(FL.xdc)}"></label>${[['0','Failed'],['1','Passed']].map(([k,l])=>`<button class="chip" data-act="fl-set" data-k="xpass" data-v="${k}" aria-pressed="${FL.xpass===k}">${l}</button>`).join('')}<button class="lnk" data-act="fl-xs">Remove</button></div></div>`:`<button class="btn sm" data-act="fl-xs">+ The hit also made it save</button>`}
+      ${FL.xs?`<div class="xsave stack"><span class="lbl">It rolls a save against your DC</span>${abSeg('xab')}<div class="row" style="align-items:end"><label class="field" style="width:84px"><span class="lbl">DC</span><input data-fl="xdc" type="number" min="1" max="40" value="${esc(FL.xdc)}"></label>${[['0','Failed'],['1','Passed']].map(([k,l])=>`<button class="chip" data-act="fl-set" data-k="xpass" data-v="${k}" aria-pressed="${FL.xpass===k}">${l}</button>`).join('')}<button class="lnk" data-act="fl-xs">Remove</button></div></div>`:`<button class="btn sm xbtn" data-act="fl-xs" title="The hit also forced a saving throw">+ Save on hit</button>`}
       <div class="row"><button class="btn primary" data-act="fl-log">Log the hit</button></div>`}
   else if(m==='spell'){const sp=(((c.dnd||{}).spells)||[]).filter(s=>s.t!=='other').map(s=>s.n);
     if(step===1)body=`<p class="sub fhint">Which spell or effect made ${esc(name)} roll a save?</p>
@@ -2003,7 +2003,7 @@ function flow(c,fo,L){if(!FL||FL.m!==FMODE)flReset();
     else body=`<p class="sub fhint">${esc(FL.what||'It')} hit you. What kind of damage?</p>
       <div class="row" style="align-items:end">${flDmg(false)}</div>
       ${FL.type?(R.dmg.length?fTiles(R.dmg.map(([a,b],j)=>({id:'d'+j,name:a,text:a+' ('+b+')',kind:'def',sub:b})),'The damage you take'):`<p class="sub">You take ${esc(FL.type)} damage normally.</p>`):''}
-      ${FL.xs?`<div class="xsave stack"><span class="lbl">Its hit made you save</span>${abSeg('xab')}<div class="row" style="align-items:end"><label class="field" style="width:84px"><span class="lbl">DC</span><input data-fl="xdc" type="number" min="1" max="40" value="${esc(FL.xdc)}"></label>${[['0','Failed'],['1','Passed']].map(([k,l])=>`<button class="chip" data-act="fl-set" data-k="xpass" data-v="${k}" aria-pressed="${FL.xpass===k}">${l}</button>`).join('')}<button class="lnk" data-act="fl-xs">Remove</button></div></div>`:`<button class="btn sm" data-act="fl-xs">+ The hit also made it save</button>`}
+      ${FL.xs?`<div class="xsave stack"><span class="lbl">Its hit made you save</span>${abSeg('xab')}<div class="row" style="align-items:end"><label class="field" style="width:84px"><span class="lbl">DC</span><input data-fl="xdc" type="number" min="1" max="40" value="${esc(FL.xdc)}"></label>${[['0','I failed'],['1','I passed']].map(([k,l])=>`<button class="chip" data-act="fl-set" data-k="xpass" data-v="${k}" aria-pressed="${FL.xpass===k}">${l}</button>`).join('')}<button class="lnk" data-act="fl-xs">Remove</button></div></div>`:`<button class="btn sm xbtn" data-act="fl-xs" title="The hit also forced a saving throw">+ Save on hit</button>`}
       ${dndNote}<div class="row"><button class="btn primary" data-act="fl-log">Log it</button></div>`}
   else{ // saveme
     if(step===1)body=`<p class="sub fhint">${esc(name)} is making you save. What is it?</p>
