@@ -268,6 +268,14 @@ main.wrap.wide{max-width:1680px}
 .ftiles.deal .ftile{animation:deal .42s cubic-bezier(.2,.8,.25,1.08) backwards;animation-name:dealrow;animation-delay:calc(var(--j,0)*70ms)}
 .xsave{border:1px dashed var(--line);border-radius:10px;padding:8px 10px;align-self:flex-start;max-width:100%;animation:dealrow .3s ease-out}.xbtn{align-self:flex-start;width:auto}
 @media (prefers-reduced-motion:reduce){.ftile,.ftile .ftx{transition:none}.ftiles.deal .ftile{animation:none}}
+.rnow .sitseg{flex-wrap:wrap}.rnow .sitseg button{flex:1 1 auto}
+.ftiles.up .ftile{cursor:default;transform:none}.ftiles.up .ftile:hover{transform:translateY(-2px)}
+.trk{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.trk-h{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:12px 14px;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.trk-h .chev{color:var(--muted);transition:transform .2s ease}.trk-h[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.trk>.board{border:0;border-top:1px solid var(--line);border-radius:0;margin:0}
+.gear-hand .hand-rail{order:0}
+.deck.empty{opacity:.55}.deck.empty:hover{opacity:.8}
 .kbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px}
 .kbar>span{display:flex;flex-direction:column;gap:3px;min-width:0}.kbar .kdm{flex-direction:row;flex-wrap:wrap;align-items:center;gap:5px}.kbar .kdm>.lbl{width:100%}
 .kac b{font:400 1.35rem/1 var(--f-display);color:var(--accent)}
@@ -468,6 +476,7 @@ body[data-page=char]::before{background:var(--cd)}
 body[data-page=char] header.top .sub,body[data-page=shop] header.top .sub{color:rgba(255,255,255,.78)}
 body[data-page=char] .tabs,body[data-page=shop] .tabs{background:rgba(0,0,0,.2)}
 body[data-page=char] .tabs a,body[data-page=shop] .tabs a{color:rgba(255,255,255,.85)}
+<div style="position:fixed;left:0;right:0;bottom:0;z-index:70;background:#7b3b5c;color:#fff;text-align:center;font:600 13px system-ui;padding:4px">Preview of the Encounter tab. The fight here is a test copy; everything else is the live party data.</div>
 body[data-page=char] .tabs a[aria-current="page"]{background:#fff;color:var(--cd)}
 body[data-page=char] header.top .btn,body[data-page=shop] header.top .btn{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#fff}
 /* character pages */
@@ -476,7 +485,6 @@ body[data-page=char] #bgart{opacity:.2}
 body[data-page=char] .sh-head{border-bottom-color:var(--ca)}
 body[data-page=char] .sh-head h2{color:var(--cd)}
 body[data-page=char] .panel,body[data-page=char] .slot,body[data-page=char] .ivs,body[data-page=char] .act,body[data-page=char] .st,body[data-page=house] .panel,body[data-page=house] .tile,body[data-page=house] .st,body[data-page=shop] .panel,body[data-page=shop] .tile,body[data-page=shop] .st{background:color-mix(in srgb,var(--surface) 74%,transparent);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
-<div style="position:fixed;left:0;right:0;bottom:0;z-index:70;background:#7b3b5c;color:#fff;text-align:center;font:600 13px system-ui;padding:4px">Preview of the Encounter tab. The fight here is a test copy; everything else is the live party data.</div>
 body[data-page=char] .slot.filled{border-color:color-mix(in srgb,var(--ca) 45%,var(--line))}
 body[data-page=char] .badge.on{color:var(--ca);border-color:var(--ca)}
 body[data-page=char] .fig{background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--cl) 90%,transparent),transparent 70%)}
@@ -854,9 +862,8 @@ function sheet(c){
     <div class="strip">${`<div class="st"><span class="lbl">Gold</span><b>${fmt(c.gold)} gp</b></div>`}<div class="st"><span class="lbl">Ash jars</span><b>${+c.jars||0}</b></div><div class="st"><span class="lbl">Attuned</span><b>${att} of ${+c.attune||3}</b></div></div>
     <div class="ssplit">
       <section class="panel stack" style="gap:10px"><h3>Your gear</h3>${gearTab(c)}</section>
-      <section class="stack" style="gap:8px"><h3>What your gear does</h3><p class="sub" style="margin:0">Only gear you’re wearing or using. Attacks, spells and class features are on D&amp;D Beyond.</p>
-        ${feat.length?feat.map(card).join(''):'<p class="empty">None of your equipped gear has special effects.</p>'}
-        ${pending.length&&!feat.some(e=>pending.includes(e))?pending.map(card).join(''):''}
+      <section class="stack gear-hand" style="gap:8px">${hand(c,'What your gear does')}<p class="sub" style="margin:0">Cards come from gear you’re wearing or using. Hover or tap a deck to deal it out.</p>
+        ${pending.length?`<span class="lbl">Not working until you attune</span>${pending.map(card).join('')}`:''}
         ${ME==='dm'&&feats.length?`<details class="dmbox"><summary class="lbl">DM: class features and feats (${feats.length}), used by the Encounter tab</summary><div class="gear" style="margin-top:8px">${feats.map(e=>`<div class="gr"><span class="n2"><b>${esc(e.name)}</b></span><span>${pips(e)}</span>${(e.fx||[]).length?`<span class="d">${esc(e.fx.map(fxLine).join(' '))}</span>`:''}<span class="d">${dmItemBtns(c.id,e)}</span></div>`).join('')}</div></details>`:''}
       </section>
     </div>
@@ -1900,9 +1907,6 @@ function board(c){const F=FT(),foes=F.foes||[],lore=F.lore||{};
     ${FEDIT===fo.k?`<div class="dmbox stack" style="gap:6px"><div class="row" style="align-items:end"><label class="field" style="flex:1"><span class="lbl">Name</span><input id="ft-rn" value="${esc(fo.name)}" maxlength="60"></label><label class="field" style="width:84px"><span class="lbl">How many</span><input id="ft-rc" type="number" min="1" max="40" value="${fo.n}"></label><button class="btn sm primary" data-act="ft-ren" data-k="${esc(fo.k)}">Save</button></div>
       ${foes.length>1?`<div class="row"><span class="sub">Same kind of enemy as</span><select id="ft-into">${foes.filter(x=>x.k!==fo.k).map(x=>`<option value="${esc(x.k)}">${esc(x.name)}</option>`).join('')}</select><button class="btn sm" data-act="ft-merge" data-k="${esc(fo.k)}">Merge</button></div>`:''}
       <div class="row"><button class="btn sm" data-act="ft-del" data-k="${esc(fo.k)}">Remove from this fight</button><button class="btn sm" data-act="ft-acreset" data-k="${esc(fo.k)}">Clear the AC rolls</button></div></div>`:''}`;
-  const modes=[['atk','I’m attacking it'],['spell','I made it save'],['hitme','It’s attacking me'],['saveme','It made me save']];
-  const seg=`<div class="seg mseg">${modes.map(([k,l])=>`<button data-act="ft-mode" data-v="${k}" aria-pressed="${FMODE===k}">${l}</button>`).join('')}</div>`;
-  EQ.mode=FMODE==='hitme'?'attacked':FMODE==='saveme'?'save':'attacking';
   const rolls=(L.rolls||[]).slice(-6).reverse(),dm=Object.entries(L.dmg||{}),seen=(L.seen||[]).map((s,n)=>({...s,n})).reverse().slice(0,8),saves=(L.saves||[]).map((s,n)=>({...s,n})).reverse().slice(0,6);
   const nlog=(L.rolls||[]).length+(L.saves||[]).length+(L.seen||[]).length+(L.notes||[]).length;
   const know=!FLOG?'':`<div class="know"><span class="sub">${esc(acs)}</span>
@@ -1912,7 +1916,60 @@ function board(c){const F=FT(),foes=F.foes||[],lore=F.lore||{};
     <span class="lbl">Seen from it</span>${seen.length?`<ul class="seen">${seen.map(s=>`<li><b>${esc(s.what)}</b>: ${s.kind==='save'?`${(s.ab||'').toUpperCase()} save DC ${s.dc}, ${esc(partyName(s.by))} ${s.pass?'passed':'failed'}`:`${s.hit?'hit':'missed'} ${esc(partyName(s.by))}${s.t!=null?' on a '+s.t:''}`}${s.type?', '+esc(s.type):''}${s.took?' ('+({full:'full',half:'half',none:'no'})[s.took]+' damage)':''} <button class="lnk" data-act="ft-wdel" data-n="${s.n}" aria-label="Delete">✕</button></li>`).join('')}</ul>`:'<span class="sub">Nothing logged yet.</span>'}
     <span class="lbl">Notes</span>${(L.notes||[]).map((n,i)=>`<div class="sub">• ${esc(n.text)} <span class="rar">${esc(partyName(n.by))}</span> <button class="lnk" data-act="ft-ndel" data-i="${i}" aria-label="Delete note">✕</button></div>`).join('')}
     <div class="row"><input id="ft-note" maxlength="200" placeholder="Rina recalls they hate radiant" style="flex:1;min-width:0"><button class="btn sm" data-act="ft-note">Add</button></div></div>`;
-  return `<section class="board panel">${head}${seg}${flow(c,fo,L)}<div class="flog"><button class="flog-h" data-act="ft-flog" aria-expanded="${FLOG}"><span>${FLOG?'▾':'▸'} Fight log: everything the party has seen from ${esc(fo.name)}s</span><span class="rar">${nlog} entr${nlog===1?'y':'ies'}</span></button>${know}</div></section>`}
+  return `<section class="board panel">${head}${SIT==='check'?'<p class="sub" style="margin:0">Ability checks aren’t logged against enemies. Pick another situation above to log a roll.</p>':flow(c,fo,L)}<div class="flog"><button class="flog-h" data-act="ft-flog" aria-expanded="${FLOG}"><span>${FLOG?'▾':'▸'} Fight log: everything the party has seen from ${esc(fo.name)}s</span><span class="rar">${nlog} entr${nlog===1?'y':'ies'}</span></button>${know}</div></section>`}
+
+/* ---- RIGHT NOW: the heart of the tab. Pick what's happening; see your number and every card that applies. ---- */
+let SIT='atk',SPHIT=false,TRK=false;try{TRK=localStorage.getItem('ac-trk')==='1'}catch(e){}
+const RN={atk:{kind:'melee',magic:false,close:false},spell:{close:false},hitme:{kind:'melee',magic:false},saveme:{ab:'dex',magic:false}};
+const SITS=[['atk','I’m attacking'],['spell','I’m casting a spell'],['hitme','I’m being attacked'],['saveme','I’m making a save'],['check','Ability check']];
+function syncSit(){FMODE=SIT==='spell'&&SPHIT?'atk':SIT==='check'?FMODE:SIT}
+function rnEQ(){ // point the roll helper at the situation
+  if(SIT==='atk'){EQ.mode='attacking';EQ.kind=RN.atk.kind;EQ.magic=RN.atk.magic;EQ.close=RN.atk.kind==='melee'?true:RN.atk.close}
+  else if(SIT==='spell'){EQ.mode='attacking';EQ.kind='spell';EQ.magic=true;EQ.close=RN.spell.close}
+  else if(SIT==='hitme'){EQ.mode='attacked';EQ.kind=RN.hitme.kind;EQ.magic=RN.hitme.magic;EQ.close=RN.hitme.kind==='melee'}
+  else if(SIT==='saveme'){EQ.mode='save';EQ.ab=RN.saveme.ab;EQ.magic=RN.saveme.magic}}
+const rnSeg=(k,list,cur)=>`<div class="seg">${list.map(([v,l])=>`<button data-act="rn-set" data-k="${k}" data-v="${v}" aria-pressed="${cur===v}">${l}</button>`).join('')}</div>`;
+const rnChk=(k,l,on)=>`<label class="chk"><input type="checkbox" data-rnc="${k}"${on?' checked':''}> ${l}</label>`;
+/* cards laid face up, dealt in once per situation */
+const UPD=new Set();
+function upCards(list,label,key){if(!list.length)return'';const deal=!UPD.has(key);
+  if(deal)setTimeout(()=>{UPD.add(key);document.querySelectorAll('.ftiles.deal').forEach(g=>{if(g.dataset.key===key)g.classList.remove('deal')})},420+Math.min(list.length,8)*70);
+  return `<div class="stack" style="gap:6px"><span class="lbl">${label}</span><div class="ftiles up${deal?' deal':''}" data-key="${esc(key)}">${list.map((x,j)=>{const K=KIND_COL[x.kind]||KIND_COL.note;
+    return `<div class="ftile on" style="--bc:${K[0]};--j:${j};--r:0deg"><b>${esc(x.name)}</b><span class="fk">${esc(x.sub||K[1])}</span><span class="ftx"><span>${esc(x.text)}</span></span></div>`}).join('')}</div></div>`}
+function rightNow(c){rnEQ();const you=first(c.name);
+  const seg=`<div class="seg mseg sitseg">${SITS.map(([k,l])=>`<button data-act="rn-sit" data-v="${k}" aria-pressed="${SIT===k}">${l}</button>`).join('')}</div>`;
+  let opts='',main='',cards='';
+  const tgt=`<details${EQ.tgt.size?' open':''}><summary class="lbl">My target is…${EQ.tgt.size?' ('+EQ.tgt.size+')':''}</summary><div style="margin-top:6px">${flChips('tgt',TGT_C,EQ.tgt)}</div></details>`;
+  if(SIT==='check'){const G=handOf(c);const dis=[...EQ.you].filter(k=>k==='poisoned'||k==='frightened');
+    main=`<div class="fverd ${dis.length?'bad':'flat'}"><div><b>${dis.length?'Roll with disadvantage':'Roll your check'}</b><span class="sub">${dis.length?'You’re '+dis.join(' and ')+': disadvantage on ability checks':'Use your skill bonus from D&D Beyond'}</span></div></div>`;
+    cards=upCards(G.check.map((x,j)=>({id:'c'+j,name:x.name,text:x.t,kind:x.kind})),'Your gear and features for checks','check')||'<p class="sub" style="margin:0">None of your gear changes ability checks.</p>'}
+  else if(SIT==='spell'&&!SPHIT){const R=encAnalyze(c),dc=+c.dc||0;
+    main=`<div class="fverd flat"><div><b>They roll a save against your DC</b><span class="sub">You don’t roll a d20. Tell the DM your spell save DC and which save the spell calls for.</span></div><div class="fnum"><span class="lbl">Spell save DC</span><b class="n">${dc||'?'}</b></div></div>`;
+    opts=`<div class="row">${rnChk('sphit','This spell makes a spell attack roll (d20 to hit)',false)}</div>`;
+    const sp=R.mine.filter(x=>/spell|\bdc\b|save/i.test(fxLine(x.f)));
+    cards=upCards(fxTiles(sp,'s'),'Your gear that changes your spells','spell')}
+  else{const R=encAnalyze(c);
+    if(SIT==='atk')opts=`<div class="row">${rnSeg('atk.kind',[['melee','Melee'],['ranged','Ranged']],RN.atk.kind)}${rnChk('atk.magic','Magic weapon',RN.atk.magic)}${RN.atk.kind==='ranged'?rnChk('atk.close','An enemy is within 5 ft of me',RN.atk.close):''}</div>${tgt}`;
+    if(SIT==='spell')opts=`<div class="row">${rnChk('sphit','This spell makes a spell attack roll (d20 to hit)',true)}${rnChk('spell.close','An enemy is within 5 ft of me',RN.spell.close)}</div>${tgt}`;
+    if(SIT==='hitme')opts=`<div class="row">${rnSeg('hitme.kind',[['melee','Melee'],['ranged','Ranged'],['spell','Spell']],RN.hitme.kind)}${rnChk('hitme.magic','It’s magical',RN.hitme.magic)}${flChips('you',[['dodging','I took the Dodge action']],EQ.you)}</div>`;
+    if(SIT==='saveme')opts=`<div class="row"><div class="seg abseg">${AB6.map(a=>`<button data-act="rn-set" data-k="saveme.ab" data-v="${a}" aria-pressed="${RN.saveme.ab===a}">${a.toUpperCase()}</button>`).join('')}</div>${rnChk('saveme.magic','It’s from a spell or magic',RN.saveme.magic)}</div>`;
+    main=verdictBox(R,SIT==='hitme');
+    const key=SIT+(SIT==='saveme'?RN.saveme.ab:'');
+    if(SIT==='atk'||SIT==='spell')cards=upCards(fxTiles(R.mine.filter(x=>!isDmgFx(x)),'h'),'On a hit',key+'h')+upCards(fxTiles(R.mine.filter(isDmgFx),'m'),'Changes your damage',key+'m');
+    else cards=upCards(fxTiles(R.mine,'r'),'You can use',key+'r')+upCards(fxTiles(R.allies,'a'),'Allies who can help, if they’re in range',key+'a')+(SIT==='hitme'?upCards(noteTiles(R),'Keep in mind',key+'n'):'');
+    if(!cards)cards=`<p class="sub" style="margin:0">None of your gear does anything special here.</p>`}
+  return `<section class="panel stack rnow" style="gap:12px">${seg}${opts}${main}${cards}</section>`}
+function tracker(c){const foes=(FT().foes||[]),n=foes.reduce((a,f)=>a+(+f.n||0),0);
+  return `<section class="trk"><button class="trk-h" data-act="rn-trk" aria-expanded="${TRK}"><span class="chev">▸</span><span style="flex:1"><b>Track the fight</b><span class="sub"> · log hits and saves, and see what the party has learned about the enemies</span></span>${n?`<span class="rar">${n} enem${n===1?'y':'ies'}</span>`:''}</button>
+    ${TRK?board(c):''}</section>`}
+function rnClick(a,b){const v=b.dataset.v,k=b.dataset.k;
+  if(a==='rn-sit'){SIT=v;if(v!=='spell')SPHIT=false;syncSit();if(FL&&FL.m!==FMODE)flReset();render()}
+  else if(a==='rn-set'){const [m,p]=k.split('.');RN[m][p]=v;if(m==='hitme'&&p==='kind')RN.hitme.magic=v==='spell';if(m==='atk'&&p==='kind'&&v==='melee')RN.atk.close=false;render()}
+  else if(a==='rn-sphit'){SIT='spell';SPHIT=true;syncSit();flReset();FL.atk={n:'Spell attack',kind:'spell',magic:true};FL.step=2;render()}
+  else if(a==='rn-trk'){TRK=!TRK;try{localStorage.setItem('ac-trk',TRK?'1':'0')}catch(e){}render()}}
+document.addEventListener('change',ev=>{const k=ev.target.dataset&&ev.target.dataset.rnc;if(!k)return;
+  if(k==='sphit'){SPHIT=ev.target.checked;syncSit();flReset();if(SPHIT&&FL){FL.atk={n:'Spell attack',kind:'spell',magic:true};FL.step=2}}else{const [m,p]=k.split('.');RN[m][p]=ev.target.checked}
+  render()});
 
 /* ---- the click-along flow on the center board ----
    Attack: pick an attack, roll to hit, roll damage. Spell save: pick the spell, it saves, damage.
@@ -1926,11 +1983,10 @@ function attackOpts(c){const o=[],seen=new Set(),add=x=>{const k=x.n.toLowerCase
   const ws=(c.entries||[]).filter(e=>isOn(e)&&!e.in&&itemCat(e)==='weapon');const magicW=e=>!['common','doc','quest'].includes(rarKey(e));
   const rk=n=>/bow|crossbow|sling|dart|javelin|gun|cannon/i.test(n)?'ranged':'melee';
   const lab=c.atkLabel||'Weapon',lw=ws.find(e=>e.name.toLowerCase()===lab.toLowerCase());
-  if(/spell/i.test(lab))add({n:'Spell attack',kind:'spell',magic:true,sub:'+'+(+c.toHit||0)+' to hit'});
+  if(/spell/i.test(lab)){}
   else if(!/^weapon$/i.test(lab))add({n:lab,kind:lw?rk(lw.name):rk(lab),magic:lw?magicW(lw):false,sub:'+'+(+c.toHit||0)+' to hit'});
   for(const e of ws)add({n:e.name,kind:rk(e.name),magic:magicW(e),sub:magicW(e)?'Magic weapon':'Weapon'});
   add({n:'Melee weapon',kind:'melee',magic:false,sub:'Swing or stab'});add({n:'Ranged weapon',kind:'ranged',magic:false,sub:'Bow, crossbow, thrown'});
-  add({n:'Spell attack',kind:'spell',magic:true,sub:'A spell that rolls to hit'});
   return o}
 /* small tiles for abilities, opened to read */
 function fTiles(list,label){if(!list.length)return'';
@@ -1957,72 +2013,56 @@ const abSeg=k=>`<div class="seg abseg">${AB6.map(a=>`<button data-act="fl-set" d
 const dndNote=`<p class="sub ddb">Roll the damage, apply what’s above, then take it off your HP on D&amp;D Beyond.</p>`;
 
 function flow(c,fo,L){if(!FL||FL.m!==FMODE)flReset();
-  const m=FMODE,name=tokName(fo,FSEL.i),you=first(c.name),S=FL_STEPS[m],step=FL.step;
-  // keep the roll helper in step with the flow
-  EQ.mode=m==='hitme'?'attacked':m==='saveme'?'save':'attacking';
-  if(m==='atk'&&FL.atk){EQ.kind=FL.atk.kind;if(FL.magic==null)FL.magic=FL.atk.magic;EQ.magic=FL.magic;EQ.close=FL.atk.kind==='melee'?true:!!FL.close}
-  if(m==='hitme'){EQ.kind=FL.wkind;EQ.magic=!!FL.magic;EQ.close=FL.wkind==='melee'?true:!!FL.close;EQ.dmg=FL.type||'slashing'}
-  if(m==='saveme'){EQ.ab=FL.ab;EQ.magic=!!FL.magic;EQ.dmg=FL.type||'fire'}
-  const R=m==='spell'?null:encAnalyze(c);
+  const m=FMODE,name=tokName(fo,FSEL.i),S=FL_STEPS[m];
+  if(m==='atk'&&SIT==='spell'&&SPHIT&&!FL.atk){FL.atk={n:'Spell attack',kind:'spell',magic:true};FL.step=2}
+  if(m==='saveme')FL.ab=RN.saveme.ab;
+  const step=FL.step;
+  if(m==='hitme'||m==='saveme')EQ.dmg=FL.type||(m==='hitme'?'slashing':'fire');
+  const R=m==='hitme'||m==='saveme'?encAnalyze(c):null;
   const bar=`<ol class="fsteps">${S.map((l,j)=>{const n=j+1,st=step==='done'||n<step?'done':n===step?'now':'next';
     return `<li class="${st}">${st==='done'&&step!=='done'?`<button data-act="fl-go" data-v="${n}">`:'<span>'}<i>${st==='done'?'✓':n}</i>${l}${st==='done'&&step!=='done'?'</button>':'</span>'}</li>`}).join('')}</ol>`;
+  const xsBox=(lab,mine)=>FL.xs?`<div class="xsave stack"><span class="lbl">${lab}</span>${abSeg('xab')}<div class="row" style="align-items:end"><label class="field" style="width:84px"><span class="lbl">DC</span><input data-fl="xdc" type="number" min="1" max="40" value="${esc(FL.xdc)}"></label>${[['0',mine?'I failed':'Failed'],['1',mine?'I passed':'Passed']].map(([k,l])=>`<button class="chip" data-act="fl-set" data-k="xpass" data-v="${k}" aria-pressed="${FL.xpass===k}">${l}</button>`).join('')}<button class="lnk" data-act="fl-xs">Remove</button></div></div>`:`<button class="btn sm xbtn" data-act="fl-xs" title="The hit also forced a saving throw">+ Save on hit</button>`;
   let body='';
-  if(step==='done'){body=`<div class="fdone"><b>✓ ${esc(FL.msg||'Logged')}</b><div class="row">${m==='atk'&&FL.atk?`<button class="btn primary" data-act="fl-again">Attack again with ${esc(FL.atk.n)}</button><button class="btn" data-act="fl-new">Pick another attack</button>`
+  if(step==='done'){body=`<div class="fdone"><b>✓ ${esc(FL.msg||'Logged')}</b><div class="row">${m==='atk'&&FL.atk?`<button class="btn primary" data-act="fl-again">Again with ${esc(FL.atk.n)}</button>${SIT==='atk'?`<button class="btn" data-act="fl-new">Pick another attack</button>`:''}`
       :`<button class="btn primary" data-act="fl-new">${m==='spell'?'Log another spell':m==='hitme'?'Log another attack on you':'Log another save'}</button>`}</div></div>`}
   else if(m==='atk'){
-    if(step===1)body=`<p class="sub fhint">What are you attacking ${esc(name)} with?</p><div class="ftiles atk">${attackOpts(c).map((x,j)=>`<button class="ftile" style="--bc:${x.kind==='spell'?'#5b3a7c':x.kind==='ranged'?'#2d5d93':'#a63e2e'}" data-act="fl-atk" data-v="${j}"><b>${esc(x.n)}</b><span>${esc(x.sub)}</span></button>`).join('')}</div>`;
+    if(step===1)body=`<p class="sub fhint">What are you attacking ${esc(name)} with?</p><div class="ftiles atk">${attackOpts(c).map((x,j)=>`<button class="ftile" style="--bc:${x.kind==='ranged'?'#2d5d93':'#a63e2e'}" data-act="fl-atk" data-v="${j}"><b>${esc(x.n)}</b><span>${esc(x.sub)}</span></button>`).join('')}<button class="ftile" style="--bc:#5b3a7c" data-act="rn-sit" data-v="spell"><b>Cast a spell</b><span>Save DC, or a spell attack</span></button></div>`;
     else if(step===2){const [acb]=acTxt(L||{}),{lo,hi}=acRange(L||{});
       FL._hint=()=>{const t=+FL.t,g=FL.t===''?'':hi!=null&&t>=hi?'The party has seen this hit before: likely a hit.':lo!=null&&t<lo?'Lower than anything that’s hit it: likely a miss.':'Ask the DM.';return acb+(g?' · '+g:'')};
-      body=`<div class="row fpick"><b>${esc(FL.atk.n)}</b><span class="rar">${FL.atk.kind==='spell'?'spell attack':FL.atk.kind}</span>${flChk('magic','Magical',EQ.magic)}${FL.atk.kind!=='melee'?flChk('close','An enemy is within 5 ft of me',EQ.close):''}</div>
-        ${verdictBox(R,false)}
-        <details${EQ.tgt.size?' open':''}><summary class="lbl">${esc(name)} is…${EQ.tgt.size?' ('+EQ.tgt.size+')':''}</summary><div style="margin-top:6px">${flChips('tgt',TGT_C,EQ.tgt)}</div></details>
+      body=`<div class="row fpick"><b>${esc(FL.atk.n)}</b><span class="rar">${FL.atk.kind==='spell'?'spell attack':FL.atk.kind}</span></div>
         <div class="row froll"><label class="field"><span class="lbl">Your attack total</span><input data-fl="t" type="number" inputmode="numeric" min="-5" max="60" placeholder="17" value="${esc(FL.t)}"></label>
           <button class="btn good fbig" data-act="fl-hit" data-v="1">It hit</button><button class="btn bad fbig" data-act="fl-hit" data-v="0">It missed</button></div>
         <span class="sub" id="fl-hint">${esc(FL._hint())}</span>
-        ${fTiles(fxTiles(R.mine.filter(x=>!isDmgFx(x)),'h'),'On a hit')}
         ${(L.rolls||[]).length?`<button class="lnk fundo" data-act="ft-undo">Undo the last logged roll</button>`:''}`}
-    else body=`<p class="sub fhint">${esc(FL.atk.n)} hit ${esc(name)} with a ${esc(FL.t)}. Roll your damage.</p>
-      ${fTiles(fxTiles(R.mine.filter(isDmgFx),'m'),'Changes your damage')}${fTiles(fxTiles(R.mine.filter(x=>!isDmgFx(x)),'h'),'On a hit')}
-      <div class="row" style="align-items:end">${flDmg(true)}</div>${flRes()}
-      ${FL.xs?`<div class="xsave stack"><span class="lbl">It rolls a save against your DC</span>${abSeg('xab')}<div class="row" style="align-items:end"><label class="field" style="width:84px"><span class="lbl">DC</span><input data-fl="xdc" type="number" min="1" max="40" value="${esc(FL.xdc)}"></label>${[['0','Failed'],['1','Passed']].map(([k,l])=>`<button class="chip" data-act="fl-set" data-k="xpass" data-v="${k}" aria-pressed="${FL.xpass===k}">${l}</button>`).join('')}<button class="lnk" data-act="fl-xs">Remove</button></div></div>`:`<button class="btn sm xbtn" data-act="fl-xs" title="The hit also forced a saving throw">+ Save on hit</button>`}
+    else body=`<p class="sub fhint">${esc(FL.atk.n)} hit ${esc(name)} with a ${esc(FL.t)}. What kind of damage?</p>
+      <div class="row" style="align-items:end">${flDmg(true)}</div>${flRes()}${xsBox('It rolls a save against your DC',false)}
       <div class="row"><button class="btn primary" data-act="fl-log">Log the hit</button></div>`}
   else if(m==='spell'){const sp=(((c.dnd||{}).spells)||[]).filter(s=>s.t!=='other').map(s=>s.n);
-    if(step===1)body=`<p class="sub fhint">Which spell or effect made ${esc(name)} roll a save?</p>
+    if(step===1)body=`<p class="sub fhint">Which spell made ${esc(name)} roll a save? <button class="lnk" data-act="rn-sphit">It’s a spell attack instead</button></p>
       <label class="field"><span class="lbl">Spell or effect</span><input data-fl="sp" list="fl-sps" maxlength="60" placeholder="Fireball" value="${esc(FL.sp)}"></label><datalist id="fl-sps">${sp.map(s=>`<option value="${esc(s)}">`).join('')}</datalist>
       <span class="lbl">Which save</span>${abSeg('ab')}
       <div class="row" style="align-items:end"><label class="field" style="width:96px"><span class="lbl">Your DC</span><input data-fl="dc" type="number" min="1" max="40" value="${esc(FL.dc||c.dc||'')}"></label>
         <button class="btn primary" data-act="fl-next">Next: it rolls</button></div>`;
     else if(step===2)body=`<p class="sub fhint">${esc(name)} rolls a ${FL.ab.toUpperCase()} save against DC ${esc(FL.dc)}${FL.sp?' ('+esc(FL.sp)+')':''}.</p>
-      <div class="row" style="gap:6px">${savesSummary(L)}</div>
       <div class="row froll"><button class="btn bad fbig" data-act="fl-pass" data-v="0">It failed</button><button class="btn good fbig" data-act="fl-pass" data-v="1">It passed</button></div>`;
     else body=`<p class="sub fhint">${esc(name)} ${FL.pass?'passed':'failed'}. Did ${esc(FL.sp||'it')} deal damage?</p>
       <div class="row" style="align-items:end">${flDmg(false)}<button class="btn" data-act="fl-nodmg">No damage, just log it</button></div>
       ${FL.type?`${FL.pass?flHalf():'<p class="sub">A failed save takes the full damage.</p>'}${flRes()}<div class="row"><button class="btn primary" data-act="fl-log">Log it</button></div>`:''}`}
   else if(m==='hitme'){const seenN=[...new Set((L.seen||[]).filter(s=>s.kind==='atk').map(s=>s.what))];
     if(step===1){const ac=R.nums[0];FL._hint=()=>FL.wt!==''&&ac?`${+FL.wt} against your AC ${ac.val}: ${+FL.wt>=+ac.val?'that hits':'that misses'}, unless something changes it.`:'';
-      body=`<p class="sub fhint">${esc(name)} is attacking you. What with?</p>
-        <div class="row" style="align-items:end"><label class="field" style="flex:1;min-width:140px"><span class="lbl">Its attack</span><input data-fl="what" list="fl-ws" maxlength="60" placeholder="Shortsword" value="${esc(FL.what)}"></label><datalist id="fl-ws">${seenN.map(s=>`<option value="${esc(s)}">`).join('')}</datalist>
-          <div class="seg">${[['melee','Melee'],['ranged','Ranged'],['spell','Spell']].map(([k,l])=>`<button data-act="fl-set" data-k="wkind" data-v="${k}" aria-pressed="${FL.wkind===k}">${l}</button>`).join('')}</div></div>
-        <div class="row">${flChk('magic','It’s magical',EQ.magic)}${flChips('you',[['dodging','I took the Dodge action']],EQ.you)}</div>
-        ${verdictBox(R,true)}
-        <div class="row froll"><label class="field"><span class="lbl">Its roll (if the DM says)</span><input data-fl="wt" type="number" min="-5" max="60" placeholder="19" value="${esc(FL.wt)}"></label>
-          <button class="btn bad fbig" data-act="fl-hit" data-v="1">It hit me</button><button class="btn good fbig" data-act="fl-hit" data-v="0">It missed</button></div>
-        <span class="sub" id="fl-hint">${esc(FL._hint())}</span>
-        ${fTiles(fxTiles(R.mine,'r'),'You can use')}${fTiles(fxTiles(R.allies,'a'),'Allies who can help, if they’re in range')}${fTiles(noteTiles(R),'Keep in mind')}`}
+      body=`<div class="row froll"><label class="field" style="flex:1;min-width:140px"><span class="lbl">What ${esc(name)} attacked with</span><input data-fl="what" list="fl-ws" maxlength="60" placeholder="Shortsword" value="${esc(FL.what)}"></label><datalist id="fl-ws">${seenN.map(s=>`<option value="${esc(s)}">`).join('')}</datalist>
+          <label class="field"><span class="lbl">Its roll (if the DM says)</span><input data-fl="wt" type="number" min="-5" max="60" placeholder="19" value="${esc(FL.wt)}"></label></div>
+        <div class="row froll"><button class="btn bad fbig" data-act="fl-hit" data-v="1">It hit me</button><button class="btn good fbig" data-act="fl-hit" data-v="0">It missed</button></div>
+        <span class="sub" id="fl-hint">${esc(FL._hint())}</span>`}
     else body=`<p class="sub fhint">${esc(FL.what||'It')} hit you. What kind of damage?</p>
       <div class="row" style="align-items:end">${flDmg(false)}</div>
       ${FL.type?(R.dmg.length?fTiles(R.dmg.map(([a,b],j)=>({id:'d'+j,name:a,text:a+' ('+b+')',kind:'def',sub:b})),'The damage you take'):`<p class="sub">You take ${esc(FL.type)} damage normally.</p>`):''}
-      ${FL.xs?`<div class="xsave stack"><span class="lbl">Its hit made you save</span>${abSeg('xab')}<div class="row" style="align-items:end"><label class="field" style="width:84px"><span class="lbl">DC</span><input data-fl="xdc" type="number" min="1" max="40" value="${esc(FL.xdc)}"></label>${[['0','I failed'],['1','I passed']].map(([k,l])=>`<button class="chip" data-act="fl-set" data-k="xpass" data-v="${k}" aria-pressed="${FL.xpass===k}">${l}</button>`).join('')}<button class="lnk" data-act="fl-xs">Remove</button></div></div>`:`<button class="btn sm xbtn" data-act="fl-xs" title="The hit also forced a saving throw">+ Save on hit</button>`}
-      ${dndNote}<div class="row"><button class="btn primary" data-act="fl-log">Log it</button></div>`}
+      ${xsBox('Its hit made you save',true)}${dndNote}<div class="row"><button class="btn primary" data-act="fl-log">Log it</button></div>`}
   else{ // saveme
-    if(step===1)body=`<p class="sub fhint">${esc(name)} is making you save. What is it?</p>
-      <div class="row" style="align-items:end"><label class="field" style="flex:1;min-width:140px"><span class="lbl">What it used</span><input data-fl="what" maxlength="60" placeholder="Smoke bomb" value="${esc(FL.what)}"></label>
+    if(step===1)body=`<div class="row froll"><label class="field" style="flex:1;min-width:140px"><span class="lbl">What ${esc(name)} used</span><input data-fl="what" maxlength="60" placeholder="Smoke bomb" value="${esc(FL.what)}"></label>
         <label class="field" style="width:84px"><span class="lbl">DC</span><input data-fl="dc" type="number" min="1" max="40" placeholder="15" value="${esc(FL.dc)}"></label></div>
-      <span class="lbl">Which save</span>${abSeg('ab')}
-      <div class="row">${flChk('magic','It’s from a spell or magic',EQ.magic)}</div>
-      ${verdictBox(R,false)}
-      <div class="row froll"><button class="btn good fbig" data-act="fl-pass" data-v="1">I passed</button><button class="btn bad fbig" data-act="fl-pass" data-v="0">I failed</button></div>
-      ${fTiles(fxTiles(R.mine,'r'),'You can use')}${fTiles(fxTiles(R.allies,'a'),'Allies who can help, if they’re in range')}`;
+      <p class="sub" style="margin:0">Logging a <b>${FL.ab.toUpperCase()}</b> save. Change the save in Right now above.</p>
+      <div class="row froll"><button class="btn good fbig" data-act="fl-pass" data-v="1">I passed</button><button class="btn bad fbig" data-act="fl-pass" data-v="0">I failed</button></div>`;
     else{const ev=FL.ab==='dex'&&fxOf(c,f=>f.w==='save'&&f.t==='evasion').length;
       body=`<p class="sub fhint">You ${FL.pass?'passed':'failed'} the ${FL.ab.toUpperCase()} save. Did it deal damage?</p>
       <div class="row" style="align-items:end">${flDmg(false)}<button class="btn" data-act="fl-nodmg">No damage, just log it</button></div>
@@ -2038,7 +2078,7 @@ function flClick(a,b){const v=b.dataset.v,k=b.dataset.k,fo=(FT().foes||[]).find(
     case 'fl-xs':FL.xs=!FL.xs;if(FL.xs&&!FL.xdc&&FMODE==='atk')FL.xdc=String(c.dc||'');render();break;
     case 'fl-tile':FL.open=FL.open===v?null:v;render();break;
     case 'fl-set':FL[k]=v;if(k==='wkind'){FL.magic=v==='spell';}render();break;
-    case 'fl-atk':{const x=attackOpts(c)[+v];FL.atk=x;FL.magic=x.magic;FL.close=false;FL.step=2;render();const i=$('[data-fl="t"]');i&&i.focus();break}
+    case 'fl-atk':{const x=attackOpts(c)[+v];FL.atk=x;RN.atk.kind=x.kind;RN.atk.magic=x.magic;RN.atk.close=false;FL.step=2;render();const i=$('[data-fl="t"]');i&&i.focus();break}
     case 'fl-again':flReset(true);render();{const i=$('[data-fl="t"]');i&&i.focus()}break;
     case 'fl-new':flReset(false);render();break;
     case 'fl-next':{if(!FL.dc&&c.dc)FL.dc=String(c.dc);if(!FL.dc){toast('Enter the save DC.',true);return}FL.step=2;render();break}
@@ -2072,14 +2112,15 @@ document.addEventListener('change',ev=>{const d=ev.target.dataset||{};if(!FL)ret
 
 /* ---- your hand: the "When this happens" decks in the side rail ---- */
 const START_RX=/initiative|surprise|combat starts/i,HEAL_RX=/heal|temp hp|temporary hit|hit points/i;
-const DECKS=[['start','Start of combat','#2d5d93'],['hit','When you hit','#a63e2e'],['hurt','When you’re attacked','#6b3fa0'],['ally','Helping allies','#2e7a4e'],['keep','Keep in mind','#8a8272']];
+const DECKS=[['start','Start of combat','#2d5d93'],['hit','When you hit','#a63e2e'],['hurt','When you’re attacked','#6b3fa0'],['check','Ability checks','#b07a1f'],['ally','Helping allies','#2e7a4e'],['keep','Keep in mind','#8a8272']];
+const CHECK_RX=/ability check|\bchecks?\b|skill|perception|stealth|athletics|acrobatics|insight|investigation|persuasion|deception|intimidation|sleight of hand|arcana|history|nature|religion|medicine|survival|animal handling|performance|tool/i;
 const KIND_COL={ac:['#d3ab50','AC'],dmg:['#a63e2e','damage'],save:['#2d5d93','saves'],react:['#6b3fa0','reactions'],heal:['#2e7a4e','healing / temp HP'],aura:['#1f8a8a','auras'],def:['#b08f52','resistances'],note:['#8a8272','notes']};
 function cardKind(f,t){if(HEAL_RX.test(t))return'heal';if(f.w==='aura'||(f.s==='ally'&&f.w!=='reaction'))return'aura';if(f.w==='reaction')return'react';if(f.w==='defense')return f.t==='ac'?'ac':'def';if(f.w==='damage')return'def';if(f.w==='save')return'save';if(f.w==='offense')return'dmg';return'note'}
-function handOf(c){const G={start:[],hit:[],hurt:[],ally:[],keep:[]};
+function handOf(c){const G={start:[],hit:[],hurt:[],check:[],ally:[],keep:[]};
   for(const e of c.entries||[]){if(!isOn(e)||/gauntlet band/i.test(e.name))continue;for(const f of e.fx||[]){const t=fxLine(f),x={name:e.name,t,kind:cardKind(f,t)};
     if(START_RX.test((f.n||'')+' '+(f.v||'')))G.start.push(x);else if(f.w==='offense')G.hit.push(x);
-    else if((f.w==='reaction'&&f.s==='ally')||f.w==='aura')G.ally.push(x);else if(['reaction','damage','defense','save'].includes(f.w))G.hurt.push(x);else G.keep.push(x)}}
-  for(const a of (c.dnd||{}).acts||[]){if(START_RX.test(a.d||''))G.start.push({name:a.n,t:a.d,kind:'note'})}
+    else if((f.w==='reaction'&&f.s==='ally')||f.w==='aura')G.ally.push(x);else if(CHECK_RX.test(t)&&!['damage','defense','reaction'].includes(f.w))G.check.push(x);else if(['reaction','damage','defense','save'].includes(f.w))G.hurt.push(x);else G.keep.push(x)}}
+  for(const a of (c.dnd||{}).acts||[]){if(START_RX.test(a.d||''))G.start.push({name:a.n,t:a.d,kind:'note'});else if(/ability checks?|skill/i.test(a.d||''))G.check.push({name:a.n,t:a.d,kind:'note'})}
   return G}
 /* the hand rolls out once when a deck opens; later refreshes don't replay it */
 const SHOWN=new Set();
@@ -2087,9 +2128,9 @@ function dealDone(k){const w=document.querySelector(`.deckw[data-deck="${k}"]`),
   setTimeout(()=>{const w=document.querySelector(`.deckw[data-deck="${k}"]`);if(w&&(HAND===k||w.matches(':hover'))){SHOWN.add(k);w.classList.add('shown')}},420+Math.min(n,8)*70)}
 document.addEventListener('pointerover',e=>{const w=e.target.closest&&e.target.closest('.deckw');if(!w||(e.relatedTarget&&w.contains(e.relatedTarget)))return;if(!SHOWN.has(w.dataset.deck))dealDone(w.dataset.deck)});
 document.addEventListener('pointerout',e=>{const w=e.target.closest&&e.target.closest('.deckw');if(!w||(e.relatedTarget&&w.contains(e.relatedTarget)))return;const k=w.dataset.deck;if(HAND!==k){SHOWN.delete(k);w.classList.remove('shown')}});
-function hand(c){const G=handOf(c),who=first(c.name),col=crestCol(c.id);
-  return `<aside class="rail hand-rail" aria-label="${esc(who)}’s cards"><h3 class="rail-h">${esc(who)}’s hand</h3>${DECKS.map(([k,l,dc])=>{const cs=G[k],open=HAND===k;
-    return `<div class="deckw${open?' open':''}${SHOWN.has(k)?' shown':''}" data-deck="${k}" style="--mh:${Math.max(1,cs.length)*80+60}px"><button class="deck" style="--dc:${dc}" data-act="ft-deck" data-k="${k}" aria-expanded="${open}"><b>${l}</b><span class="n">${cs.length}</span></button>
+function hand(c,title){const G=handOf(c),who=first(c.name),col=crestCol(c.id);
+  return `<aside class="rail hand-rail" aria-label="${esc(who)}’s cards"><h3 class="rail-h">${esc(title||who+'’s hand')}</h3>${DECKS.map(([k,l,dc])=>{const cs=G[k],open=HAND===k;
+    return `<div class="deckw${open?' open':''}${SHOWN.has(k)?' shown':''}" data-deck="${k}" style="--mh:${Math.max(1,cs.length)*80+60}px"><button class="deck${cs.length?'':' empty'}" style="--dc:${dc}" data-act="ft-deck" data-k="${k}" aria-expanded="${open}"><b>${l}</b><span class="n">${cs.length}</span></button>
       ${cs.length?`<div class="cards">${cs.map((x,j)=>{const K=KIND_COL[x.kind]||KIND_COL.note;const id=k+':'+j;return `<button class="gcard${HCARD===id?' big':''}" style="--bc:${K[0]};--cc:${col};--r:${((j%3)-1)*2}deg;--j:${j}" data-act="ft-card" data-k="${id}"><span class="who">${esc(who)}</span><b>${esc(x.name)}</b><span class="tx">${esc(x.t)}</span><span class="kd">${esc(K[1])}</span></button>`}).join('')}</div>`:''}</div>`}).join('')}
     <div class="legend">${Object.values(KIND_COL).map(([c2,l])=>`<span style="--bc:${c2}">${l}</span>`).join('')}</div></aside>`}
 
@@ -2100,7 +2141,8 @@ function partyRail(){const F=FT();
 
 function encounterTab(c){const cs=((FT().conds||{})[c.id])||[];
   EQ.seven=circleOn();EQ.you=new Set([...cs.map(k=>YOU_MAP[k]).filter(Boolean),...[...EQ.you].filter(k=>k==='dodging')]);
-  return `<div class="frame">${hand(c)}<div class="stack center" style="gap:14px;min-width:0">${strip(c)}${board(c)}</div>${partyRail()}</div>`}
+  syncSit();
+  return `<div class="frame">${hand(c)}<div class="stack center" style="gap:14px;min-width:0">${strip(c)}${rightNow(c)}${tracker(c)}</div>${partyRail()}</div>`}
 
 /* clicks for everything above */
 function ftClick(a,b){const v=b.dataset.v,k=b.dataset.k,id=b.dataset.id;const fo=()=>(FT().foes||[]).find(f=>FSEL&&f.k===FSEL.k);
@@ -2278,6 +2320,7 @@ document.addEventListener('click',ev=>{
   else if(a==='view'){VIEW=b.dataset.id;PICK=null;DMED=null;IEDIT=null;render()}
   else if(a.startsWith('ft-'))ftClick(a,b);
   else if(a.startsWith('fl-'))flClick(a,b);
+  else if(a.startsWith('rn-'))rnClick(a,b);
   else if(a==='pc-tog'){const id=b.dataset.id;if(PALL){PALL=false;PEXP=new Set((D.house.people||[]).map(p=>p.id))}PEXP.has(id)?PEXP.delete(id):PEXP.add(id);render()}
   else if(a==='pc-all'){PALL=!PALL;PEXP.clear();render()}
   else if(a==='isel'){ISEL=ISEL===b.dataset.id?null:b.dataset.id;render()}
