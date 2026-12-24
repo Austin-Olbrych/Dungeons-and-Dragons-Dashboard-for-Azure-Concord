@@ -340,6 +340,9 @@ body.gdragging .pindock.empty{display:flex}
 .pd-empty{margin:0;color:#fff8e8;font-size:.85rem;padding:16px 8px;border:2px dashed rgba(255,248,232,.6);border-radius:10px;text-align:center}
 .pindock.over{outline:3px solid #f3c45a}
 @media (prefers-reduced-motion:reduce){.gspread.deal .gc2{animation:none}}
+.gc2.off .face{background:#efe9dc;color:#7a705e}.gc2.off{border-style:dashed;filter:saturate(.35)}.gc2.off b{color:#7a705e}
+.gc-off{color:#a0522d;font-weight:700}.gdeck .gd-n em{font-style:normal;color:#a0522d}
+@media (max-width:1499px){.pindock.left{right:auto!important;width:calc(50% - 15px)}.pindock.right{left:auto!important;width:calc(50% - 15px)}}
 .kbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px}
 .kbar>span{display:flex;flex-direction:column;gap:3px;min-width:0}.kbar .kdm{flex-direction:row;flex-wrap:wrap;align-items:center;gap:5px}.kbar .kdm>.lbl{width:100%}
 .kac b{font:400 1.35rem/1 var(--f-display);color:var(--accent)}
@@ -473,10 +476,10 @@ textarea{width:100%;resize:vertical}
 .skills{padding:10px 12px}
 .sk{list-style:none;margin:6px 0 0;padding:0}
 .sk li{display:grid;grid-template-columns:12px 2.6em minmax(0,1fr) auto;gap:6px;align-items:center;padding:3px 0;border-top:1px solid var(--line);font-size:.93rem}
+<div style="position:fixed;left:0;right:0;bottom:0;z-index:70;background:#7b3b5c;color:#fff;text-align:center;font:600 13px system-ui;padding:4px">Preview of the Encounter tab. The fight here is a test copy; everything else is the live party data.</div>
 .sk li:first-child{border-top:0}
 .ska{font:600 .68rem var(--f-num);color:var(--muted)}
 .dotp{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--muted)}
-<div style="position:fixed;left:0;right:0;bottom:0;z-index:70;background:#7b3b5c;color:#fff;text-align:center;font:600 13px system-ui;padding:4px">Preview of the Encounter tab. The fight here is a test copy; everything else is the live party data.</div>
 .dotp.p1{background:var(--ink);border-color:var(--ink)}
 .dotp.p2{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 2px var(--surface),0 0 0 3px var(--accent)}
 .tabsbox{padding:0;overflow:hidden;min-width:0}
@@ -945,10 +948,10 @@ function fxSit(f,t){if(START_RX.test((f.n||'')+' '+(f.v||'')+' '+t))return'start
   if(['reaction','damage','defense','save'].includes(f.w))return'hurt';return'keep'}
 function abilityCards(c){const out=[],on=circleOn(),names=new Set();
   const push=x=>{out.push(x)};
-  for(const e of c.entries||[]){const item=(e.kind||'item')==='item';if(item&&!isOn(e))continue;if(/gauntlet band/i.test(e.name))continue;
+  for(const e of c.entries||[]){const item=(e.kind||'item')==='item',na=item&&e.attune&&!e.attuned&&e.active!==false&&!e.in;if(item&&!isOn(e)&&!na)continue;if(/gauntlet band/i.test(e.name))continue;
     (e.fx||[]).forEach((f,i)=>{const t=fxLine(f),kind=cardKind(f,t),sit=fxSit(f,t);
       const def=['react','aura','save','def','ac'].includes(kind)||sit==='hurt'||sit==='ally';
-      push({id:(item?'g:':'f:')+e.id+':'+i,name:e.name,text:t,kind,sit,deck:def?'def':item?'gear':'class',eid:item?e.id:null,live:kind==='aura'&&on});
+      push({id:(item?'g:':'f:')+e.id+':'+i,name:e.name,text:t,kind,sit,deck:def?'def':item?'gear':'class',eid:item?e.id:null,live:kind==='aura'&&on&&!na,off:na});
       if(!item)names.add(e.name.toLowerCase())})}
   if(items(c).some(e=>/gauntlet band/i.test(e.name)&&isOn(e)))push({id:'circle',name:'Unbroken Circle',text:'While all seven bands are within 60 ft of each other: +1 AC, advantage on death saves, and Shared Burden for everyone wearing one.',kind:'ac',sit:'ally',deck:'def',eid:(items(c).find(e=>/gauntlet band/i.test(e.name))||{}).id,live:on,liveTxt:on?'The Circle is together':'The Circle is broken'});
   const TL={action:'Action',bonus:'Bonus action',reaction:'Reaction',other:''},RL={SR:'short rest',LR:'long rest'};
@@ -963,28 +966,31 @@ function abilityCards(c){const out=[],on=circleOn(),names=new Set();
   return out}
 let GLOCK=null,GPEEK=null,GSEL=null,PINSIDE='right';try{PINSIDE=localStorage.getItem('ac-pinside')||'right'}catch(e){}
 const pinKey=id=>'ac-pins-'+id;
-function pinsOf(id){try{return JSON.parse(localStorage.getItem(pinKey(id))||'[]')}catch(e){return[]}}
-function setPins(id,a){try{localStorage.setItem(pinKey(id),JSON.stringify(a))}catch(e){}}
+function boards(id){let v;try{v=JSON.parse(localStorage.getItem(pinKey(id))||'null')}catch(e){}if(Array.isArray(v))v={l:[],r:v};return v&&v.l&&v.r?v:{l:[],r:[]}}
+function setBoards(id,b){try{localStorage.setItem(pinKey(id),JSON.stringify(b))}catch(e){}}
+function pinsOf(id){const b=boards(id);return [...b.l,...b.r]}
+function holdCard(id,card,side){const b=boards(id);b.l=b.l.filter(x=>x!==card);b.r=b.r.filter(x=>x!==card);if(side)b[side].push(card);setBoards(id,b)}
 const gIco={pin:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 1.5l4 4-2 1-2.5 2.5.5 3-1.5 1.5-3-3L2 14.5 1.5 14l4-4-3-3L4 5.5l3 .5L9.5 3.5z" fill="currentColor"/></svg>'};
 function gCard(x,c,j,o){o=o||{};const K=KIND_COL[x.kind]||KIND_COL.note,owner=x.from?D.party.find(p=>p.id===x.from):c,col=crestCol(owner.id);
   const r=((j*37)%9-4)*.45,dx=((j*53)%7-3)*1.5;
-  return `<div class="gc2${x.live?' live':''}${o.front?' front':''}${o.pinned?' pinned':''}" style="--bc:${K[0]};--cc:${col};--j:${j};--r:${r}deg;--dx:${dx}px" data-act="gc-front" data-v="${esc(x.id)}"${x.eid?` data-e="${esc(x.eid)}"`:''} draggable="true" data-gdrag="${esc(x.id)}" tabindex="0">
-    <div class="face"><span class="gc-top"><span class="gc-sit">${esc(x.from?'From '+first(owner.name):SIT_L[x.sit])}</span>${x.live?`<span class="gc-live">● ${esc(x.liveTxt||'Live')}</span>`:''}</span>
+  return `<div class="gc2${x.live?' live':''}${x.off?' off':''}${o.front?' front':''}${o.pinned?' pinned':''}" style="--bc:${K[0]};--cc:${col};--j:${j};--r:${r}deg;--dx:${dx}px" data-act="gc-front" data-v="${esc(x.id)}"${x.eid?` data-e="${esc(x.eid)}"`:''} draggable="true" data-gdrag="${esc(x.id)}" tabindex="0">
+    <div class="face"><span class="gc-top"><span class="gc-sit">${esc(x.from?'From '+first(owner.name):SIT_L[x.sit])}</span>${x.off?'<span class="gc-off">Needs attunement</span>':''}${x.live?`<span class="gc-live">● ${esc(x.liveTxt||'Live')}</span>`:''}</span>
     <b>${esc(x.name)}</b><span class="tx">${esc(x.text)}</span>
     <span class="gc-bot"><span>${esc(x.use||K[1])}</span><span class="who">${esc(first(owner.name))}</span></span></div>
     <button class="gc-pin${o.pinned?' on':''}" data-act="gc-pin" data-v="${esc(x.id)}" aria-pressed="${!!o.pinned}" title="${o.pinned?'Stop holding this card':'Hold this card at the side of the screen'}">${gIco.pin}</button></div>`}
 let GDEALT=new Set(),GFRONT=null;
 function gearDecks(c){const cards=abilityCards(c),pins=pinsOf(c.id),open=GLOCK;
-  const decks=GDECKS.map(([k,l,s,dc])=>{const n=cards.filter(x=>x.deck===k).length,lv=cards.filter(x=>x.deck===k&&x.live).length;
-    return `<button class="gdeck${open===k?' on':''}" style="--dc:${dc}" data-act="gd-lock" data-v="${k}" aria-expanded="${open===k}"><b>${l}</b><span class="sub">${s}</span><span class="gd-n">${n} card${n===1?'':'s'}${lv?` · <i>${lv} live</i>`:''}</span></button>`}).join('');
+  const decks=GDECKS.map(([k,l,s,dc])=>{const n=cards.filter(x=>x.deck===k).length,lv=cards.filter(x=>x.deck===k&&x.live).length,na=cards.filter(x=>x.deck===k&&x.off).length;
+    return `<button class="gdeck${open===k?' on':''}" style="--dc:${dc}" data-act="gd-lock" data-v="${k}" aria-expanded="${open===k}"><b>${l}</b><span class="sub">${s}</span><span class="gd-n">${n} card${n===1?'':'s'}${lv?` · <i>${lv} live</i>`:''}${na?` · <em>${na} not attuned</em>`:''}</span></button>`}).join('');
   let spread='';
   if(open){const cs=cards.filter(x=>x.deck===open),deal=!GDEALT.has(open),NC=4,cols=Array.from({length:NC},()=>[]);cs.forEach((x,j)=>cols[j%NC].push([x,j]));
     if(deal)setTimeout(()=>{GDEALT.add(open);document.querySelectorAll('.gspread.deal').forEach(e=>e.classList.remove('deal'))},500+Math.min(cs.length,16)*45);
     spread=cs.length?`<div class="gspread${deal?' deal':''}">${cols.filter(cl=>cl.length).map(cl=>`<div class="gcol">${cl.map(([x,j])=>gCard(x,c,j,{front:GFRONT===x.id,pinned:pins.includes(x.id)})).join('')}</div>`).join('')}</div>`:'<p class="sub" style="margin:0">No cards in this deck yet.</p>'}
   return `<section class="panel stack gdecks" style="gap:10px"><div class="row"><h3 style="flex:1;margin:0">Gear and Abilities</h3><span class="sub">Click a deck to deal it out. Click a card to read it; pin it or drag it to the side to hold it.</span></div>
     <div class="gdeck-row">${decks}</div>${spread}</section>`}
-function pinDock(c){const pins=pinsOf(c.id);const cards=abilityCards(c),held=pins.map(id=>cards.find(x=>x.id===id)).filter(Boolean);
-  return `<aside class="pindock ${PINSIDE}${held.length?'':' empty'}" data-gdrop="1" aria-label="Cards you’re holding"><div class="pd-h"><b>Holding</b>${held.length?`<button class="lnk" data-act="pd-side" title="Move to the other side">⇄</button><button class="lnk" data-act="pd-clear">Clear</button>`:''}</div>${held.length?held.map((x,j)=>gCard(x,c,j,{pinned:true,front:GFRONT==='d:'+x.id})).join(''):'<p class="pd-empty">Drop a card here to hold it</p>'}</aside>`}
+function pinDock(c){const b=boards(c.id),cards=abilityCards(c);
+  return ['l','r'].map(side=>{const held=b[side].map(id=>cards.find(x=>x.id===id)).filter(Boolean);
+    return `<aside class="pindock ${side==='l'?'left':'right'}${held.length?'':' empty'}" data-gdrop="${side}" aria-label="Cards you’re holding on the ${side==='l'?'left':'right'}"><div class="pd-h"><b>Holding</b>${held.length?`<button class="lnk" data-act="pd-clear" data-v="${side}">Clear</button>`:''}</div>${held.length?held.map((x,j)=>gCard(x,c,j,{pinned:true,front:GFRONT==='d:'+x.id})).join(''):'<p class="pd-empty">Drop a card here to hold it</p>'}</aside>`}).join('')}
 /* hover: glow the gear a card comes from */
 document.addEventListener('pointerover',e=>{const g=e.target.closest&&e.target.closest('.gc2[data-e]');if(g)gGlow(g.dataset.e)});
 document.addEventListener('pointerout',e=>{const g=e.target.closest&&e.target.closest('.gc2[data-e]');if(g&&!(e.relatedTarget&&g.contains(e.relatedTarget)))gGlow(GSEL)});
@@ -994,7 +1000,7 @@ document.addEventListener('dragend',()=>document.body.classList.remove('gdraggin
 document.addEventListener('dragover',e=>{if(e.target.closest&&e.target.closest('[data-gdrop]')&&[...e.dataTransfer.types].includes('text/x-gcard')){e.preventDefault();e.target.closest('[data-gdrop]').classList.add('over')}});
 document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('[data-gdrop]');d&&d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('[data-gdrop]');if(!d)return;const id=e.dataTransfer.getData('text/x-gcard');if(!id)return;e.preventDefault();document.body.classList.remove('gdragging');
-  const c=viewed();const p=pinsOf(c.id);if(!p.includes(id)){p.push(id);setPins(c.id,p)}render()});
+  const c=viewed();holdCard(c.id,id,d.dataset.gdrop==='l'?'l':'r');render()});
 /* the glow on the figure, the slot box and the inventory row */
 function gGlow(eid){document.querySelectorAll('.glow').forEach(x=>x.classList.remove('glow'));if(!eid)return;const c=viewed();const e=c&&items(c).find(x=>x.id===eid);if(!e)return;
   document.querySelectorAll(`.ichip[data-e="${CSS.escape(eid)}"]`).forEach(ch=>{ch.classList.add('glow');const sl=ch.closest('.slot');sl&&sl.classList.add('glow')});
@@ -1003,9 +1009,9 @@ function gGlow(eid){document.querySelectorAll('.glow').forEach(x=>x.classList.re
 function gcClick(a,b){const c=viewed();if(!c)return;const v=b.dataset.v;
   if(a==='gd-lock'){GLOCK=GLOCK===v?null:v;GFRONT=null;if(GLOCK)GDEALT.delete(GLOCK);render()}
   else if(a==='gc-front'){const inDock=!!b.closest('.pindock'),id=(inDock?'d:':'')+v;GFRONT=GFRONT===id?null:id;GSEL=GFRONT?(b.dataset.e||null):null;render()}
-  else if(a==='gc-pin'){const p=pinsOf(c.id);const i=p.indexOf(v);if(i>=0)p.splice(i,1);else p.push(v);setPins(c.id,p);render()}
+  else if(a==='gc-pin'){holdCard(c.id,v,pinsOf(c.id).includes(v)?null:'r');render()}
   else if(a==='pd-side'){PINSIDE=PINSIDE==='right'?'left':'right';try{localStorage.setItem('ac-pinside',PINSIDE)}catch(e){}render()}
-  else if(a==='pd-clear'){setPins(c.id,[]);render()}
+  else if(a==='pd-clear'){const b=boards(c.id);b[v==='l'?'l':'r']=[];setBoards(c.id,b);render()}
   setTimeout(()=>gGlow(GSEL),0)}
 const COMPANIONS=[
   {name:'Bellamy Voss',cls:'High Elf · Wizard 7 · School of Conjuration',role:'The party’s liaison to the House',ac:12,hp:37,speed:30,ddb:'https://www.dndbeyond.com/characters/170602463/ok1sJM'},
