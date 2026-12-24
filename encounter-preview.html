@@ -310,6 +310,36 @@ main.wrap.wide{max-width:1680px}
 .figsvg g.glow{filter:drop-shadow(0 0 4px #f3c45a) drop-shadow(0 0 9px rgba(243,196,90,.9))}
 details.inv.glow{border-radius:8px}
 @media (prefers-reduced-motion:reduce){.gspread.on .gc2,.pindock .gc2{animation:none}}
+.sh3 .sh-stats{flex-direction:column;align-items:flex-start;gap:2px}
+.shs{display:inline-flex;align-items:center;gap:6px;border:0;background:none;padding:1px 4px;margin-left:-4px;font:inherit;color:inherit;border-radius:6px}
+button.shs{cursor:pointer}button.shs:hover{background:rgba(0,0,0,.06);text-decoration:underline dotted}
+.sico{width:15px;height:15px;flex:none}
+.gdeck-row{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:900px){.gdeck-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.gspread{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start;padding:8px 2px 14px}
+@media (max-width:900px){.gspread{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.gcol{display:flex;flex-direction:column}
+.gcol .gc2{height:168px;min-height:0;padding:0;transform:translateX(var(--dx)) rotate(var(--r));overflow:visible}
+.gcol .gc2+.gc2{margin-top:-114px}
+.gc2 .face{position:absolute;inset:0;display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:inherit;background:#fffaf0;overflow:hidden}
+.gc2 .face .tx{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.gcol .gc2:hover{transform:translateX(var(--dx)) rotate(var(--r)) translateY(-3px);box-shadow:0 0 0 2px var(--bc),0 6px 14px rgba(0,0,0,.16)}
+.gc2.front{z-index:30;transform:rotate(0) scale(1.04)!important;box-shadow:0 0 0 2px var(--bc),0 16px 34px rgba(0,0,0,.28)}
+.gc2.front .face{bottom:auto;min-height:100%;border:1px solid var(--line);border-left:6px solid var(--bc);left:-1px;top:-1px;right:-1px;border-radius:12px;box-shadow:0 16px 34px rgba(0,0,0,.28)}
+.gc2.front .face .tx{display:block}
+.gspread.deal .gc2{animation:gdeal .5s cubic-bezier(.2,.8,.25,1.05) backwards;animation-delay:calc(min(var(--j,0),16)*45ms)}
+@keyframes gdeal{from{opacity:0;transform:translate(-60px,-50px) rotate(-18deg) scale(.9)}}
+.gc-pin{position:absolute;top:6px;right:6px;z-index:2;width:24px;height:24px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:#fffaf0;color:#9a8f7c;cursor:pointer;padding:0}
+.gc-pin svg{width:13px;height:13px}.gc-pin:hover{color:var(--bc);border-color:var(--bc)}.gc-pin.on{background:var(--bc);border-color:var(--bc);color:#fff}
+.gc2 .gc-top{padding-right:26px}
+.gc2.pinned{outline:0}.gc2.pinned::after{display:none}
+.pindock .gc2{height:auto;min-height:74px;padding:0}.pindock .gc2 .face{position:relative;inset:auto}.pindock .gc2 .face .tx{-webkit-line-clamp:2}
+.pindock .gc2.front .face .tx{display:block}.pindock .gc2.front{transform:none!important}.pindock .gc2.front .face{border:0;box-shadow:none;min-height:0}
+.pindock.empty{display:none}
+body.gdragging .pindock.empty{display:flex}
+.pd-empty{margin:0;color:#fff8e8;font-size:.85rem;padding:16px 8px;border:2px dashed rgba(255,248,232,.6);border-radius:10px;text-align:center}
+.pindock.over{outline:3px solid #f3c45a}
+@media (prefers-reduced-motion:reduce){.gspread.deal .gc2{animation:none}}
 .kbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px}
 .kbar>span{display:flex;flex-direction:column;gap:3px;min-width:0}.kbar .kdm{flex-direction:row;flex-wrap:wrap;align-items:center;gap:5px}.kbar .kdm>.lbl{width:100%}
 .kac b{font:400 1.35rem/1 var(--f-display);color:var(--accent)}
@@ -446,6 +476,7 @@ textarea{width:100%;resize:vertical}
 .sk li:first-child{border-top:0}
 .ska{font:600 .68rem var(--f-num);color:var(--muted)}
 .dotp{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--muted)}
+<div style="position:fixed;left:0;right:0;bottom:0;z-index:70;background:#7b3b5c;color:#fff;text-align:center;font:600 13px system-ui;padding:4px">Preview of the Encounter tab. The fight here is a test copy; everything else is the live party data.</div>
 .dotp.p1{background:var(--ink);border-color:var(--ink)}
 .dotp.p2{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 2px var(--surface),0 0 0 3px var(--accent)}
 .tabsbox{padding:0;overflow:hidden;min-width:0}
@@ -476,7 +507,6 @@ table.atk tr.off td{color:var(--muted)}
 [data-drop].over{outline:2px dashed var(--accent);outline-offset:2px;background:var(--surface2)}
 .armed [data-drop],.armed[data-drop]{outline:1px dashed var(--accent);outline-offset:1px;cursor:pointer}
 .invtree{display:flex;flex-direction:column;gap:10px}
-<div style="position:fixed;left:0;right:0;bottom:0;z-index:70;background:#7b3b5c;color:#fff;text-align:center;font:600 13px system-ui;padding:4px">Preview of the Encounter tab. The fight here is a test copy; everything else is the live party data.</div>
 .ivs{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:4px 0}
 .ivh{display:flex;gap:8px;align-items:baseline;padding:4px 10px}
 .ivs>.none{padding:4px 10px 8px}
@@ -877,6 +907,9 @@ async function doDrop(h,eid,zone){const c=h==='stash'?D.stash:D.party.find(x=>x.
   try{for(const a of p.calls)await rpc('p_update_entry',a);await load();toast(p.msg);render()}
   catch(e){toast(e.message||'That didn’t save. Try again.',true)}finally{BUSY=false;document.body.classList.remove('busy')}}
 
+const SICO={gold:'<svg class="sico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="#e0b44a" stroke="#9a7420"/><circle cx="8" cy="8" r="4" fill="none" stroke="#9a7420" stroke-width=".9"/></svg>',
+  jar:'<svg class="sico" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="1.5" width="6" height="2.2" rx=".6" fill="#7a5a3a"/><path d="M5.5 3.7h5v1.2c1.6.7 2.3 2 2.3 3.8v4.2c0 .9-.6 1.6-1.6 1.6H4.8c-1 0-1.6-.7-1.6-1.6V8.7c0-1.8.7-3.1 2.3-3.8z" fill="#9aa3a8" stroke="#5e666b" stroke-width=".8"/><path d="M4.2 9.5h7.6" stroke="#5e666b" stroke-width=".7"/></svg>',
+  att:'<svg class="sico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.6" fill="none" stroke="#6b3fa0" stroke-width="1.8"/><path d="M8 2.4l1.1 2.3L8 7 6.9 4.7z" fill="#6b3fa0"/></svg>'};
 function sheet(c){
   const can=canHandle(c.id);
   /* what the gear does: only items that are on, plus items with uses */
@@ -889,8 +922,8 @@ function sheet(c){
   const feats=(c.entries||[]).filter(e=>(e.kind||'item')!=='item');
   const att=items(c).filter(e=>e.attune&&e.attuned&&e.active!==false).length;
   return `<article class="stack">
-    <header class="sh-head sh3"><div class="sh-stats"><div class="st"><span class="lbl">Gold</span><b>${fmt(c.gold)} gp</b></div><div class="st"><span class="lbl">Ash jars</span><b>${+c.jars||0}</b></div><div class="st"><span class="lbl">Attuned</span><b>${att} of ${+c.attune||3}</b></div></div><div class="sh-name"><h2 class="big">${esc(c.name)}</h2><div class="sub">${esc((c.cls||'').replace(/\s*·\s*played by .*$/i,''))}</div></div><div class="row sh-btns">${can?`<button class="btn" data-act="sheet-edit">${EDIT?'Cancel':'Update gold'}</button>`:''}${c.ddb?`<a href="${esc(c.ddb)}" target="_blank" rel="noopener">Character sheet on D&D Beyond</a>`:''}</div></header>
-    ${EDIT&&can?`<div class="panel row" style="align-items:end"><label class="field"><span class="lbl">Gold (gp)</span><input type="number" min="0" id="se-gold" value="${esc(c.gold??0)}"></label><label class="field"><span class="lbl">Ash jars</span><input type="number" min="0" id="se-jars" value="${esc(c.jars??0)}"></label><button class="btn primary" data-act="sheet-save">Save</button></div>`:''}
+    <header class="sh-head sh3"><div class="sh-stats sub">${[['gold',`${fmt(c.gold)} gp`,'Gold',true],['jar',`${+c.jars||0} ash jar${+c.jars===1?'':'s'}`,'Ash jars',true],['att',`${att} of ${+c.attune||3} attuned`,'Attuned items (see the gear below)',false]].map(([k,t,l,ed])=>ed&&can?`<button class="shs" data-act="sheet-edit" title="${l}: click to change">${SICO[k]}${t}</button>`:`<span class="shs" title="${l}">${SICO[k]}${t}</span>`).join('')}</div><div class="sh-name"><h2 class="big">${esc(c.name)}</h2><div class="sub">${esc((c.cls||'').replace(/\s*·\s*played by .*$/i,''))}</div></div><div class="row sh-btns">${c.ddb?`<a href="${esc(c.ddb)}" target="_blank" rel="noopener">Character sheet on D&D Beyond</a>`:''}</div></header>
+    ${EDIT&&can?`<div class="panel row" style="align-items:end"><label class="field"><span class="lbl">Gold (gp)</span><input type="number" min="0" id="se-gold" value="${esc(c.gold??0)}"></label><label class="field"><span class="lbl">Ash jars</span><input type="number" min="0" id="se-jars" value="${esc(c.jars??0)}"></label><button class="btn primary" data-act="sheet-save">Save</button><button class="btn" data-act="sheet-edit">Cancel</button></div>`:''}
     ${ME==='dm'&&dmx(c.id).notes&&DMED!=='sheet:'+c.id?`<div class="dmbox"><span class="lbl">DM only</span><p style="margin:2px 0 0">${esc(dmx(c.id).notes)}</p></div>`:''}
     ${ME==='dm'?dmSheetPanel(c):''}
     ${gearDecks(c)}
@@ -904,7 +937,7 @@ function sheet(c){
   </article>`;
 }
 /* ---- GEAR AND ABILITIES: three decks of cards on the Gear tab, a dock for held cards, and a glow on the gear a card comes from ---- */
-const GDECKS=[['gear','Gear','What the things you wear and carry do','#a63e2e'],['class','Class features','Your class abilities and feats','#2d5d93'],['def','Reactions, auras and defenses','Saves, resistances, and how the party helps each other','#6b3fa0']];
+const GDECKS=[['gear','Gear','What the things you wear and carry do','#a63e2e'],['class','Class features','Your class abilities and feats','#2d5d93'],['def','Reactions, auras and defenses','Your saves, resistances and reactions','#6b3fa0'],['party','From the party','What the others have up that helps you','#2e7a4e']];
 const SIT_L={start:'Start of combat',hit:'When you hit',hurt:'When you’re attacked',check:'Ability checks',ally:'Helps allies',keep:'Anytime'};
 const SIT_O=['start','hit','hurt','check','ally','keep'];
 function fxSit(f,t){if(START_RX.test((f.n||'')+' '+(f.v||'')+' '+t))return'start';if(f.w==='offense')return'hit';
@@ -925,45 +958,55 @@ function abilityCards(c){const out=[],on=circleOn(),names=new Set();
     push({id:'a:'+a.n,name:a.n,text:t,kind:a.t==='reaction'?'react':sit==='ally'?'aura':'note',sit,deck:a.t==='reaction'||sit==='ally'?'def':'class',use})}
   for(const p of D.party){if(p.id===c.id)continue;for(const e of p.entries||[]){if((e.kind||'item')==='item'&&!isOn(e))continue;if(/gauntlet band/i.test(e.name))continue;
     (e.fx||[]).forEach((f,i)=>{const t=fxLine(f);if(!(f.w==='aura'||(f.s==='ally'&&f.w!=='offense')||(f.w==='reaction'&&ALLY_RX.test(t))))return;
-      push({id:'p:'+p.id+':'+e.id+':'+i,name:e.name,text:t,kind:cardKind(f,t),sit:'ally',deck:'def',from:p.id,live:f.w==='aura'&&(on||NEAR.has(p.id))})})}}
+      push({id:'p:'+p.id+':'+e.id+':'+i,name:e.name,text:t,kind:cardKind(f,t),sit:'ally',deck:'party',from:p.id,live:f.w==='aura'&&(on||NEAR.has(p.id))})})}}
   out.sort((a,b)=>(a.deck===b.deck?0:0)||SIT_O.indexOf(a.sit)-SIT_O.indexOf(b.sit)||(a.from?1:0)-(b.from?1:0));
   return out}
 let GLOCK=null,GPEEK=null,GSEL=null,PINSIDE='right';try{PINSIDE=localStorage.getItem('ac-pinside')||'right'}catch(e){}
 const pinKey=id=>'ac-pins-'+id;
 function pinsOf(id){try{return JSON.parse(localStorage.getItem(pinKey(id))||'[]')}catch(e){return[]}}
 function setPins(id,a){try{localStorage.setItem(pinKey(id),JSON.stringify(a))}catch(e){}}
-function gCard(x,c,j,pinned){const K=KIND_COL[x.kind]||KIND_COL.note,owner=x.from?D.party.find(p=>p.id===x.from):c,col=crestCol(owner.id);
-  return `<button class="gc2${x.live?' live':''}${pinned?' pinned':''}" style="--bc:${K[0]};--cc:${col};--j:${j}" data-act="gc-pin" data-v="${esc(x.id)}"${x.eid?` data-e="${esc(x.eid)}"`:''} title="${pinned?'Click to put it back':'Click to hold this card at the side of the screen'}">
-    <span class="gc-top"><span class="gc-sit">${esc(x.from?'From '+first(owner.name):SIT_L[x.sit])}</span>${x.live?`<span class="gc-live">● ${esc(x.liveTxt||'Live')}</span>`:''}</span>
+const gIco={pin:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 1.5l4 4-2 1-2.5 2.5.5 3-1.5 1.5-3-3L2 14.5 1.5 14l4-4-3-3L4 5.5l3 .5L9.5 3.5z" fill="currentColor"/></svg>'};
+function gCard(x,c,j,o){o=o||{};const K=KIND_COL[x.kind]||KIND_COL.note,owner=x.from?D.party.find(p=>p.id===x.from):c,col=crestCol(owner.id);
+  const r=((j*37)%9-4)*.45,dx=((j*53)%7-3)*1.5;
+  return `<div class="gc2${x.live?' live':''}${o.front?' front':''}${o.pinned?' pinned':''}" style="--bc:${K[0]};--cc:${col};--j:${j};--r:${r}deg;--dx:${dx}px" data-act="gc-front" data-v="${esc(x.id)}"${x.eid?` data-e="${esc(x.eid)}"`:''} draggable="true" data-gdrag="${esc(x.id)}" tabindex="0">
+    <div class="face"><span class="gc-top"><span class="gc-sit">${esc(x.from?'From '+first(owner.name):SIT_L[x.sit])}</span>${x.live?`<span class="gc-live">● ${esc(x.liveTxt||'Live')}</span>`:''}</span>
     <b>${esc(x.name)}</b><span class="tx">${esc(x.text)}</span>
-    <span class="gc-bot"><span>${esc(x.use||K[1])}</span><span class="who">${esc(first(owner.name))}</span></span></button>`}
-function gearDecks(c){const cards=abilityCards(c),pins=pinsOf(c.id),show=GLOCK||GPEEK;
+    <span class="gc-bot"><span>${esc(x.use||K[1])}</span><span class="who">${esc(first(owner.name))}</span></span></div>
+    <button class="gc-pin${o.pinned?' on':''}" data-act="gc-pin" data-v="${esc(x.id)}" aria-pressed="${!!o.pinned}" title="${o.pinned?'Stop holding this card':'Hold this card at the side of the screen'}">${gIco.pin}</button></div>`}
+let GDEALT=new Set(),GFRONT=null;
+function gearDecks(c){const cards=abilityCards(c),pins=pinsOf(c.id),open=GLOCK;
   const decks=GDECKS.map(([k,l,s,dc])=>{const n=cards.filter(x=>x.deck===k).length,lv=cards.filter(x=>x.deck===k&&x.live).length;
-    return `<button class="gdeck${GLOCK===k?' locked':''}${show===k?' on':''}" style="--dc:${dc}" data-act="gd-lock" data-v="${k}" data-deck2="${k}" aria-expanded="${show===k}"><span class="gd-stack" aria-hidden="true"></span><b>${l}</b><span class="sub">${s}</span><span class="gd-n">${n} card${n===1?'':'s'}${lv?` · <i>${lv} live</i>`:''}</span>${GLOCK===k?'<span class="gd-lock">Locked open</span>':''}</button>`}).join('');
-  const spreads=GDECKS.map(([k])=>{const cs=cards.filter(x=>x.deck===k);
-    return `<div class="gspread${show===k?' on':''}" data-spread="${k}">${cs.length?cs.map((x,j)=>gCard(x,c,j,pins.includes(x.id))).join(''):'<p class="sub" style="margin:0">No cards in this deck yet.</p>'}</div>`}).join('');
-  return `<section class="panel stack gdecks" style="gap:10px"><div class="row"><h3 style="flex:1;margin:0">Gear and Abilities</h3><span class="sub">Hover a deck to deal it out. Click a deck to keep it open, or a card to hold it at the side.</span></div>
-    <div class="gdeck-row">${decks}</div>${spreads}</section>`}
-function pinDock(c){const pins=pinsOf(c.id);if(!pins.length)return'';const cards=abilityCards(c),held=pins.map(id=>cards.find(x=>x.id===id)).filter(Boolean);if(!held.length)return'';
-  return `<aside class="pindock ${PINSIDE}" aria-label="Cards you’re holding"><div class="pd-h"><b>Holding</b><button class="lnk" data-act="pd-side" title="Move to the other side">⇄</button><button class="lnk" data-act="pd-clear">Clear</button></div>${held.map((x,j)=>gCard(x,c,j,true)).join('')}</aside>`}
-/* hovering a deck deals it out; leaving the row puts it back unless it's locked */
-function gShow(k){GPEEK=k;document.querySelectorAll('.gspread').forEach(s=>s.classList.toggle('on',s.dataset.spread===(GLOCK||k)));document.querySelectorAll('.gdeck').forEach(d=>d.classList.toggle('on',d.dataset.deck2===(GLOCK||k)))}
-document.addEventListener('pointerover',e=>{const d=e.target.closest&&e.target.closest('.gdeck');if(d&&!GLOCK)gShow(d.dataset.deck2);
-  const g=e.target.closest&&e.target.closest('.gc2[data-e]');if(g)gGlow(g.dataset.e)});
-document.addEventListener('pointerout',e=>{const sec=e.target.closest&&e.target.closest('.gdecks');if(sec&&!GLOCK&&!(e.relatedTarget&&sec.contains(e.relatedTarget)))gShow(null);
-  const g=e.target.closest&&e.target.closest('.gc2[data-e]');if(g&&!(e.relatedTarget&&g.contains(e.relatedTarget)))gGlow(GSEL)});
+    return `<button class="gdeck${open===k?' on':''}" style="--dc:${dc}" data-act="gd-lock" data-v="${k}" aria-expanded="${open===k}"><b>${l}</b><span class="sub">${s}</span><span class="gd-n">${n} card${n===1?'':'s'}${lv?` · <i>${lv} live</i>`:''}</span></button>`}).join('');
+  let spread='';
+  if(open){const cs=cards.filter(x=>x.deck===open),deal=!GDEALT.has(open),NC=4,cols=Array.from({length:NC},()=>[]);cs.forEach((x,j)=>cols[j%NC].push([x,j]));
+    if(deal)setTimeout(()=>{GDEALT.add(open);document.querySelectorAll('.gspread.deal').forEach(e=>e.classList.remove('deal'))},500+Math.min(cs.length,16)*45);
+    spread=cs.length?`<div class="gspread${deal?' deal':''}">${cols.filter(cl=>cl.length).map(cl=>`<div class="gcol">${cl.map(([x,j])=>gCard(x,c,j,{front:GFRONT===x.id,pinned:pins.includes(x.id)})).join('')}</div>`).join('')}</div>`:'<p class="sub" style="margin:0">No cards in this deck yet.</p>'}
+  return `<section class="panel stack gdecks" style="gap:10px"><div class="row"><h3 style="flex:1;margin:0">Gear and Abilities</h3><span class="sub">Click a deck to deal it out. Click a card to read it; pin it or drag it to the side to hold it.</span></div>
+    <div class="gdeck-row">${decks}</div>${spread}</section>`}
+function pinDock(c){const pins=pinsOf(c.id);const cards=abilityCards(c),held=pins.map(id=>cards.find(x=>x.id===id)).filter(Boolean);
+  return `<aside class="pindock ${PINSIDE}${held.length?'':' empty'}" data-gdrop="1" aria-label="Cards you’re holding"><div class="pd-h"><b>Holding</b>${held.length?`<button class="lnk" data-act="pd-side" title="Move to the other side">⇄</button><button class="lnk" data-act="pd-clear">Clear</button>`:''}</div>${held.length?held.map((x,j)=>gCard(x,c,j,{pinned:true,front:GFRONT==='d:'+x.id})).join(''):'<p class="pd-empty">Drop a card here to hold it</p>'}</aside>`}
+/* hover: glow the gear a card comes from */
+document.addEventListener('pointerover',e=>{const g=e.target.closest&&e.target.closest('.gc2[data-e]');if(g)gGlow(g.dataset.e)});
+document.addEventListener('pointerout',e=>{const g=e.target.closest&&e.target.closest('.gc2[data-e]');if(g&&!(e.relatedTarget&&g.contains(e.relatedTarget)))gGlow(GSEL)});
+/* drag a card to the dock to hold it */
+document.addEventListener('dragstart',e=>{const g=e.target.closest&&e.target.closest('[data-gdrag]');if(!g)return;e.dataTransfer.setData('text/x-gcard',g.dataset.gdrag);e.dataTransfer.effectAllowed='copy';document.body.classList.add('gdragging')});
+document.addEventListener('dragend',()=>document.body.classList.remove('gdragging'));
+document.addEventListener('dragover',e=>{if(e.target.closest&&e.target.closest('[data-gdrop]')&&[...e.dataTransfer.types].includes('text/x-gcard')){e.preventDefault();e.target.closest('[data-gdrop]').classList.add('over')}});
+document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('[data-gdrop]');d&&d.classList.remove('over')});
+document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('[data-gdrop]');if(!d)return;const id=e.dataTransfer.getData('text/x-gcard');if(!id)return;e.preventDefault();document.body.classList.remove('gdragging');
+  const c=viewed();const p=pinsOf(c.id);if(!p.includes(id)){p.push(id);setPins(c.id,p)}render()});
 /* the glow on the figure, the slot box and the inventory row */
 function gGlow(eid){document.querySelectorAll('.glow').forEach(x=>x.classList.remove('glow'));if(!eid)return;const c=viewed();const e=c&&items(c).find(x=>x.id===eid);if(!e)return;
   document.querySelectorAll(`.ichip[data-e="${CSS.escape(eid)}"]`).forEach(ch=>{ch.classList.add('glow');const sl=ch.closest('.slot');sl&&sl.classList.add('glow')});
   document.querySelectorAll(`details.inv[data-id="${CSS.escape(eid)}"]`).forEach(r=>r.classList.add('glow'));
   document.querySelectorAll('.figsvg g.ov').forEach(g=>{const t=g.querySelector('title');if(t&&t.textContent.split(', ').includes(e.name))g.classList.add('glow')})}
 function gcClick(a,b){const c=viewed();if(!c)return;const v=b.dataset.v;
-  if(a==='gd-lock'){GLOCK=GLOCK===v?null:v;if(!GLOCK)GPEEK=v;render()}
-  else if(a==='gc-pin'){const p=pinsOf(c.id);const i=p.indexOf(v);if(i>=0)p.splice(i,1);else p.push(v);setPins(c.id,p);GSEL=b.dataset.e||null;render()}
+  if(a==='gd-lock'){GLOCK=GLOCK===v?null:v;GFRONT=null;if(GLOCK)GDEALT.delete(GLOCK);render()}
+  else if(a==='gc-front'){const inDock=!!b.closest('.pindock'),id=(inDock?'d:':'')+v;GFRONT=GFRONT===id?null:id;GSEL=GFRONT?(b.dataset.e||null):null;render()}
+  else if(a==='gc-pin'){const p=pinsOf(c.id);const i=p.indexOf(v);if(i>=0)p.splice(i,1);else p.push(v);setPins(c.id,p);render()}
   else if(a==='pd-side'){PINSIDE=PINSIDE==='right'?'left':'right';try{localStorage.setItem('ac-pinside',PINSIDE)}catch(e){}render()}
-  else if(a==='pd-clear'){setPins(c.id,[]);GSEL=null;render()}
+  else if(a==='pd-clear'){setPins(c.id,[]);render()}
   setTimeout(()=>gGlow(GSEL),0)}
-
 const COMPANIONS=[
   {name:'Bellamy Voss',cls:'High Elf · Wizard 7 · School of Conjuration',role:'The party’s liaison to the House',ac:12,hp:37,speed:30,ddb:'https://www.dndbeyond.com/characters/170602463/ok1sJM'},
   {name:'Captain Elira',cls:'Wood Elf · Ranger 8 · Hunter',role:'',ac:16,hp:68,speed:35,ddb:'https://www.dndbeyond.com/characters/169297282/fjVXEg'}];
@@ -2419,7 +2462,7 @@ document.addEventListener('click',ev=>{
   else if(a.startsWith('ft-'))ftClick(a,b);
   else if(a.startsWith('fl-'))flClick(a,b);
   else if(a.startsWith('rn-'))rnClick(a,b);
-  else if(a==='gd-lock'||a==='gc-pin'||a==='pd-side'||a==='pd-clear')gcClick(a,b);
+  else if(a==='gd-lock'||a==='gc-pin'||a==='gc-front'||a==='pd-side'||a==='pd-clear')gcClick(a,b);
   else if(a==='pc-tog'){const id=b.dataset.id;if(PALL){PALL=false;PEXP=new Set((D.house.people||[]).map(p=>p.id))}PEXP.has(id)?PEXP.delete(id):PEXP.add(id);render()}
   else if(a==='pc-all'){PALL=!PALL;PEXP.clear();render()}
   else if(a==='isel'){ISEL=ISEL===b.dataset.id?null:b.dataset.id;render()}
