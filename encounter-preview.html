@@ -343,6 +343,12 @@ body.gdragging .pindock.empty{display:flex}
 .gc2.off .face{background:#efe9dc;color:#7a705e}.gc2.off{border-style:dashed;filter:saturate(.35)}.gc2.off b{color:#7a705e}
 .gc-off{color:#a0522d;font-weight:700}.gdeck .gd-n em{font-style:normal;color:#a0522d}
 @media (max-width:1499px){.pindock.left{right:auto!important;width:calc(50% - 15px)}.pindock.right{left:auto!important;width:calc(50% - 15px)}}
+.gdeck.on{transform:translateY(-4px);border-color:var(--dc);box-shadow:0 0 0 3px var(--dc),0 0 22px color-mix(in srgb,var(--dc) 45%,transparent),3px 3px 0 -1px #fffaf0,3px 3px 0 0 var(--dc),6px 6px 0 -1px #fffaf0,6px 6px 0 0 var(--dc)}
+.gdeck.on::after{content:'Open · click to close';position:absolute;top:-12px;right:12px;z-index:2;font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#fff;background:var(--dc);padding:2px 7px;border-radius:6px}
+.slot-add{margin-left:auto;align-self:center;border:1px dashed var(--line);background:none;border-radius:6px;padding:1px 8px;font:600 .75rem inherit;color:var(--accent);cursor:pointer}.slot-add:hover{border-color:var(--accent)}
+.slot{position:relative}.slot:not(.filled){display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:2px 8px}.slot:not(.filled) .lbl{width:100%}.slot:not(.filled)>.none{display:inline;flex:1;width:auto;text-align:left;margin:0;padding:0}
+.slot-list{width:100%;display:flex;flex-wrap:wrap;gap:6px;padding-top:4px}
+.slotask{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:80;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 20px 50px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:10px;max-width:min(92vw,460px);animation:pcopen .2s ease-out}
 .kbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px}
 .kbar>span{display:flex;flex-direction:column;gap:3px;min-width:0}.kbar .kdm{flex-direction:row;flex-wrap:wrap;align-items:center;gap:5px}.kbar .kdm>.lbl{width:100%}
 .kac b{font:400 1.35rem/1 var(--f-display);color:var(--accent)}
@@ -470,13 +476,13 @@ textarea{width:100%;resize:vertical}
 @media (min-width:1080px){.sgrid{grid-template-columns:190px 230px minmax(0,1fr)}.sgrid .tabsbox{grid-column:auto}}
 .abil2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 @media (max-width:759px){.abil2{grid-template-columns:repeat(6,minmax(0,1fr))}}
+<div style="position:fixed;left:0;right:0;bottom:0;z-index:70;background:#7b3b5c;color:#fff;text-align:center;font:600 13px system-ui;padding:4px">Preview of the Encounter tab. The fight here is a test copy; everything else is the live party data.</div>
 @media (max-width:440px){.abil2{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .pass{display:flex;flex-direction:column;gap:4px;padding:10px 12px}
 .psv{display:flex;gap:8px;align-items:baseline}.psv b{min-width:2ch;font-size:1.1rem}
 .skills{padding:10px 12px}
 .sk{list-style:none;margin:6px 0 0;padding:0}
 .sk li{display:grid;grid-template-columns:12px 2.6em minmax(0,1fr) auto;gap:6px;align-items:center;padding:3px 0;border-top:1px solid var(--line);font-size:.93rem}
-<div style="position:fixed;left:0;right:0;bottom:0;z-index:70;background:#7b3b5c;color:#fff;text-align:center;font:600 13px system-ui;padding:4px">Preview of the Encounter tab. The fight here is a test copy; everything else is the live party data.</div>
 .sk li:first-child{border-top:0}
 .ska{font:600 .68rem var(--f-num);color:var(--muted)}
 .dotp{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--muted)}
@@ -796,6 +802,17 @@ function guessSlot(e){const n=(e.name||'').toLowerCase();
   if(/sword|axe|dagger|tooth|flail|hammer|whip|bow\b|shortbow|longbow|crossbow|javelin|staff|mace|spear|\brod\b|wand|trident|club|scimitar|rapier|stick|maul|pike|halberd|glaive|sickle|lance/.test(n))return'weap';
   return null}
 const wearable=e=>!!guessSlot(e)||!!(e.slot&&e.slot!=='pack');
+const TWO_H=/great|maul|halberd|glaive|pike|shortbow|longbow|two-handed|lance/i;
+/* where an item could go: one place when it's obvious, a choice for one-handed weapons, shields and a full set of rings */
+function slotOpts(c,e){const g=e.slot&&e.slot!=='pack'?e.slot:guessSlot(e);if(!g)return[];
+  if(g==='weap'||g==='off'){const sh=/shield/i.test(e.name||'');if(!sh&&TWO_H.test(e.name||''))return['weap'];return sh?['off','weap']:['weap','off']}
+  if(g==='rings'){const {m}=dollMap(c);const r=m.rings.filter(x=>x.id!==e.id);return r.length>=CAP.rings?r.map(x=>'swap:'+x.id):['rings']}
+  return[g]}
+function fitsSlot(c,e,k){const o=slotOpts(c,e);return o.includes(k)||(k==='rings'&&o.some(x=>x.startsWith('swap:')))}
+let SLOTASK=null,SLOTADD=null;
+function slotAsk(){if(!SLOTASK)return'';const c=SLOTASK.h==='stash'?D.stash:D.party.find(x=>x.id===SLOTASK.h);if(!c)return'';const all=items(c),e=all.find(x=>x.id===SLOTASK.eid);if(!e)return'';const {m}=dollMap(c);
+  return `<div class="slotask" role="dialog" aria-label="Where does ${esc(e.name)} go?"><b>Where does ${esc(e.name)} go?</b><div class="row">${SLOTASK.opts.map(o=>{const sw=o.startsWith('swap:'),old=sw&&all.find(x=>x.id===o.slice(5));
+    return `<button class="btn primary" data-act="slot-pick" data-v="${esc(o)}">${sw?`In place of ${esc(old?old.name:'a ring')}`:esc(SLOT_L[o])}${!sw&&m[o].length>=CAP[o]?` <span class="sub">(swaps out ${esc(m[o][0].name)})</span>`:''}</button>`}).join('')}<button class="btn" data-act="slot-pick" data-v="">Cancel</button></div></div>`}
 function dollMap(c){const its=items(c).filter(e=>!e.in&&e.active!==false&&!e.container);const m={};for(const [k] of SLOTS)m[k]=[];
   const put=(e,k)=>{if(m[k]&&m[k].length<CAP[k]){m[k].push(e);return true}return false};
   its.filter(e=>e.slot&&e.slot!=='pack').forEach(e=>put(e,e.slot));
@@ -863,7 +880,9 @@ const packLb=()=>((D.shop||{}).cargo||[]).filter(x=>x.status==='pack').reduce((t
 const cargoLb=x=>x.lb!=null?+x.lb:((+((x.entry||{}).weight)||0)*(+x.qty||1)+(x.kids||[]).reduce((t,k)=>t+(+k.weight||0)*(+k.qty||1),0));
 function gearTab(c){const dm=dollMap(c),{m,where}=dm;const can=canHandle(c.id);const all=items(c);
   const chip=e=>`<button class="ichip${PICK&&PICK.e===e.id?' picked':''}"${can?` draggable="true" data-drag="${esc(e.id)}" data-h="${esc(c.id)}" `:''} data-act="show-item" data-e="${esc(e.id)}" title="${esc(e.name)}: tap to see it">${esc(e.name)}${e.attune&&!e.attuned?' <span class="badge warn">not attuned</span>':''}</button>`;
-  const slotBox=([k,l])=>`<div class="slot${m[k].length?' filled':''}" style="grid-area:${k}" data-drop="slot:${k}" data-h="${esc(c.id)}"><span class="lbl">${l}</span>${m[k].length?m[k].map(chip).join(''):'<span class="none">empty</span>'}</div>`;
+  const fits=k=>all.filter(e=>!where[e.id]&&!e.container&&fitsSlot(c,e,k));
+  const slotBox=([k,l])=>`<div class="slot${m[k].length?' filled':''}${SLOTADD===k?' adding':''}" style="grid-area:${k}" data-drop="slot:${k}" data-h="${esc(c.id)}"><span class="lbl">${l}</span>${m[k].length?m[k].map(chip).join(''):`<span class="none">empty</span>${can?`<button class="slot-add" data-act="slot-add" data-v="${k}" aria-expanded="${SLOTADD===k}">${SLOTADD===k?'Close':'+ Add'}</button>`:''}`}
+    ${SLOTADD===k&&!m[k].length?`<div class="slot-list">${fits(k).length?fits(k).map(e=>`<button class="ichip" data-act="drop" data-h="${esc(c.id)}" data-e="${esc(e.id)}" data-z="slot:${k}">${esc(e.name)}${e.in?' <span class="rar">in a bag</span>':''}</button>`).join(''):'<span class="sub">Nothing you’re carrying fits here.</span>'}</div>`:''}</div>`;
   const kids=id=>all.filter(e=>e.in===id);
   const row=(e,depth)=>{const k=where[e.id];const inn=e.container?kids(e.id):[];const b=[];
     if(k)b.push(`<span class="badge on">${esc(SLOT_L[k])}</span>`);else if(e.active===false&&!e.in&&wearable(e))b.push('<span class="badge">stowed</span>');
@@ -893,6 +912,7 @@ function gearTab(c){const dm=dollMap(c),{m,where}=dm;const can=canHandle(c.id);c
 function dropPlan(c,eid,zone){const e=items(c).find(x=>x.id===eid);if(!e)return {err:'That item isn’t here any more.'};
   if(zone==='auto'){const g=e.slot&&e.slot!=='pack'?e.slot:guessSlot(e);if(!g)return {err:`${e.name} doesn’t go in an equipment slot. Drop it on a slot box if you want it there anyway.`};zone='slot:'+g}
   const calls=[],P=(id,patch)=>calls.push({holder_id:c.id,entry_id:id,patch,actor:actor()});
+  if(zone.startsWith('swap:')){const old=zone.slice(5),o=items(c).find(x=>x.id===old);P(old,{slot:'pack',active:false});P(eid,{slot:'rings',active:true,in:null});return {calls,msg:`${e.name} on, ${o?o.name:'the old ring'} carried`}}
   if(zone.startsWith('slot:')){const k=zone.slice(5);if(!CAP[k])return {err:'Unknown slot.'};const {m}=dollMap(c);const there=m[k].filter(x=>x.id!==eid);
     if(e.container)return {err:'Bags hang from your belt on their own. Drop things into the bag instead.'};
     if(there.length>=CAP[k]){if(CAP[k]>1)return {err:`${SLOT_L[k]} is full. Take something off first.`};
@@ -904,7 +924,8 @@ function dropPlan(c,eid,zone){const e=items(c).find(x=>x.id===eid);if(!e)return 
     let p=items(c).find(x=>x.id===cid);while(p){if(p.id===eid)return {err:'That would put the bag inside itself.'};p=p.in?items(c).find(x=>x.id===p.in):null}
     if(e.in===cid)return {calls:[]};const bag=items(c).find(x=>x.id===cid);P(eid,{in:cid,active:false});return {calls,msg:`${e.name}: in the ${bag?bag.name:'bag'}`}}
   return {err:'You can’t put that there.'}}
-async function doDrop(h,eid,zone){const c=h==='stash'?D.stash:D.party.find(x=>x.id===h);if(!c||!canHandle(h))return;PICK=null;
+async function doDrop(h,eid,zone){const c=h==='stash'?D.stash:D.party.find(x=>x.id===h);if(!c||!canHandle(h))return;PICK=null;SLOTADD=null;
+  if(zone==='auto'&&c.entries){const e=items(c).find(x=>x.id===eid);const o=e?slotOpts(c,e):[];if(o.length>1){SLOTASK={h,eid,opts:o};render();return}if(o.length===1)zone=o[0].startsWith('swap:')?o[0]:'slot:'+o[0]}
   const p=dropPlan(c,eid,zone);if(p.err){toast(p.err,true);render();return}if(!p.calls.length){render();return}
   if(BUSY)return;BUSY=true;document.body.classList.add('busy');
   try{for(const a of p.calls)await rpc('p_update_entry',a);await load();toast(p.msg);render()}
@@ -997,6 +1018,8 @@ document.addEventListener('pointerout',e=>{const g=e.target.closest&&e.target.cl
 /* drag a card to the dock to hold it */
 document.addEventListener('dragstart',e=>{const g=e.target.closest&&e.target.closest('[data-gdrag]');if(!g)return;e.dataTransfer.setData('text/x-gcard',g.dataset.gdrag);e.dataTransfer.effectAllowed='copy';document.body.classList.add('gdragging')});
 document.addEventListener('dragend',()=>document.body.classList.remove('gdragging'));
+/* while dragging anything, nearing the top or bottom edge scrolls the page */
+let DSCROLL=0;document.addEventListener('dragover',e=>{const y=e.clientY,h=innerHeight,edge=90;const v=y<edge?-Math.ceil((edge-y)/5):y>h-edge?Math.ceil((y-(h-edge))/5):0;DSCROLL=v;if(v)scrollBy(0,v)});
 document.addEventListener('dragover',e=>{if(e.target.closest&&e.target.closest('[data-gdrop]')&&[...e.dataTransfer.types].includes('text/x-gcard')){e.preventDefault();e.target.closest('[data-gdrop]').classList.add('over')}});
 document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('[data-gdrop]');d&&d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('[data-gdrop]');if(!d)return;const id=e.dataTransfer.getData('text/x-gcard');if(!id)return;e.preventDefault();document.body.classList.remove('gdragging');
@@ -2411,6 +2434,7 @@ function render(){renderTabs();const app=$('#app');if(!D)return;applyPage(tab())
   if(t==='journal'&&ME==='dm'&&!HODM&&PIN)hoDmLoad().then(()=>{if(tab()==='journal')render()});
   app.classList.toggle('wide',t==='encounter');app.innerHTML=t==='sheet'?chips2+sheet(viewed()):t==='encounter'?chips2+encounterTab(viewed()):t==='party'||t==='loot'?loot():t==='shop'?shop():t==='house'?house():journal();
   if((t==='sheet'||t==='encounter')&&viewed())app.insertAdjacentHTML('beforeend',pinDock(viewed()));
+  if(SLOTASK)app.insertAdjacentHTML('beforeend',slotAsk());
   if(t==='sheet')gGlow(GSEL);
   if(t==='journal')hoThumbs();}
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&(INFO_OPEN||GUIDE)){INFO_OPEN=null;GUIDE=null;placeInfo();placeGuide()}});
@@ -2464,6 +2488,8 @@ document.addEventListener('click',ev=>{
   else if(a==='pick-item'){ev.preventDefault();PICK=PICK&&PICK.e===b.dataset.e?null:{h:b.dataset.h,e:b.dataset.e};render()}
   else if(a==='pick-cancel'){PICK=null;render()}
   else if(a==='drop')doDrop(b.dataset.h,b.dataset.e,b.dataset.z);
+  else if(a==='slot-pick'){const q=SLOTASK;SLOTASK=null;if(q&&b.dataset.v)doDrop(q.h,q.eid,b.dataset.v.startsWith('swap:')?b.dataset.v:'slot:'+b.dataset.v);else render()}
+  else if(a==='slot-add'){SLOTADD=SLOTADD===b.dataset.v?null:b.dataset.v;render()}
   else if(a==='view'){VIEW=b.dataset.id;PICK=null;DMED=null;IEDIT=null;render()}
   else if(a.startsWith('ft-'))ftClick(a,b);
   else if(a.startsWith('fl-'))flClick(a,b);
