@@ -1946,8 +1946,8 @@ function rightNow(c){rnEQ();const you=first(c.name);
   else if(SIT==='spell'&&!SPHIT){const R=encAnalyze(c),dc=+c.dc||0;
     main=`<div class="fverd flat"><div><b>They roll a save against your DC</b><span class="sub">You don’t roll a d20. Tell the DM your spell save DC and which save the spell calls for.</span></div><div class="fnum"><span class="lbl">Spell save DC</span><b class="n">${dc||'?'}</b></div></div>`;
     opts=`<div class="row">${rnChk('sphit','This spell makes a spell attack roll (d20 to hit)',false)}</div>`;
-    const sp=R.mine.filter(x=>/spell|\bdc\b|save/i.test(fxLine(x.f)));
-    cards=upCards(fxTiles(sp,'s'),'Your gear that changes your spells','spell')}
+    const G=handOf(c),seen=new Set(),sp=[];for(const k of ['hit','keep','start','ally'])for(const x of G[k])if(/spell|\bDC \d|save DC/i.test(x.t)&&!seen.has(x.name)){seen.add(x.name);sp.push({id:'s'+sp.length,name:x.name,text:x.t,kind:x.kind})}
+    cards=upCards(sp,'Your gear and features for spells','spell')}
   else{const R=encAnalyze(c);
     if(SIT==='atk')opts=`<div class="row">${rnSeg('atk.kind',[['melee','Melee'],['ranged','Ranged']],RN.atk.kind)}${rnChk('atk.magic','Magic weapon',RN.atk.magic)}${RN.atk.kind==='ranged'?rnChk('atk.close','An enemy is within 5 ft of me',RN.atk.close):''}</div>${tgt}`;
     if(SIT==='spell')opts=`<div class="row">${rnChk('sphit','This spell makes a spell attack roll (d20 to hit)',true)}${rnChk('spell.close','An enemy is within 5 ft of me',RN.spell.close)}</div>${tgt}`;
@@ -2113,14 +2113,15 @@ document.addEventListener('change',ev=>{const d=ev.target.dataset||{};if(!FL)ret
 /* ---- your hand: the "When this happens" decks in the side rail ---- */
 const START_RX=/initiative|surprise|combat starts/i,HEAL_RX=/heal|temp hp|temporary hit|hit points/i;
 const DECKS=[['start','Start of combat','#2d5d93'],['hit','When you hit','#a63e2e'],['hurt','When you’re attacked','#6b3fa0'],['check','Ability checks','#b07a1f'],['ally','Helping allies','#2e7a4e'],['keep','Keep in mind','#8a8272']];
+const ALLY_RX=/creature other than you|another creature|an ally\b|allies within|inspire a creature/i;
 const CHECK_RX=/ability check|\bchecks?\b|skill|perception|stealth|athletics|acrobatics|insight|investigation|persuasion|deception|intimidation|sleight of hand|arcana|history|nature|religion|medicine|survival|animal handling|performance|tool/i;
 const KIND_COL={ac:['#d3ab50','AC'],dmg:['#a63e2e','damage'],save:['#2d5d93','saves'],react:['#6b3fa0','reactions'],heal:['#2e7a4e','healing / temp HP'],aura:['#1f8a8a','auras'],def:['#b08f52','resistances'],note:['#8a8272','notes']};
 function cardKind(f,t){if(HEAL_RX.test(t))return'heal';if(f.w==='aura'||(f.s==='ally'&&f.w!=='reaction'))return'aura';if(f.w==='reaction')return'react';if(f.w==='defense')return f.t==='ac'?'ac':'def';if(f.w==='damage')return'def';if(f.w==='save')return'save';if(f.w==='offense')return'dmg';return'note'}
 function handOf(c){const G={start:[],hit:[],hurt:[],check:[],ally:[],keep:[]};
   for(const e of c.entries||[]){if(!isOn(e)||/gauntlet band/i.test(e.name))continue;for(const f of e.fx||[]){const t=fxLine(f),x={name:e.name,t,kind:cardKind(f,t)};
     if(START_RX.test((f.n||'')+' '+(f.v||'')))G.start.push(x);else if(f.w==='offense')G.hit.push(x);
-    else if((f.w==='reaction'&&f.s==='ally')||f.w==='aura')G.ally.push(x);else if(CHECK_RX.test(t)&&!['damage','defense','reaction'].includes(f.w))G.check.push(x);else if(['reaction','damage','defense','save'].includes(f.w))G.hurt.push(x);else G.keep.push(x)}}
-  for(const a of (c.dnd||{}).acts||[]){if(START_RX.test(a.d||''))G.start.push({name:a.n,t:a.d,kind:'note'});else if(/ability checks?|skill/i.test(a.d||''))G.check.push({name:a.n,t:a.d,kind:'note'})}
+    else if((f.w==='reaction'&&f.s==='ally')||f.w==='aura')G.ally.push(x);else if(ALLY_RX.test(t))G.ally.push(x);else if(CHECK_RX.test(t)&&!['damage','defense','reaction'].includes(f.w))G.check.push(x);else if(['reaction','damage','defense','save'].includes(f.w))G.hurt.push(x);else G.keep.push(x)}}
+  for(const a of (c.dnd||{}).acts||[]){if(START_RX.test(a.d||''))G.start.push({name:a.n,t:a.d,kind:'note'});else if(/ability checks?|skill/i.test(a.d||'')&&!ALLY_RX.test(a.d||''))G.check.push({name:a.n,t:a.d,kind:'note'})}
   return G}
 /* the hand rolls out once when a deck opens; later refreshes don't replay it */
 const SHOWN=new Set();
