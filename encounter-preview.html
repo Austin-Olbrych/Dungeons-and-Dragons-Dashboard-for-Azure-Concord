@@ -360,6 +360,58 @@ body.gdragging .pindock.empty{display:flex}
 .slot{position:relative}.slot:not(.filled){display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:2px 8px}.slot:not(.filled) .lbl{width:100%}.slot:not(.filled)>.none{display:inline;flex:1;width:auto;text-align:left;margin:0;padding:0}
 .slot-list{width:100%;display:flex;flex-wrap:wrap;gap:6px;padding-top:4px}
 .slotask{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:80;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 20px 50px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:10px;max-width:min(92vw,460px);animation:pcopen .2s ease-out}
+.treas{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;font-size:1rem}.treas>span{display:inline-flex;align-items:center;gap:7px}.treas b{color:var(--ink);font-size:1.15rem}
+.twk{position:absolute;pointer-events:none;opacity:0;fill:#f3c45a;animation:twk 2.6s ease-in-out infinite;filter:drop-shadow(0 0 3px rgba(243,196,90,.9))}
+@keyframes twk{0%,100%{opacity:0;transform:scale(.3) rotate(0)}45%,55%{opacity:1;transform:scale(1) rotate(45deg)}}
+.sdecks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}@media (max-width:700px){.sdecks{grid-template-columns:1fr}}
+.sdeck{position:relative;display:flex;align-items:center;gap:14px;text-align:left;cursor:pointer;font:inherit;color:#2b2418;background:#fffaf0;border:1px solid #d8ccb6;border-radius:14px;padding:14px 16px;min-height:112px;overflow:hidden;transition:transform .18s ease,box-shadow .18s ease;box-shadow:3px 3px 0 -1px #fffaf0,3px 3px 0 0 #d8ccb6,6px 6px 0 -1px #fffaf0,6px 6px 0 0 #d8ccb6}
+.sdeck:hover{transform:translateY(-3px)}.chestdeck{border-top:5px solid #8a5a2b}.questdeck{border-top:5px solid #9c2a2a;background:#fbf3e0}
+.sdeck.on{box-shadow:0 0 0 3px #8a5a2b,3px 3px 0 -1px #fffaf0,3px 3px 0 0 #d8ccb6,6px 6px 0 -1px #fffaf0,6px 6px 0 0 #d8ccb6}.questdeck.on{box-shadow:0 0 0 3px #9c2a2a,3px 3px 0 -1px #fffaf0,3px 3px 0 0 #d8ccb6}
+.sd-ico{width:64px;height:56px;flex:none}.sd-t{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}.sd-t b{font:400 1.35rem var(--f-display)}.sd-t .sub{color:#5f5546}
+.sd-n{font:700 .74rem var(--f-num,inherit);letter-spacing:.06em;text-transform:uppercase;color:#8a5a2b}.questdeck .sd-n{color:#9c2a2a}
+.fan{position:relative;display:block;height:92px;margin:6px 0 2px;flex:none}
+.sdeck .fan{width:250px;height:96px;margin-right:6px}
+.fc{position:absolute;left:50%;bottom:0;width:104px;height:80px;margin-left:-52px;box-sizing:border-box;padding:7px 8px;border-radius:9px;background:#fffaf0;border:1px solid #d8ccb6;border-top:5px solid var(--rc);color:#2b2418;box-shadow:0 3px 8px rgba(0,0,0,.18);transform:translateX(calc(var(--k)*42px)) rotate(calc(var(--k)*7deg));transform-origin:50% 120%;overflow:hidden;transition:transform .2s ease}
+.fc b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font:600 .78rem/1.2 var(--f-body,inherit)}
+.tile:hover .fc,.sdeck:hover .fc{transform:translateX(calc(var(--k)*50px)) translateY(-6px) rotate(calc(var(--k)*10deg))}
+.lootg{grid-auto-rows:auto}
+.lspread{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start;padding:6px 2px 12px}@media (max-width:900px){.lspread{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lcol{display:flex;flex-direction:column}
+.lc{position:relative;display:block;height:176px;padding:0;text-align:left;cursor:pointer;font:inherit;border:0;background:none;color:#2b2418;transform:translateX(var(--dx)) rotate(var(--r));transition:transform .16s ease;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.lcol .lc+.lc{margin-top:-118px}
+.lc-face{position:absolute;inset:0;display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:12px;background:#fffaf0;border:1px solid #d8ccb6;border-top:6px solid var(--rc);box-shadow:0 2px 8px rgba(0,0,0,.12);overflow:hidden}
+.lc:hover{transform:translateX(var(--dx)) rotate(var(--r)) translateY(-3px)}.lc:hover .lc-face{box-shadow:0 0 0 2px var(--rc),0 6px 14px rgba(0,0,0,.16)}
+.lc.front{z-index:30;transform:scale(1.04)}.lc.front .lc-face{bottom:auto;min-height:100%;box-shadow:0 0 0 2px var(--rc),0 16px 34px rgba(0,0,0,.3)}.lc.front .tx{display:block}
+.lc-top{display:flex;gap:8px;flex-wrap:wrap;font:700 .68rem/1.2 var(--f-body,inherit);letter-spacing:.06em;text-transform:uppercase;color:#6f6556}.lc-top .warn{color:#a0522d}
+.lc-n{display:flex;align-items:center;gap:8px}.lc-n .iico{width:28px;height:28px;flex:none}.lc-n b{font:400 1.08rem/1.15 var(--f-display)}
+.lc-who{font-size:.78rem;font-weight:600;color:#6f6556}
+.lc .tx,.whcard .tx{font-size:.86rem;line-height:1.38;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.lc.canhold::after{content:'';position:absolute;left:0;bottom:0;height:5px;width:0;border-radius:0 0 0 12px;background:var(--rc);z-index:2}
+.lc.holding::after{animation:holdfill .5s linear forwards}.lc.holding{transform:scale(.97)}
+@keyframes holdfill{to{width:100%}}
+.lspread.deal .lc{animation:gdeal .5s cubic-bezier(.2,.8,.25,1.05) backwards;animation-delay:calc(min(var(--j,0),16)*45ms)}
+.lopen-chest{background:linear-gradient(180deg,#f6ead2,#efe0bf);border-top:5px solid #8a5a2b}.lopen-q{background:#fbf3e0;border-top:5px solid #9c2a2a}
+.wheel-bg{position:fixed;inset:0;z-index:90;background:rgba(36,24,18,.6)}
+.wheel{position:fixed;left:50%;top:50%;z-index:91;width:min(94vw,640px);height:min(94vw,640px);transform:translate(-50%,-50%);pointer-events:none}
+.wheel>*{pointer-events:auto}
+.whcard{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(44%,220px);min-height:min(56%,280px);box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-radius:16px;background:#fffaf0;border:1px solid #d8ccb6;border-top:7px solid var(--rc);color:#2b2418;box-shadow:0 0 0 3px var(--rc),0 24px 48px rgba(0,0,0,.4);overflow:hidden}
+.whcard .tx{-webkit-line-clamp:6}
+.wopt{position:absolute;transform:translate(-50%,-50%);width:92px;height:92px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px solid #d8ccb6;background:#fffaf0;color:#2b2418;font:700 .76rem/1.15 var(--f-body,inherit);text-align:center;cursor:pointer;box-shadow:0 10px 24px rgba(0,0,0,.35);animation:wpop .28s cubic-bezier(.2,.9,.3,1.25) backwards}
+.wopt svg{width:24px;height:24px}.wopt:hover{border-color:#f3c45a}.wopt.on{border:3px solid #f3c45a}.w-sell{background:#fdf1dc;color:#8a4a10}
+.wsub{position:absolute;transform:translate(-50%,-50%);min-height:44px;min-width:96px;padding:8px 14px;border-radius:22px;border:2px solid #fff8ec;background:#2b2418;color:#fff8ec;font:700 .82rem var(--f-body,inherit);cursor:pointer;box-shadow:inset 0 -4px 0 var(--sc),0 10px 24px rgba(0,0,0,.35);animation:wpop .28s cubic-bezier(.2,.9,.3,1.25) backwards}
+.wsub:hover{background:#3d3226}
+@keyframes wpop{from{opacity:0;transform:translate(-50%,-50%) scale(.3)}}
+.wsell{position:fixed;left:50%;top:50%;z-index:91;transform:translate(-50%,-50%);width:min(94vw,440px);max-height:90vh;overflow:auto;perspective:900px}
+.wsell-card{background:#fffaf0;color:#2b2418;border:1px solid #d8ccb6;border-top:7px solid #a85a14;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 24px 48px rgba(0,0,0,.4);animation:wflip .4s ease backwards}
+.wsell-h{font:400 1.4rem var(--f-display)}
+@keyframes wflip{from{transform:rotateY(90deg)}}
+.flycard{position:fixed!important;z-index:95;pointer-events:none;margin:0!important;animation:flyto .85s cubic-bezier(.5,0,.3,1) forwards}
+@keyframes flyto{30%{transform:translateY(-30px) scale(1.06) rotate(-4deg)}100%{transform:translate(var(--tx,0),var(--ty,-200px)) scale(.25) rotate(12deg);opacity:.2}}
+.ledger{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity}
+.lg-c{flex:0 0 210px;scroll-snap-align:start;display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:12px;background:#fffaf0;color:#2b2418;border:1px solid #d8ccb6;border-left:5px solid #7a705e;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.lg-c svg{width:18px;height:18px;color:#6f6556}.lg-w{font-size:.88rem;font-weight:600;line-height:1.3}
+.lg-move{border-left-color:#2d5d93}.lg-send_to_shop{border-left-color:#a85a14}.lg-handout_reveal{border-left-color:#6b3fa0}.lg-update_sheet{border-left-color:#2e7a4e}
+@media (prefers-reduced-motion:reduce){.twk{animation:none;opacity:.8}.lspread.deal .lc,.wopt,.wsub,.wsell-card,.flycard{animation:none}.fc,.lc{transition:none}}
 .kbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px}
 .kbar>span{display:flex;flex-direction:column;gap:3px;min-width:0}.kbar .kdm{flex-direction:row;flex-wrap:wrap;align-items:center;gap:5px}.kbar .kdm>.lbl{width:100%}
 .kac b{font:400 1.35rem/1 var(--f-display);color:var(--accent)}
@@ -424,6 +476,7 @@ body.gdragging .pindock.empty{display:flex}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chk{display:inline-flex;gap:6px;align-items:center;cursor:pointer;font-size:.93rem}
 .chk input{accent-color:var(--accent);width:16px;height:16px}
+<div style="position:fixed;left:0;right:0;bottom:0;z-index:70;background:#7b3b5c;color:#fff;text-align:center;font:600 13px system-ui;padding:4px">Preview of the Encounter tab. The fight here is a test copy; everything else is the live party data.</div>
 .field{display:flex;flex-direction:column;gap:4px}
 select{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:6px 8px;max-width:16rem}
 .verdict{border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--surface);display:flex;flex-direction:column}
@@ -476,7 +529,6 @@ textarea{width:100%;resize:vertical}
 .dmbar>.lbl{color:#7b3b5c}
 .btn.dmb{border-color:#7b3b5c;color:#7b3b5c}
 @media (prefers-color-scheme:dark){.dmbar{border-color:#d08bb0}.dmbar>.lbl,.btn.dmb{color:#d08bb0;border-color:#d08bb0}}
-<div style="position:fixed;left:0;right:0;bottom:0;z-index:70;background:#7b3b5c;color:#fff;text-align:center;font:600 13px system-ui;padding:4px">Preview of the Encounter tab. The fight here is a test copy; everything else is the live party data.</div>
 .btn.danger{color:var(--bad);border-color:var(--bad)}
 .okbox{border-left:3px solid var(--good);background:var(--good-bg);padding:8px 12px;border-radius:0 8px 8px 0}
 .pctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.pctl .tick{display:inline-flex;align-items:center;gap:4px}
@@ -1119,30 +1171,112 @@ const raceClsShort=c=>raceCls(c).split(/\s*·\s*/).slice(0,2).join(' · ');
 function eliraBadge(){const w=(((D.house||{}).companions||{}).elira||{}).where||'party';return ` <span class="badge${w==='party'?' on':''}">${w==='party'?'with the party':w==='away'?'away':'in '+esc(placeName(D.shop,w))}</span>`}
 function eliraCtl(){if(ME!=='dm')return'';const w=(((D.house||{}).companions||{}).elira||{}).where||'party';const P=mapOf(D.shop).places||{};
   return `<label class="field"><span class="lbl">DM: Elira is</span><select id="dm-elira" data-dmchg="elira">${optsH([['party','With the party'],...Object.entries(P).map(([k,p])=>[k,'In '+p.name]),['away','Away']],w)}</select></label>`}
+/* ---------- loot: character cards, the party loot chest, the quest deck, and the ledger ---------- */
+const LRC={common:'#7a705e',uncommon:'#2e7a4e',rare:'#2d5d93',vrare:'#6b3fa0',legendary:'#a85a14',artifact:'#b8343a',quest:'#8a6d1e',doc:'#5f5546'};
+const LICO={coin:'<svg class="sico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="#e0b44a" stroke="#9a7420"/><circle cx="8" cy="8" r="4" fill="none" stroke="#9a7420" stroke-width=".9"/></svg>',
+  bank:'<svg class="sico" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M2 6 8 2.5 14 6zM3 13.5h10M4 7v5M7 7v5M9 7v5M12 7v5"/></svg>'};
+const STAR='<path d="M6 0L7.4 4.6 12 6 7.4 7.4 6 12 4.6 7.4 0 6 4.6 4.6Z"/>';
+function twinkles(rk){const n={uncommon:2,rare:3,vrare:4,legendary:5,artifact:5}[rk]||0;const P=[[82,8,0],[10,44,.7],[72,64,1.3],[30,12,1.9],[88,46,.4]];
+  return P.slice(0,n).map(([x,y,d],q)=>`<svg class="twk" viewBox="0 0 12 12" aria-hidden="true" style="left:${x}%;top:${y}%;animation-delay:${d}s;width:${q%2?9:13}px;height:${q%2?9:13}px">${STAR}</svg>`).join('')}
+const questItems=()=>[...D.party,...(D.stash?[D.stash]:[])].flatMap(c=>items(c).filter(e=>e.quest&&!/document/i.test(e.rarity||'')).map(e=>({c,e})));
+/* a small fan of cards peeking out of a character card or deck */
+function fan(list){const top=list.slice(0,4);if(!top.length)return'';
+  return `<span class="fan" aria-hidden="true">${top.map((e,j)=>{const rk=rarKey(e);return `<span class="fc" style="--rc:${LRC[rk]};--k:${j-(top.length-1)/2}"><b>${esc(e.name)}</b>${twinkles(rk)}</span>`}).join('')}</span>`}
+/* one item card, as dealt out */
+function lcard(c,e,j,o){o=o||{};const rk=rarKey(e),rc=LRC[rk],front=ISEL===e.id&&ISELH===c.id,q=+e.qty||1;const fx=(e.fx||[]).map(fxLine).filter(Boolean);
+  const r=((j*37)%9-4)*.45,dx=((j*53)%7-3)*1.5,can=canHandle(c.id)&&(e.kind||'item')==='item';
+  return `<button class="lc${front?' front':''}${can?' canhold':''}" style="--rc:${rc};--j:${j};--r:${r}deg;--dx:${dx}px" data-act="isel" data-id="${esc(e.id)}" data-h="${esc(c.id)}"${can?` data-wh="${esc(c.id)}" data-e="${esc(e.id)}"`:''} aria-pressed="${front}"${can?' aria-description="Press and hold for options"':''}>
+    <span class="lc-face"><span class="lc-top"><span style="color:${rc}">${esc(e.rarity||RAR_L[rk])}</span>${e.attune?(e.attuned?'<span>attuned</span>':'<span class="warn">needs attunement</span>'):''}${q>1?'<span>×'+q+'</span>':''}</span>
+    <span class="lc-n">${iico(e)}<b>${esc(e.name)}</b></span>${o.who?`<span class="lc-who">Held by ${esc(holderName(c.id))}</span>`:''}
+    <span class="tx">${esc(e.desc||fx[0]||'')}</span>${twinkles(rk)}</span></button>`}
+function spread(pairs,o){if(!pairs.length)return'<p class="empty" style="padding:10px">Nothing here.</p>';const NC=4,cols=Array.from({length:NC},()=>[]);pairs.forEach(([c,e],j)=>cols[j%NC].push(lcard(c,e,j,o)));
+  const key=(LOPEN||'')+'|'+IFILT,deal=!LDEALT.has(key);if(deal)setTimeout(()=>{LDEALT.add(key);document.querySelectorAll('.lspread.deal').forEach(x=>x.classList.remove('deal'))},500+Math.min(pairs.length,16)*45);
+  return `<div class="lspread${deal?' deal':''}">${cols.filter(x=>x.length).map(x=>`<div class="lcol">${x.join('')}</div>`).join('')}</div>`}
+let ISELH=null,LDEALT=new Set();
 function loot(){const hs=[...D.party,...(D.stash?[D.stash]:[])];const on=hs.reduce((s,c)=>s+(+c.gold||0),0),jars=hs.reduce((s,c)=>s+(+c.jars||0),0);
-  const open=LOPEN&&hs.find(c=>c.id===LOPEN);
-  const list=c=>{const it=items(c);const top=it.filter(e=>!e.in);return `<section class="panel stack${thc(c)}" style="${thv(c)}" id="lopen"><div class="row"><div style="flex:1;min-width:0"><h2 style="margin:0">${esc(holderName(c.id))}${PLAYERS[c.id]?` <span class="sub" style="font-size:1rem">played by ${esc(PLAYERS[c.id])}</span>`:''}</h2>${c.id!=='stash'?`<div class="sub">${esc(raceCls(c))}${c.ac!=null?` · AC ${esc(c.ac)}`:''}${(c.ddb||DDB[c.id])?` · <a href="${esc(c.ddb||DDB[c.id])}" target="_blank" rel="noopener">D&amp;D Beyond sheet</a>`:''}</div>`:''}</div><button class="btn" data-act="lclose">Close</button></div>
-    ${canHandle(c.id)?`<p class="sub" style="margin:0">${c.id==='stash'?'Take something, or send it to the shop with Wick.':'Hand things to the party loot, or send them to the shop with Wick.'}</p>`:''}
-    ${itemGrid(c,it,top)}
-    ${ME==='dm'?(DMED==='add:'+c.id?dmAddForm(c.id):`<div><button class="btn sm dmb" data-act="dm-open" data-v="add:${esc(c.id)}">Add an item here</button></div>`):''}</section>`};
+  const Q=questItems(),S=D.stash;
+  /* the open deck: a character, the party loot, or the quest items */
+  let openHTML='';
+  if(LOPEN==='quest'){const sel=ISEL&&Q.find(x=>x.e.id===ISEL&&x.c.id===ISELH);
+    openHTML=`<section class="panel stack lopen-q" id="lopen"><div class="row"><h2 style="flex:1;margin:0">Quest items</h2><button class="btn" data-act="lopen" data-id="quest">Close</button></div>
+      <p class="sub" style="margin:0">Everything tied to the story, whoever is carrying it. Quest items can’t be sold.</p>${spread(Q.map(x=>[x.c,x.e]),{who:true})}
+      ${sel?itemDetail(sel.c,sel.e,items(sel.c)):''}</section>`}
+  else{const c=LOPEN&&hs.find(x=>x.id===LOPEN);if(c){const it=items(c),top=it.filter(e=>!e.in);
+    const groups=[['all','Everything',top],['gear','Magic gear',top.filter(isGear)],['quest','Quest items',top.filter(e=>e.quest&&!/document/i.test(e.rarity||''))],['doc','Documents',it.filter(e=>/document/i.test(e.rarity||''))],['other','Everyday',top.filter(e=>!isGear(e)&&!e.quest)]];
+    if(!groups.some(g=>g[0]===IFILT&&g[2].length))IFILT='all';const shown=(groups.find(g=>g[0]===IFILT)||groups[0])[2];const sel=ISEL&&ISELH===c.id&&it.find(e=>e.id===ISEL);
+    openHTML=`<section class="panel stack${c.id==='stash'?' lopen-chest':thc(c)}" style="${c.id==='stash'?'':thv(c)}" id="lopen"><div class="row"><div style="flex:1;min-width:0"><h2 style="margin:0">${esc(holderName(c.id))}${PLAYERS[c.id]?` <span class="sub" style="font-size:1rem">played by ${esc(PLAYERS[c.id])}</span>`:''}</h2>${c.id!=='stash'?`<div class="sub">${esc(raceCls(c))}${c.ac!=null?` · AC ${esc(c.ac)}`:''}${(c.ddb||DDB[c.id])?` · <a href="${esc(c.ddb||DDB[c.id])}" target="_blank" rel="noopener">D&amp;D Beyond sheet</a>`:''}</div>`:'<div class="sub">Shared by the party</div>'}</div><button class="btn" data-act="lopen" data-id="${esc(c.id)}">Close</button></div>
+      <p class="sub" style="margin:0">Click a card to read it.${canHandle(c.id)?' Press and hold a card (or right-click it) for Take it, Give to… and Sell….':''}</p>
+      <div class="row" style="gap:6px">${groups.filter(g=>g[2].length||g[0]==='all').map(([k,l,list])=>`<button class="chip" data-act="ifilt" data-v="${k}" aria-pressed="${IFILT===k}">${l} <span class="rar">${list.length}</span></button>`).join('')}</div>
+      ${spread(shown.map(e=>[c,e]))}
+      ${sel?itemDetail(c,sel,it):''}
+      ${ME==='dm'?(DMED==='add:'+c.id?dmAddForm(c.id):`<div><button class="btn sm dmb" data-act="dm-open" data-v="add:${esc(c.id)}">Add an item here</button></div>`):''}</section>`}}
+  const sItems=S?items(S).filter(e=>!e.in&&(e.kind||'item')==='item'):[];
+  const chest=`<button class="sdeck chestdeck${LOPEN==='stash'?' on':''}" data-act="lopen" data-id="stash" aria-expanded="${LOPEN==='stash'}">
+      <svg class="sd-ico" viewBox="0 0 64 56" aria-hidden="true"><rect x="6" y="24" width="52" height="28" rx="4" fill="#8a5a2b" stroke="#4a3322" stroke-width="2"/><path d="M6 24 Q6 6 32 6 Q58 6 58 24Z" fill="#9b6834" stroke="#4a3322" stroke-width="2"/><path d="M6 34 H58 M20 24 V52 M44 24 V52" stroke="#d4a646" stroke-width="3"/><rect x="28" y="30" width="8" height="9" rx="1.5" fill="#d4a646" stroke="#4a3322"/></svg>
+      <span class="sd-t"><b>Party loot</b><span class="sub">Shared by the party</span><span class="sd-n">${sItems.length} item${sItems.length===1?'':'s'}</span></span>${fan(sItems.filter(isGear).concat(sItems.filter(e=>!isGear(e))))}</button>`;
+  const quest=`<button class="sdeck questdeck${LOPEN==='quest'?' on':''}" data-act="lopen" data-id="quest" aria-expanded="${LOPEN==='quest'}">
+      <svg class="sd-ico" viewBox="0 0 64 56" aria-hidden="true"><rect x="10" y="6" width="40" height="44" rx="3" fill="#efe3c6" stroke="#8a6d1e" stroke-width="2"/><path d="M17 16h26M17 23h26M17 30h16" stroke="#a8905a" stroke-width="2"/><circle cx="44" cy="42" r="11" fill="#9c2a2a" stroke="#6e1b1b" stroke-width="2"/><path d="M44 35l2 4.5 5 .5-3.7 3.3 1 4.9-4.3-2.5-4.3 2.5 1-4.9L37 40l5-.5z" fill="#d76b5f"/></svg>
+      <span class="sd-t"><b>Quest items</b><span class="sub">Tied to the story, can’t be sold</span><span class="sd-n">${Q.length} item${Q.length===1?'':'s'}</span></span>${fan(Q.map(x=>x.e))}</button>`;
   return `<div class="stack"><h2>The party and their loot</h2>
-  <div class="panel row" style="gap:18px"><span><b class="n" style="font-size:1.3rem">${fmt(on)}</b> gp on hand</span><span><b class="n" style="font-size:1.3rem">${fmt(D.stash&&D.stash.bank)}</b> gp in the Vaelmar bank</span><span><b class="n" style="font-size:1.3rem">${jars}</b> ash jars</span></div>
-  ${D.stash&&D.stash.purseNote?`<p class="sub" style="margin:0">${esc(D.stash.purseNote)}</p>`:''}
-  ${open?list(open):''}
-  <div class="pick lootg">${hs.map(c=>{const it=items(c).filter(e=>!e.in&&(e.kind||'item')==='item');const gear=it.filter(isGear),quest=it.filter(e=>e.quest),rest=it.length-gear.length-quest.length;
-    const grp=(t,list,n)=>list.length?`<span class="lg"><span class="lbl">${t} <span class="rar">${list.length}</span></span><ul>${list.slice(0,n).map(e=>`<li><b>${esc(e.name)}</b>${e.rarity?` <span class="rar">${esc(e.rarity)}</span>`:''}</li>`).join('')}</ul>${list.length>n?`<span class="more">+ ${list.length-n} more</span>`:''}</span>`:'';
-    return `<button class="tile${LOPEN===c.id?' sel':''}${c.id===ME?' me':''}${thc(c)}" style="${thv(c)}" data-act="lopen" data-id="${esc(c.id)}"${c.id===ME?' aria-label="'+esc(holderName(c.id))+' (you)"':''}>${tIco(c)}<span class="top"><span class="nm"><span class="cn">${esc(holderName(c.id))}</span>${PLAYERS[c.id]?`<span class="pdiv"> | </span><span class="pn">${esc(PLAYERS[c.id])}</span>`:''}</span>${c.id==='stash'?`<span class="pips">${items(c).length} items</span>`:`<span class="ac">AC ${esc(c.ac??'?')}</span>`}</span>
-    ${c.id!=='stash'?`<span class="sub">${esc(raceClsShort(c))}</span>`:'<span class="sub">Shared by the party</span>'}
-    <span class="coins"><span class="gp">${fmt(c.gold)} gp</span><span>${+c.jars||0} ash jars</span></span>
-    ${grp('Magic gear',gear,4)}${grp('Quest items',quest,3)}${!gear.length&&!quest.length?'<span class="empty">No magic or quest items.</span>':''}
-    <span class="rar" style="margin-top:auto">${rest>0?`+ ${rest} other item${rest>1?'s':''}`:''}</span></button>`}).join('')}</div>
+  <div class="treas sub"><span>${LICO.coin}<b>${fmt(on)} gp</b> on hand</span><span>${LICO.bank}<b>${fmt(S&&S.bank)} gp</b> in the Vaelmar bank</span><span>${SICO.jar}<b>${jars}</b> ash jar${jars===1?'':'s'}</span></div>
+  ${S&&S.purseNote?`<p class="sub" style="margin:0">${esc(S.purseNote)}</p>`:''}
+  <div class="sdecks">${chest}${quest}</div>
+  ${openHTML}
+  <div class="pick lootg">${D.party.map(c=>{const it=items(c).filter(e=>!e.in&&(e.kind||'item')==='item');const gear=it.filter(isGear).sort((a,b)=>['artifact','legendary','vrare','rare','uncommon'].indexOf(rarKey(a))-['artifact','legendary','vrare','rare','uncommon'].indexOf(rarKey(b)));const rest=it.length-gear.length;
+    return `<button class="tile pcard${LOPEN===c.id?' sel':''}${c.id===ME?' me':''}${thc(c)}" style="${thv(c)}" data-act="lopen" data-id="${esc(c.id)}"${c.id===ME?' aria-label="'+esc(holderName(c.id))+' (you)"':''}>${tIco(c)}<span class="top"><span class="nm"><span class="cn">${esc(holderName(c.id))}</span>${PLAYERS[c.id]?`<span class="pdiv"> | </span><span class="pn">${esc(PLAYERS[c.id])}</span>`:''}</span><span class="ac">AC ${esc(c.ac??'?')}</span></span>
+    <span class="sub">${esc(raceClsShort(c))}</span>
+    <span class="coins"><span class="gp">${LICO.coin}${fmt(c.gold)} gp</span><span>${SICO.jar}${+c.jars||0}</span></span>
+    ${gear.length?fan(gear):'<span class="empty">No magic items.</span>'}
+    <span class="rar" style="margin-top:auto">${gear.length} magic · ${rest} other${it.length?'':' · empty'}</span></button>`}).join('')}</div>
   <h3>Companions</h3><div class="pick lootc">${COMPANIONS.map(x=>`<div class="tile comp" style="cursor:default"><span class="top"><span class="nm">${esc(x.name)}</span><span class="ac">AC ${x.ac}</span></span><span class="sub">${esc(x.cls)}</span>${/^Bellamy/.test(x.name)?`<span>${esc(x.role)}${belBadge()}</span>`:/Elira/.test(x.name)?`<span>${x.role?esc(x.role)+' ':''}${eliraBadge()}</span>${eliraCtl()}`:x.role?`<span>${esc(x.role)}</span>`:''}<a class="sub" href="${esc(x.ddb)}" target="_blank" rel="noopener">D&amp;D Beyond sheet</a></div>`).join('')}</div>
   ${activityHTML()}</div>`}
 const ACT_L={move:'moved',send_to_shop:'sent to the shop',update_item:'updated',update_sheet:'updated their sheet',dm_put:'DM edit'};
+const LEDGER_I={move:'<path d="M3 8h9M9 4l4 4-4 4"/>',send_to_shop:'<path d="M2 4h2l2 7h7l1.5-5H5M7 14a1 1 0 1 0 0-.1M12 14a1 1 0 1 0 0-.1"/>',handout_reveal:'<path d="M4 2h7l2 2v10H4zM6 6h5M6 9h5M6 12h3"/>',update_sheet:'<path d="M11 2l3 3-8 8H3v-3z"/>'};
 function activityHTML(){const a=(D.activity||[]).filter(x=>x.action!=='dm_put').slice(0,15);if(!a.length)return'';
-  return `<details class="panel"><summary class="lbl">Recent changes</summary><ul class="jl" style="margin-top:8px">${a.map(x=>{const d=x.detail||{};const who=x.actor==='dm'?'DM':holderName(x.actor||'');
-    const what=x.action==='handout_reveal'?`shared a handout: ${d.title||''}`:x.action==='move'?`moved ${d.item||'an item'} from ${holderName(d.from)} to ${holderName(d.to)}`:x.action==='send_to_shop'?`sent ${d.item||'an item'} to the shop${d.asking!=null?' asking '+fmt(d.asking)+' gp':''}`:x.action==='update_sheet'?`updated ${holderName(d.holder)}: ${Object.entries(d.change||{}).map(([k,v])=>k+' '+v).join(', ')}`:ACT_L[x.action]||x.action;
-    return `<li><b>${esc(who)}</b> ${esc(what)} <span class="rar">${esc(new Date(x.created_at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></li>`}).join('')}</ul></details>`}
+  return `<section class="stack" style="gap:8px"><h3>Recent changes</h3><div class="ledger">${a.map(x=>{const d=x.detail||{};const who=x.actor==='dm'?'DM':holderName(x.actor||'');
+    const what=x.action==='handout_reveal'?`Shared a handout: ${d.title||''}`:x.action==='move'?`${d.item||'An item'}: ${holderName(d.from)} → ${holderName(d.to)}`:x.action==='send_to_shop'?`${d.item||'An item'} sent to the shop${d.asking!=null?', asking '+fmt(d.asking)+' gp':''}`:x.action==='update_sheet'?`${holderName(d.holder)}: ${Object.entries(d.change||{}).map(([k,v])=>k+' '+v).join(', ')}`:x.action==='update_item'?`${d.item||d.name||'An item'} updated${d.holder?' ('+holderName(d.holder)+')':''}`:ACT_L[x.action]||x.action;
+    return `<div class="lg-c lg-${esc(x.action)}"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${LEDGER_I[x.action]||LEDGER_I.update_sheet}</svg><span class="lg-w">${esc(what)}</span><span class="rar">${esc(who)} · ${esc(new Date(x.created_at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></div>`}).join('')}</div></section>`}
+
+/* ---------- the fly wheel: press and hold an item card ---------- */
+let WHEEL=null,WHT=null,WFIRED=false;
+function wheelOpen(h,eid){const c=h==='stash'?D.stash:D.party.find(x=>x.id===h);if(!c||!canHandle(h))return;WHEEL={h,e:eid,sub:null,sell:false};SEND=null;render()}
+document.addEventListener('pointerdown',ev=>{const card=ev.target.closest&&ev.target.closest('.lc[data-wh]');if(!card||ev.button>0)return;WFIRED=false;card.classList.add('holding');clearTimeout(WHT);
+  WHT=setTimeout(()=>{WFIRED=true;card.classList.remove('holding');wheelOpen(card.dataset.wh,card.dataset.e)},500)});
+const wStop=ev=>{clearTimeout(WHT);document.querySelectorAll('.lc.holding').forEach(x=>x.classList.remove('holding'))};
+['pointerup','pointercancel','pointerleave','dragstart'].forEach(t=>document.addEventListener(t,wStop,true));
+document.addEventListener('contextmenu',ev=>{const card=ev.target.closest&&ev.target.closest('.lc[data-wh]');if(!card)return;ev.preventDefault();clearTimeout(WHT);WFIRED=true;wheelOpen(card.dataset.wh,card.dataset.e)});
+document.addEventListener('click',ev=>{if(WFIRED&&ev.target.closest&&ev.target.closest('.lc')){WFIRED=false;ev.stopPropagation();ev.preventDefault()}},true);
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&WHEEL){WHEEL=null;SEND=null;render()}});
+const WI={take:'<path d="M12 4v12M6 11l6 6 6-6M4 20h16"/>',give:'<path d="M4 12h12M12 6l6 6-6 6"/><circle cx="20" cy="12" r="1"/>',sell:'<path d="M12 3v18M16.5 7.5C16 6 14.3 5 12 5c-2.8 0-4.5 1.3-4.5 3.2 0 4.3 9 2.3 9 6.6 0 1.9-1.9 3.2-4.5 3.2-2.4 0-4.2-1.1-4.7-2.8"/>',read:'<path d="M12 8h.01M11 12h1v5h1M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/>',loot:'<path d="M4 9h16v11H4zM4 9l2-5h12l2 5M10 13h4"/>'};
+function wheelOpts(h,e){const o=[];const isDM=ME==='dm';
+  if(h==='stash'&&!isDM&&D.party.some(c=>c.id===ME))o.push({k:'take',l:'Take it',run:()=>wMove(h,ME,e)});
+  const to=D.party.map(c=>c.id).filter(id=>id!==h&&!(h==='stash'&&id===ME&&!isDM));
+  o.push({k:'give',l:'Give to…',subs:[...to.map(id=>({l:first(holderName(id)),col:crestCol(id),run:()=>wMove(h,id,e)})),...(h!=='stash'?[{l:'Party loot',col:'#8a5a2b',run:()=>wMove(h,'stash',e)}]:[])]});
+  if(h!=='stash'&&!isDM)o.push({k:'loot',l:'To party loot',run:()=>wMove(h,'stash',e)});
+  if(!e.quest)o.push({k:'sell',l:'Sell…',run:()=>{SEND={h,e:e.id};WHEEL.sell=true;render()}});
+  o.push({k:'read',l:'Read it',run:()=>{WHEEL=null;LOPEN=LOPEN==='quest'?'quest':h;ISEL=e.id;ISELH=h;render();setTimeout(()=>{const d=$('.idetail');d&&d.scrollIntoView({behavior:'smooth',block:'center'})},50)}});
+  return o}
+function wMove(h,to,e){WHEEL=null;const from=document.querySelector(`.lc[data-wh="${CSS.escape(h)}"][data-e="${CSS.escape(e.id)}"]`);
+  if(from&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const r=from.getBoundingClientRect(),g=from.cloneNode(true);g.classList.add('flycard');g.style.left=r.left+'px';g.style.top=r.top+'px';g.style.width=r.width+'px';g.style.height=r.height+'px';
+    const t=to==='stash'?document.querySelector('.chestdeck'):document.querySelector(`.pcard[data-id="${CSS.escape(to)}"]`);if(t){const q=t.getBoundingClientRect();g.style.setProperty('--tx',(q.left+q.width/2-r.left-r.width/2)+'px');g.style.setProperty('--ty',(q.top+q.height/2-r.top-r.height/2)+'px')}
+    document.body.appendChild(g);setTimeout(()=>g.remove(),900)}
+  act('p_move_item',{from_id:h,to_id:to,entry_id:e.id,actor:actor()},`${e.name} → ${to==='stash'?'party loot':holderName(to)}`)}
+function wheelHTML(){if(!WHEEL)return'';const c=WHEEL.h==='stash'?D.stash:D.party.find(x=>x.id===WHEEL.h);const e=c&&items(c).find(x=>x.id===WHEEL.e);if(!e){WHEEL=null;return''}
+  if(WHEEL.sell&&!SEND){WHEEL=null;return''}
+  const rk=rarKey(e),rc=LRC[rk];
+  if(WHEEL.sell)return `<div class="wheel-bg" data-act="w-close"></div><div class="wsell" role="dialog" aria-label="Sell ${esc(e.name)}"><div class="wsell-card" style="--rc:${rc}"><b class="wsell-h">Sell ${esc(e.name)}</b>${itemActions(WHEEL.h,e)}</div></div>`;
+  const opts=wheelOpts(WHEEL.h,e),n=opts.length;
+  const btns=opts.map((o,j)=>{const a=(-90+j*360/n)*Math.PI/180,x=50+34*Math.cos(a),y=50+34*Math.sin(a),on=WHEEL.sub===o.k;
+    let subs='';if(on&&o.subs){const m=o.subs.length,spread=Math.min(.5,2.6/m);subs=o.subs.map((s,q)=>{const b=a+(q-(m-1)/2)*spread,sx=50+48*Math.cos(b),sy=50+48*Math.sin(b);
+      return `<button class="wsub" style="left:${sx}%;top:${sy}%;--sc:${s.col};animation-delay:${q*40}ms" data-act="w-sub" data-v="${j}" data-i="${q}">${esc(s.l)}</button>`}).join('')}
+    return `<button class="wopt${on?' on':''} w-${o.k}" style="left:${x}%;top:${y}%;animation-delay:${j*45}ms" data-act="w-opt" data-v="${j}" aria-expanded="${on}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${WI[o.k]}</svg><span>${o.l}</span></button>${subs}`}).join('');
+  return `<div class="wheel-bg" data-act="w-close"></div><div class="wheel" role="dialog" aria-label="Options for ${esc(e.name)}">${btns}
+    <div class="whcard" style="--rc:${rc}"><span class="lc-top"><span style="color:${rc}">${esc(e.rarity||RAR_L[rk])}</span></span><span class="lc-n">${iico(e)}<b>${esc(e.name)}</b></span><span class="tx">${esc(e.desc||'')}</span><span class="sub" style="margin-top:auto">${WHEEL.sub?'Pick one from the outer ring.':'Pick an option, or tap outside to close.'}</span>${twinkles(rk)}</div></div>`}
+function wheelClick(a,b){if(!WHEEL)return;const c=WHEEL.h==='stash'?D.stash:D.party.find(x=>x.id===WHEEL.h);const e=c&&items(c).find(x=>x.id===WHEEL.e);if(!e){WHEEL=null;render();return}
+  if(a==='w-close'){WHEEL=null;SEND=null;render();return}
+  const o=wheelOpts(WHEEL.h,e)[+b.dataset.v];if(!o)return;
+  if(a==='w-opt'){if(o.subs){WHEEL.sub=WHEEL.sub===o.k?null:o.k;render()}else o.run()}
+  else if(a==='w-sub'){const s=o.subs&&o.subs[+b.dataset.i];s&&s.run()}}
 
 /* ---------- guide: the i on each card, and the Guide button by each tab's title ---------- */
 let INFO_OPEN=null,GUIDE=null;
@@ -2446,6 +2580,7 @@ function render(){renderTabs();const app=$('#app');if(!D)return;applyPage(tab())
   app.classList.toggle('wide',t==='encounter');app.innerHTML=t==='sheet'?chips2+sheet(viewed()):t==='encounter'?chips2+encounterTab(viewed()):t==='party'||t==='loot'?loot():t==='shop'?shop():t==='house'?house():journal();
   if((t==='sheet'||t==='encounter')&&viewed())app.insertAdjacentHTML('beforeend',pinDock(viewed()));
   if(SLOTASK)app.insertAdjacentHTML('beforeend',slotAsk());
+  if(WHEEL)app.insertAdjacentHTML('beforeend',wheelHTML());
   if(t==='sheet')gGlow(GSEL);
   if(t==='journal')hoThumbs();}
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&(INFO_OPEN||GUIDE)){INFO_OPEN=null;GUIDE=null;placeInfo();placeGuide()}});
@@ -2461,7 +2596,7 @@ document.addEventListener('click',ev=>{
   if(a==='pick'){ME=b.dataset.id;LOPEN=null;SEND=null;location.hash='sheet';render();window.scrollTo(0,0)}
   else if(a==='dmpin'){ME='pin';PINERR='';render()}
   else if(a==='switch'){HODM=null;HOALL=false;HOADD=false;PICK=null;ME=null;VIEW=null;DMX=null;PIN=null;DMED=null;IEDIT=null;SELLING=null;PRICING=null;SCONF=false;LOPEN=null;SEND=null;EDIT=false;render()}
-  else if(a==='lopen'){LOPEN=LOPEN===b.dataset.id?null:b.dataset.id;SEND=null;ISEL=null;IFILT='all';render();const o=$('#lopen');o&&o.scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(a==='lopen'){LOPEN=LOPEN===b.dataset.id?null:b.dataset.id;SEND=null;ISEL=null;ISELH=null;IFILT='all';LDEALT.clear();render();const o=$('#lopen');o&&o.scrollIntoView({behavior:'smooth',block:'start'})}
   else if(a==='lclose'){LOPEN=null;SEND=null;render()}
   else if(a==='move')act('p_move_item',{from_id:b.dataset.h,to_id:b.dataset.to,entry_id:b.dataset.e,actor:actor()},'Moved to '+holderName(b.dataset.to));
   else if(a==='wear')act('p_update_entry',{holder_id:b.dataset.h,entry_id:b.dataset.e,patch:{active:b.dataset.v==='1'},actor:actor()},'Updated');
@@ -2505,10 +2640,11 @@ document.addEventListener('click',ev=>{
   else if(a.startsWith('ft-'))ftClick(a,b);
   else if(a.startsWith('fl-'))flClick(a,b);
   else if(a.startsWith('rn-'))rnClick(a,b);
+  else if(a.startsWith('w-'))wheelClick(a,b);
   else if(a==='gd-lock'||a==='gc-pin'||a==='gc-front'||a==='pd-side'||a==='pd-clear')gcClick(a,b);
   else if(a==='pc-tog'){const id=b.dataset.id;if(PALL){PALL=false;PEXP=new Set((D.house.people||[]).map(p=>p.id))}PEXP.has(id)?PEXP.delete(id):PEXP.add(id);render()}
   else if(a==='pc-all'){PALL=!PALL;PEXP.clear();render()}
-  else if(a==='isel'){ISEL=ISEL===b.dataset.id?null:b.dataset.id;render()}
+  else if(a==='isel'){const h=b.dataset.h||ISELH||LOPEN;const same=ISEL===b.dataset.id&&(!b.dataset.h||ISELH===h);ISEL=same?null:b.dataset.id;ISELH=same?null:h;render()}
   else if(a==='ifilt'){IFILT=b.dataset.v;ISEL=null;render()}
   else if(a==='eq'){EQ[b.dataset.k]=b.dataset.v;if(b.dataset.k==='kind')EQ.close=b.dataset.v==='melee';render()}
   else if(a==='eqset'){const S=EQ[b.dataset.k];S.has(b.dataset.v)?S.delete(b.dataset.v):S.add(b.dataset.v);render()}
@@ -2529,7 +2665,7 @@ window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
 /* keep every screen current: pick up other people's changes, and bring Wick home when he's due */
 let LASTTICK=0,LASTCOOL=0,SIG='';
 const sig=()=>JSON.stringify([D&&D.updated,HO.map(h=>h.id).join(),(D&&D.journal.notes.length),ME==='dm'&&DMX?JSON.stringify(DMX.trip||null):''].concat(D&&D.activity[0]?[D.activity[0].created_at]:[]));
-const quiet=()=>!FHIT&&!(STRIP==='give')&&!FADD&&!FEDIT&&!FBUFF&&!FCONC&&!CIRCLE_OFF&&!HOV&&!HOADD&&!HOREN&&!INFO_OPEN&&!GUIDE&&!TCONF&&!BUSY&&!DRAG&&!PICK&&!SCONF&&!CTOWN&&!JOBF&&!REPRICE&&!QUIET&&!VALUING&&!EDIT&&!SEND&&!IEDIT&&!DMED&&!SELLING&&!PRICING&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+const quiet=()=>!WHEEL&&!FHIT&&!(STRIP==='give')&&!FADD&&!FEDIT&&!FBUFF&&!FCONC&&!CIRCLE_OFF&&!HOV&&!HOADD&&!HOREN&&!INFO_OPEN&&!GUIDE&&!TCONF&&!BUSY&&!DRAG&&!PICK&&!SCONF&&!CTOWN&&!JOBF&&!REPRICE&&!QUIET&&!VALUING&&!EDIT&&!SEND&&!IEDIT&&!DMED&&!SELLING&&!PRICING&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function refresh(force){if(!D||BUSY)return;try{
   await load();const T=D.shop&&D.shop.trip;const due=T&&T.phase==='out'&&Date.now()>=+new Date(T.returnAt)&&Date.now()-LASTTICK>60000,cool=!T&&(+(D.shop||{}).heat||0)>0&&Date.now()-LASTCOOL>600000;if(due||cool){if(due)LASTTICK=Date.now();else LASTCOOL=Date.now();const r=await rpc('p_tick',{});if(r!=='on the road')await load()}if(ME==='dm'&&PIN){const g=await rpc('dm_get',{pin:PIN});if(g&&!g.error)DMX=g.docs||{}}
   const n=sig();if((force||n!==SIG||(tab()==='shop'&&D.shop&&D.shop.trip))&&quiet()){SIG=n;render()}}catch(e){}}
