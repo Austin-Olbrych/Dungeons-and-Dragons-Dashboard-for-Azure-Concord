@@ -412,6 +412,59 @@ body.gdragging .pindock.empty{display:flex}
 .lg-c svg{width:18px;height:18px;color:#6f6556}.lg-w{font-size:.88rem;font-weight:600;line-height:1.3}
 .lg-move{border-left-color:#2d5d93}.lg-send_to_shop{border-left-color:#a85a14}.lg-handout_reveal{border-left-color:#6b3fa0}.lg-update_sheet{border-left-color:#2e7a4e}
 @media (prefers-reduced-motion:reduce){.twk{animation:none;opacity:.8}.lspread.deal .lc,.wopt,.wsub,.wsell-card,.flycard{animation:none}.fc,.lc{transition:none}}
+.ideck-row{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.ideck{min-height:0}.ideck b{font-size:1.15rem}
+.ideck-row.armed .ideck,.ideck.over{outline:2px dashed var(--accent);outline-offset:3px}
+.fxlayer{position:fixed;inset:0;z-index:96;background:rgba(36,24,18,.5);pointer-events:none;animation:fxin .2s ease-out}
+.fxlayer.out{opacity:0;transition:opacity .3s ease}
+@keyframes fxin{from{opacity:0}}
+.fxstage{position:absolute;left:50%;top:50%;width:800px;height:580px;transform-origin:50% 50%}
+.mc2{position:absolute;width:150px;height:200px;box-sizing:border-box;overflow:hidden;background:#fffaf0;border:1px solid #d8ccb6;border-top:6px solid var(--rc);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;color:#2b2418;box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.mc2 .lc-n b{font:400 1.05rem/1.15 var(--f-display)}
+.slotf2{position:absolute;width:156px;height:206px;box-sizing:border-box;border:3px dashed #f3c45a;border-radius:16px;background:rgba(243,196,90,.1);box-shadow:0 0 24px rgba(243,196,90,.35)}
+.slotf2 span{position:absolute;left:50%;top:-30px;transform:translateX(-50%);white-space:nowrap;background:#2b2418;color:#f3c45a;padding:3px 10px;border-radius:8px;font:700 .75rem var(--f-body,inherit);letter-spacing:.08em;text-transform:uppercase}
+.tdeck2{position:absolute;width:170px;height:64px;border-radius:12px;background:#fffaf0;border-top:5px solid #2d5d93;display:grid;place-items:center;font:400 1.35rem var(--f-display);color:#2b2418;box-shadow:3px 3px 0 -1px #fffaf0,3px 3px 0 0 #c9bba2;animation:bump2 .35s 1.55s ease-out both}
+@keyframes bump2{0%,100%{transform:none}50%{transform:scale(1.08)}}
+.fcap2{position:absolute;left:50%;bottom:0;transform:translateX(-50%);white-space:nowrap;background:#2b2418;color:#fff8ec;border:2px solid #f3c45a;border-radius:22px;padding:8px 16px;font:600 .95rem var(--f-body,inherit)}
+.slam2{animation:slam2 1.05s cubic-bezier(.5,0,.75,0) both}
+@keyframes slam2{0%{opacity:0;transform:translateY(-480px) rotate(-12deg) scale(1.4)}15%{opacity:1}58%{transform:translateY(0) rotate(0) scale(1.1)}66%{transform:scale(1.2,.84)}78%{transform:scale(.96,1.05)}88%,100%{transform:none}}
+.shake2{animation:shake2 .36s .62s both}
+@keyframes shake2{0%,100%{transform:none}20%{transform:translate(-7px,4px)}40%{transform:translate(6px,-3px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-1px)}}
+.impact2{position:absolute;width:150px;height:200px;border-radius:16px;border:4px solid #f3c45a;animation:impact2 .6s .62s ease-out both}
+@keyframes impact2{0%{opacity:0}1%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.7)}}
+.dust2{position:absolute;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle,#efe3cc,rgba(216,204,182,0) 70%);animation:dust2 .7s .62s ease-out both}
+@keyframes dust2{0%{opacity:0}1%{opacity:.9;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(2)}}
+.prevout2{animation:prevout2 1.7s ease-in-out both}
+@keyframes prevout2{0%,50%{transform:none}60%{transform:translate(40px,-70px) rotate(14deg) scale(.95)}100%{transform:translate(-255px,262px) rotate(-12deg) scale(.42)}}
+.liftout2{animation:liftout2 1.5s ease-in-out both}
+@keyframes liftout2{30%{transform:translateY(-50px) scale(1.06);box-shadow:0 0 0 3px #f3c45a,0 20px 40px rgba(0,0,0,.4)}100%{transform:translate(-255px,262px) rotate(-12deg) scale(.42)}}
+.intobag2{animation:intobag2 1.2s ease-in both}
+@keyframes intobag2{0%{transform:translate(-240px,-60px) rotate(-10deg)}45%{transform:translate(0,-30px) rotate(120deg) scale(.6)}80%{transform:translate(0,125px) rotate(300deg) scale(.15);opacity:1}100%{transform:translate(0,135px) scale(.1);opacity:0}}
+.bagsq2{transform-origin:50% 100%;animation:bagsq2 .5s 1s ease-out both}
+@keyframes bagsq2{0%,100%{transform:none}40%{transform:scale(1.15,.84)}70%{transform:scale(.95,1.06)}}
+.poof2{position:absolute;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle,#f3c45a 0,rgba(243,196,90,0) 70%);animation:poof2 .6s 1s ease-out both}
+@keyframes poof2{0%{opacity:0}1%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(3)}}
+.intochest2{animation:intochest2 1.25s ease-in-out both}
+@keyframes intochest2{0%{transform:translate(-280px,-20px) rotate(-14deg)}45%{transform:translate(-60px,-150px) rotate(10deg)}80%{transform:translate(0,180px) rotate(28deg) scale(.3);opacity:1}100%{transform:translate(0,190px) scale(.2);opacity:0}}
+.lid2{transform-box:fill-box;transform-origin:0% 100%;animation:lid2 1.6s ease-in-out both}
+@keyframes lid2{0%{transform:none}20%,72%{transform:rotate(-38deg) translate(-6px,-10px)}82%{transform:rotate(3deg)}90%,100%{transform:none}}
+.cglow{animation:cglow 1.6s ease-in-out both}@keyframes cglow{0%,100%{opacity:0}25%,70%{opacity:1}}
+.coin2{position:absolute;width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3c2,#e0b44a 55%,#9a7420);box-shadow:0 0 6px rgba(243,196,90,.8);animation:coin2 .8s 1.3s ease-out both}
+@keyframes coin2{0%{opacity:0}1%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(200deg)}}
+.cartgo2{animation:cartbump2 .26s .95s ease-out,roll2 1.35s 1.3s cubic-bezier(.55,0,.8,.3) both}
+@keyframes cartbump2{40%{transform:translateY(8px) scale(1.02,.97)}}
+@keyframes roll2{0%{transform:none}14%{transform:translateX(-18px)}100%{transform:translateX(860px)}}
+.wheel2{transform-box:fill-box;transform-origin:center;animation:spin2 .35s 1.45s linear infinite}
+@keyframes spin2{to{transform:rotate(360deg)}}
+.tocart2{animation:tocart2 .95s ease-in-out both}
+@keyframes tocart2{0%{transform:translate(-300px,-110px) rotate(-16deg)}55%{transform:translate(-40px,-120px) rotate(10deg)}100%{transform:translate(0,96px) rotate(14deg) scale(.5)}}
+.puff2{position:absolute;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,#efe3cc,rgba(216,204,182,0) 70%);animation:puff2 .7s 1.4s ease-out both}
+@keyframes puff2{0%{opacity:0}1%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:translate(-50px,-30px) scale(2)}}
+.giveaway2{animation:give2 1.5s cubic-bezier(.5,0,.3,1) both}
+@keyframes give2{0%{transform:none}25%{transform:translateY(-30px) rotate(-6deg) scale(1.05)}100%{transform:translate(520px,-40px) rotate(18deg) scale(.4);opacity:.2}}
+.gbanner2{position:absolute;left:560px;top:180px;padding:10px 18px;border-radius:12px;background:#fffaf0;color:#2b2418;border-bottom:5px solid var(--gc);font:400 1.6rem var(--f-display);box-shadow:0 10px 24px rgba(0,0,0,.3);animation:gban2 1.5s ease-out both}
+@keyframes gban2{0%,30%{opacity:0;transform:translateX(30px)}55%,100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.fxlayer{display:none}}
 .kbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px}
 .kbar>span{display:flex;flex-direction:column;gap:3px;min-width:0}.kbar .kdm{flex-direction:row;flex-wrap:wrap;align-items:center;gap:5px}.kbar .kdm>.lbl{width:100%}
 .kac b{font:400 1.35rem/1 var(--f-display);color:var(--accent)}
@@ -423,6 +476,7 @@ body.gdragging .pindock.empty{display:flex}
 .flog{border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:8px}
 .flog-h{display:flex;justify-content:space-between;gap:10px;border:0;background:none;padding:4px 0;cursor:pointer;font:600 .9rem inherit;color:var(--muted);text-align:left}.flog-h:hover{color:var(--ink)}
 .ftile{position:relative}
+<div style="position:fixed;left:0;right:0;bottom:0;z-index:70;background:#7b3b5c;color:#fff;text-align:center;font:600 13px system-ui;padding:4px">Preview of the Encounter tab. The fight here is a test copy; everything else is the live party data.</div>
 .know{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);display:flex;flex-direction:column;gap:8px;min-width:0}
 .acbox{display:flex;flex-direction:column}.acbox b{font:400 1.5rem var(--f-display);color:var(--accent)}
 .btn.good{border-color:var(--good);color:var(--good)}.btn.bad{border-color:var(--bad);color:var(--bad)}
@@ -476,7 +530,6 @@ body.gdragging .pindock.empty{display:flex}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chk{display:inline-flex;gap:6px;align-items:center;cursor:pointer;font-size:.93rem}
 .chk input{accent-color:var(--accent);width:16px;height:16px}
-<div style="position:fixed;left:0;right:0;bottom:0;z-index:70;background:#7b3b5c;color:#fff;text-align:center;font:600 13px system-ui;padding:4px">Preview of the Encounter tab. The fight here is a test copy; everything else is the live party data.</div>
 .field{display:flex;flex-direction:column;gap:4px}
 select{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:6px 8px;max-width:16rem}
 .verdict{border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--surface);display:flex;flex-direction:column}
@@ -965,12 +1018,7 @@ function gearTab(c){const dm=dollMap(c),{m,where}=dm;const can=canHandle(c.id);c
       <div class="fig" data-drop="auto" data-h="${esc(c.id)}">${figure(c,dm)}</div>
       ${SLOTS.map(slotBox).join('')}
     </div>
-    <h3>Inventory</h3>
-    <div class="invtree${pk?' armed':''}">
-      <section class="ivs" data-drop="auto" data-h="${esc(c.id)}"><div class="ivh"><span class="lbl">Equipped</span><span class="sub">${eq.length}</span></div>${eq.length?eq.map(e=>row(e,0)).join(''):'<p class="none">Nothing equipped.</p>'}</section>
-      ${bags.map(e=>`<section class="ivs">${row(e,0)}</section>`).join('')}
-      <section class="ivs" data-drop="pack" data-h="${esc(c.id)}"><div class="ivh"><span class="lbl">Carried</span><span class="sub">${loose.length}</span></div>${loose.length?loose.map(e=>row(e,0)).join(''):'<p class="none">Nothing loose.</p>'}</section>
-    </div></div>`}
+    ${invDecks(c,all,where,can,pk)}</div>`}
 
 function dropPlan(c,eid,zone){const e=items(c).find(x=>x.id===eid);if(!e)return {err:'That item isn’t here any more.'};
   if(zone==='auto'){const g=e.slot&&e.slot!=='pack'?e.slot:guessSlot(e);if(!g)return {err:`${e.name} doesn’t go in an equipment slot. Drop it on a slot box if you want it there anyway.`};zone='slot:'+g}
@@ -1185,12 +1233,12 @@ function fan(list){const top=list.slice(0,4);if(!top.length)return'';
 /* one item card, as dealt out */
 function lcard(c,e,j,o){o=o||{};const rk=rarKey(e),rc=LRC[rk],front=ISEL===e.id&&ISELH===c.id,q=+e.qty||1;const fx=(e.fx||[]).map(fxLine).filter(Boolean);
   const r=((j*37)%9-4)*.45,dx=((j*53)%7-3)*1.5,can=canHandle(c.id)&&(e.kind||'item')==='item';
-  return `<button class="lc${front?' front':''}${can?' canhold':''}" style="--rc:${rc};--j:${j};--r:${r}deg;--dx:${dx}px" data-act="isel" data-id="${esc(e.id)}" data-h="${esc(c.id)}"${can?` data-wh="${esc(c.id)}" data-e="${esc(e.id)}"`:''} aria-pressed="${front}"${can?' aria-description="Press and hold for options"':''}>
+  return `<button class="lc${front?' front':''}${can?' canhold':''}" style="--rc:${rc};--j:${j};--r:${r}deg;--dx:${dx}px" data-act="isel" data-id="${esc(e.id)}" data-h="${esc(c.id)}"${can?` data-wh="${esc(c.id)}" data-e="${esc(e.id)}"`:''}${o.drag&&can?` draggable="true" data-drag="${esc(e.id)}"`:''} aria-pressed="${front}"${can?' aria-description="Press and hold for options"':''}>
     <span class="lc-face"><span class="lc-top"><span style="color:${rc}">${esc(e.rarity||RAR_L[rk])}</span>${e.attune?(e.attuned?'<span>attuned</span>':'<span class="warn">needs attunement</span>'):''}${q>1?'<span>×'+q+'</span>':''}</span>
     <span class="lc-n">${iico(e)}<b>${esc(e.name)}</b></span>${o.who?`<span class="lc-who">Held by ${esc(holderName(c.id))}</span>`:''}
     <span class="tx">${esc(e.desc||fx[0]||'')}</span>${twinkles(rk)}</span></button>`}
 function spread(pairs,o){if(!pairs.length)return'<p class="empty" style="padding:10px">Nothing here.</p>';const NC=4,cols=Array.from({length:NC},()=>[]);pairs.forEach(([c,e],j)=>cols[j%NC].push(lcard(c,e,j,o)));
-  const key=(LOPEN||'')+'|'+IFILT,deal=!LDEALT.has(key);if(deal)setTimeout(()=>{LDEALT.add(key);document.querySelectorAll('.lspread.deal').forEach(x=>x.classList.remove('deal'))},500+Math.min(pairs.length,16)*45);
+  const key=o&&o.key||((LOPEN||'')+'|'+IFILT),deal=!LDEALT.has(key);if(deal)setTimeout(()=>{LDEALT.add(key);document.querySelectorAll('.lspread.deal').forEach(x=>x.classList.remove('deal'))},500+Math.min(pairs.length,16)*45);
   return `<div class="lspread${deal?' deal':''}">${cols.filter(x=>x.length).map(x=>`<div class="lcol">${x.join('')}</div>`).join('')}</div>`}
 let ISELH=null,LDEALT=new Set();
 function loot(){const hs=[...D.party,...(D.stash?[D.stash]:[])];const on=hs.reduce((s,c)=>s+(+c.gold||0),0),jars=hs.reduce((s,c)=>s+(+c.jars||0),0);
@@ -1237,8 +1285,117 @@ function activityHTML(){const a=(D.activity||[]).filter(x=>x.action!=='dm_put').
     const what=x.action==='handout_reveal'?`Shared a handout: ${d.title||''}`:x.action==='move'?`${d.item||'An item'}: ${holderName(d.from)} → ${holderName(d.to)}`:x.action==='send_to_shop'?`${d.item||'An item'} sent to the shop${d.asking!=null?', asking '+fmt(d.asking)+' gp':''}`:x.action==='update_sheet'?`${holderName(d.holder)}: ${Object.entries(d.change||{}).map(([k,v])=>k+' '+v).join(', ')}`:x.action==='update_item'?`${d.item||d.name||'An item'} updated${d.holder?' ('+holderName(d.holder)+')':''}`:ACT_L[x.action]||x.action;
     return `<div class="lg-c lg-${esc(x.action)}"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${LEDGER_I[x.action]||LEDGER_I.update_sheet}</svg><span class="lg-w">${esc(what)}</span><span class="rar">${esc(who)} · ${esc(new Date(x.created_at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></div>`}).join('')}</div></section>`}
 
+/* ---------- inventory decks on the Gear tab ---------- */
+let INVD='eq';
+function invDecks(c,all,where,can,pk){const top=all.filter(e=>!e.in);
+  const eq=top.filter(e=>where[e.id]),bags=top.filter(e=>e.container),loose=top.filter(e=>!where[e.id]);
+  const decks=[['eq','Equipped','What you’re wearing and holding','#8f2433',eq,'auto'],['car','Carried','In your hands, pockets and pack','#2d5d93',loose,'pack'],
+    ...bags.map(b=>['bag:'+b.id,b.name,'A bag: what’s inside it','#6b3fa0',all.filter(e=>e.in===b.id),'in:'+b.id])];
+  if(!decks.some(d=>d[0]===INVD))INVD=null;
+  const row=decks.map(([k,l,s,dc,list,zone])=>`<button class="gdeck ideck${INVD===k?' on':''}" style="--dc:${dc}" data-act="inv-d" data-v="${esc(k)}" aria-expanded="${INVD===k}"${can?` data-drop="${esc(zone)}" data-h="${esc(c.id)}"`:''}><b>${esc(l)}</b><span class="sub">${s}</span><span class="gd-n">${list.length} card${list.length===1?'':'s'}${list.some(e=>e.attune&&!e.attuned)?` · <em>${list.filter(e=>e.attune&&!e.attuned).length} not attuned</em>`:''}</span></button>`).join('');
+  const d=decks.find(x=>x[0]===INVD);const sel=ISEL&&ISELH===c.id&&all.find(e=>e.id===ISEL);
+  return `<div class="row"><h3 style="flex:1;margin:0">Inventory</h3><span class="sub">${can?'Click a deck to deal it out. Press and hold a card (or right-click it) for Equip, Put in a bag, Give to… and Sell…. You can still drag a card onto the figure or a slot.':'Click a deck to deal it out.'}</span></div>
+    <div class="gdeck-row ideck-row${pk?' armed':''}">${row}</div>
+    ${d?spread(d[4].map(e=>[c,e]),{key:'inv|'+c.id+'|'+INVD,drag:can}):''}
+    ${sel?itemDetail(c,sel,all):''}`}
+
+/* ---------- the little scenes that play over the page when you act on a card ---------- */
+const FXART={
+sack:`<svg width="170" height="190" viewBox="0 0 170 190" aria-hidden="true" style="overflow:visible"><defs>
+<linearGradient id="fxS1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bf9160"/><stop offset=".5" stop-color="#93653d"/><stop offset="1" stop-color="#5f3f24"/></linearGradient>
+<radialGradient id="fxS2" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#0e0804"/><stop offset="1" stop-color="#3a2615"/></radialGradient>
+<linearGradient id="fxS3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d9a8"/><stop offset="1" stop-color="#b8934f"/></linearGradient></defs>
+<ellipse cx="85" cy="180" rx="60" ry="9" fill="rgba(0,0,0,.28)"/>
+<path d="M60 74 C26 92 18 168 85 174 C152 168 144 92 110 74 Z" fill="url(#fxS1)" stroke="#4a3322" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M52 98 C42 120 44 148 62 162" fill="none" stroke="rgba(255,236,200,.38)" stroke-width="7" stroke-linecap="round"/>
+<path d="M74 82 C78 112 72 140 78 166 M100 84 C96 112 104 140 98 166" fill="none" stroke="rgba(60,35,18,.32)" stroke-width="2" stroke-linecap="round"/>
+<path d="M112 130 l16 -4 l3 16 l-16 4 z" fill="#a87a4c" stroke="#5f3f24" stroke-width="1.5" stroke-dasharray="3 2"/>
+<path d="M60 76 C56 62 44 50 34 40 C52 34 118 34 136 40 C126 50 114 62 110 76 Z" fill="url(#fxS1)" stroke="#4a3322" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M66 72 C62 60 56 52 50 44 M85 72 V42 M104 72 C108 60 114 52 120 44" fill="none" stroke="rgba(60,35,18,.35)" stroke-width="2" stroke-linecap="round"/>
+<ellipse cx="85" cy="40" rx="51" ry="10" fill="url(#fxS2)" stroke="#4a3322" stroke-width="2.5"/>
+<path d="M36 38 C52 30 118 30 134 38" fill="none" stroke="#d1a676" stroke-width="3" stroke-linecap="round"/>
+<path d="M56 76 C70 84 100 84 114 76" fill="none" stroke="#6b4a26" stroke-width="8" stroke-linecap="round"/><path d="M56 75 C70 83 100 83 114 75" fill="none" stroke="url(#fxS3)" stroke-width="4.5" stroke-linecap="round"/>
+<circle cx="85" cy="82" r="6.5" fill="url(#fxS3)" stroke="#6b4a26" stroke-width="1.5"/><path d="M82 88 C76 100 72 106 68 114 M88 88 C93 100 99 106 104 112" fill="none" stroke="#c9a463" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+chestBody:`<svg width="230" height="200" viewBox="0 0 230 200" aria-hidden="true" style="overflow:visible"><defs>
+<linearGradient id="fxC1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a86f3a"/><stop offset="1" stop-color="#6e4421"/></linearGradient>
+<linearGradient id="fxC2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a67c22"/><stop offset=".45" stop-color="#f4d77a"/><stop offset="1" stop-color="#9a7020"/></linearGradient>
+<radialGradient id="fxC3" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="rgba(255,214,120,.95)"/><stop offset="1" stop-color="rgba(255,214,120,0)"/></radialGradient></defs>
+<ellipse cx="115" cy="190" rx="100" ry="10" fill="rgba(0,0,0,.3)"/>
+<ellipse class="cglow" cx="115" cy="86" rx="96" ry="40" fill="url(#fxC3)"/>
+<rect x="20" y="82" width="190" height="100" rx="12" fill="url(#fxC1)" stroke="#3e2714" stroke-width="3"/>
+<path d="M30 104 H200 M30 132 H200 M30 160 H200" stroke="rgba(40,22,8,.35)" stroke-width="2"/><path d="M28 90 H202" stroke="rgba(255,225,180,.3)" stroke-width="3"/>
+<rect x="60" y="82" width="16" height="100" fill="url(#fxC2)" stroke="#6b4f14" stroke-width="1.5"/><rect x="154" y="82" width="16" height="100" fill="url(#fxC2)" stroke="#6b4f14" stroke-width="1.5"/>
+<g fill="#fbe7a6" stroke="#6b4f14" stroke-width="1"><circle cx="68" cy="96" r="2.6"/><circle cx="68" cy="168" r="2.6"/><circle cx="162" cy="96" r="2.6"/><circle cx="162" cy="168" r="2.6"/></g>
+<path d="M101 106 h28 v26 a6 6 0 0 1 -6 6 h-16 a6 6 0 0 1 -6 -6z" fill="url(#fxC2)" stroke="#6b4f14" stroke-width="2"/><circle cx="115" cy="117" r="4" fill="#2b1a08"/><path d="M113 119 h4 l1 9 h-6z" fill="#2b1a08"/></svg>`,
+chestLid:`<svg width="230" height="200" viewBox="0 0 230 200" aria-hidden="true" style="overflow:visible"><defs>
+<linearGradient id="fxC4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c08446"/><stop offset="1" stop-color="#7d4d25"/></linearGradient></defs>
+<clipPath id="fxC5"><path d="M20 84 Q20 26 115 26 Q210 26 210 84 Z"/></clipPath>
+<g class="lid2"><path d="M20 84 Q20 26 115 26 Q210 26 210 84 Z" fill="url(#fxC4)" stroke="#3e2714" stroke-width="3" stroke-linejoin="round"/>
+<g clip-path="url(#fxC5)"><rect x="60" y="20" width="16" height="66" fill="url(#fxC2)"/><rect x="154" y="20" width="16" height="66" fill="url(#fxC2)"/><path d="M60 20 V86 M76 20 V86 M154 20 V86 M170 20 V86" stroke="#6b4f14" stroke-width="1.5"/></g>
+<path d="M40 70 Q44 40 115 38" fill="none" stroke="rgba(255,230,190,.35)" stroke-width="5" stroke-linecap="round"/>
+<path d="M20 84 Q20 26 115 26 Q210 26 210 84 Z" fill="none" stroke="#3e2714" stroke-width="3" stroke-linejoin="round"/><path d="M20 84 H210" stroke="#3e2714" stroke-width="3"/></g></svg>`,
+cartBack:`<svg width="360" height="240" viewBox="0 0 360 240" aria-hidden="true" style="position:absolute;left:0;top:0;overflow:visible"><defs>
+<linearGradient id="fxW1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6f8a4a"/><stop offset="1" stop-color="#3f5229"/></linearGradient>
+<radialGradient id="fxW2" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#f6dcb6"/><stop offset="1" stop-color="#d2a77a"/></radialGradient></defs>
+<ellipse cx="190" cy="226" rx="160" ry="10" fill="rgba(0,0,0,.28)"/>
+<path d="M58 172 Q52 196 44 216 M70 172 Q76 196 84 214" fill="none" stroke="#4a3322" stroke-width="7" stroke-linecap="round"/>
+<ellipse cx="42" cy="218" rx="10" ry="5" fill="#3a2414"/><ellipse cx="88" cy="216" rx="10" ry="5" fill="#3a2414"/>
+<path d="M40 120 C40 92 92 92 92 120 L98 178 C80 186 52 186 34 178 Z" fill="url(#fxW1)" stroke="#2e3c1d" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M48 126 C50 150 46 166 42 176" fill="none" stroke="rgba(220,240,190,.3)" stroke-width="5" stroke-linecap="round"/>
+<path d="M36 150 H96" stroke="#6b4a26" stroke-width="5"/><rect x="60" y="146" width="10" height="9" rx="2" fill="#d4a646"/>
+<path d="M88 132 C104 136 116 138 124 140" fill="none" stroke="#2e3c1d" stroke-width="9" stroke-linecap="round"/><circle cx="126" cy="140" r="6" fill="url(#fxW2)" stroke="#7a5233" stroke-width="1.5"/>
+<circle cx="66" cy="84" r="20" fill="url(#fxW2)" stroke="#7a5233" stroke-width="2"/>
+<path d="M44 88 C40 56 92 50 92 84 C90 74 80 66 66 66 C54 66 46 74 44 88 Z" fill="url(#fxW1)" stroke="#2e3c1d" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="74" cy="86" r="2.4" fill="#2b2418"/><path d="M78 92 q4 2 6 0" fill="none" stroke="#7a5233" stroke-width="1.6" stroke-linecap="round"/><circle cx="80" cy="91" r="3" fill="rgba(220,120,100,.35)"/></svg>`,
+cartFront:`<svg width="360" height="240" viewBox="0 0 360 240" aria-hidden="true" style="position:absolute;left:0;top:0;overflow:visible"><defs>
+<linearGradient id="fxK1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c08a52"/><stop offset="1" stop-color="#7d5229"/></linearGradient>
+<radialGradient id="fxK2" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#8a5a2e"/><stop offset="1" stop-color="#4a2e14"/></radialGradient>
+<linearGradient id="fxK3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a7f86"/><stop offset=".5" stop-color="#d9dde2"/><stop offset="1" stop-color="#6d7279"/></linearGradient></defs>
+<path d="M128 132 L320 124 L306 190 L146 194 Z" fill="url(#fxK1)" stroke="#4a2e14" stroke-width="3" stroke-linejoin="round"/>
+<path d="M134 148 L316 142 M138 164 L312 158 M142 180 L308 174" stroke="rgba(60,34,12,.35)" stroke-width="2"/><path d="M132 134 L318 127" stroke="rgba(255,228,186,.4)" stroke-width="3" stroke-linecap="round"/>
+<path d="M128 132 l14 0 l2 62 l-14 0z M306 124 l14 0 l-12 66 l-14 0z" fill="url(#fxK3)" opacity=".85"/>
+<text x="226" y="170" text-anchor="middle" font-family="EB Garamond, Georgia, serif" font-size="21" font-weight="600" fill="#3a230f">Wick’s cart</text>
+<g class="wheel2"><circle cx="170" cy="198" r="26" fill="url(#fxK2)" stroke="#2e1c0c" stroke-width="4"/><circle cx="170" cy="198" r="19" fill="none" stroke="#a8743f" stroke-width="2"/><path d="M170 172 V224 M144 198 H196 M152 180 L188 216 M188 180 L152 216" stroke="#2e1c0c" stroke-width="3"/><circle cx="170" cy="198" r="6" fill="url(#fxK3)" stroke="#2e1c0c" stroke-width="1.5"/></g>
+<g class="wheel2"><circle cx="282" cy="196" r="26" fill="url(#fxK2)" stroke="#2e1c0c" stroke-width="4"/><circle cx="282" cy="196" r="19" fill="none" stroke="#a8743f" stroke-width="2"/><path d="M282 170 V222 M256 196 H308 M264 178 L300 214 M300 178 L264 214" stroke="#2e1c0c" stroke-width="3"/><circle cx="282" cy="196" r="6" fill="url(#fxK3)" stroke="#2e1c0c" stroke-width="1.5"/></g></svg>`,
+potion:`<svg class="tilt2" width="170" height="220" viewBox="0 0 170 220" aria-hidden="true" style="overflow:visible"><defs>
+<clipPath id="fxP0"><path d="M68 34 H102 V72 C138 88 150 112 150 140 A65 65 0 0 1 20 140 C20 112 32 88 68 72 Z"/></clipPath>
+<linearGradient id="fxP1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef5a4a"/><stop offset="1" stop-color="#8e1f1a"/></linearGradient>
+<radialGradient id="fxP2" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="rgba(255,255,255,.45)"/><stop offset=".5" stop-color="rgba(255,255,255,.08)"/><stop offset="1" stop-color="rgba(255,255,255,.02)"/></radialGradient>
+<linearGradient id="fxP3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a5a2e"/><stop offset=".5" stop-color="#c89058"/><stop offset="1" stop-color="#7a4c24"/></linearGradient></defs>
+<ellipse cx="85" cy="208" rx="56" ry="8" fill="rgba(0,0,0,.28)"/>
+<g clip-path="url(#fxP0)"><rect class="liquid2" x="10" y="90" width="150" height="130" fill="url(#fxP1)"/><circle cx="60" cy="150" r="5" fill="rgba(255,190,170,.6)"/><circle cx="96" cy="170" r="3.5" fill="rgba(255,190,170,.6)"/><circle cx="110" cy="138" r="2.5" fill="rgba(255,190,170,.6)"/></g>
+<path d="M68 34 H102 V72 C138 88 150 112 150 140 A65 65 0 0 1 20 140 C20 112 32 88 68 72 Z" fill="url(#fxP2)" stroke="#4a3322" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M40 118 C34 136 38 162 52 176" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="6" stroke-linecap="round"/>
+<rect x="64" y="30" width="42" height="8" rx="3" fill="#d4a646" stroke="#6b4f14" stroke-width="1.5"/>
+<path d="M66 10 C66 4 104 4 104 10 L102 32 H68 Z" fill="url(#fxP3)" stroke="#4a2e14" stroke-width="2"/></svg>`};
+function fxCard(e,cls,style){const rk=rarKey(e),rc=LRC[rk];return `<div class="mc2 ${cls}" style="${style||''}--rc:${rc}"><span class="lc-top"><span style="color:${rc}">${esc(e.rarity||RAR_L[rk])}</span></span><span class="lc-n">${iico(e)}<b>${esc(e.name)}</b></span>${twinkles(rk)}</div>`}
+function sceneHTML(k,d){const a=d.a,cap=t=>`<div class="fcap2">${t}</div>`;
+  const dust=[[-120,-20],[-80,-60],[-140,30],[120,-20],[80,-60],[140,30]].map(([x,y])=>`<span class="dust2" style="left:400px;top:300px;--dx:${x}px;--dy:${y}px"></span>`).join('');
+  if(k==='equip')return `<div class="shake2" style="position:absolute;inset:0"><div class="slotf2" style="left:322px;top:96px"><span>${esc(d.slot||'Equipped')}</span></div>${d.b?`<div class="tdeck2" style="left:60px;top:440px">${esc(d.bdest||'Carried')}</div>${fxCard(d.b,'prevout2','left:325px;top:100px;')}`:''}${fxCard(a,'slam2','left:325px;top:100px;')}<span class="impact2" style="left:325px;top:100px"></span>${dust}</div>${cap(`${esc(a.name)} → ${esc(d.slot||'equipped')}${d.b?`, ${esc(d.b.name)} → ${esc(d.bdest==='Off hand'?'off hand':'your pack')}`:''}`)}`;
+  if(k==='unequip')return `<div class="slotf2" style="left:322px;top:96px"><span>${esc(d.slot||'')}</span></div><div class="tdeck2" style="left:60px;top:440px">Carried</div>${fxCard(a,'liftout2','left:325px;top:100px;')}${cap(`${esc(a.name)} → your pack`)}`;
+  if(k==='bag')return `<div class="bagsq2" style="position:absolute;left:315px;top:250px">${FXART.sack}</div>${fxCard(a,'intobag2','left:325px;top:110px;')}<span class="poof2" style="left:375px;top:266px"></span>${cap(`Into the ${esc(d.bag||'bag')}`)}`;
+  if(k==='loot')return `<div style="position:absolute;left:285px;top:240px;width:230px;height:200px">${FXART.chestBody}</div>${fxCard(a,'intochest2','left:325px;top:100px;')}<div style="position:absolute;left:285px;top:240px;width:230px;height:200px">${FXART.chestLid}</div>${[[390,-90,-160],[400,-30,-200],[410,40,-190],[395,100,-150],[405,-60,-120],[400,70,-110]].map(([x,dx,dy])=>`<span class="coin2" style="left:${x}px;top:300px;--dx:${dx}px;--dy:${dy}px"></span>`).join('')}${cap(`${esc(a.name)} → party loot`)}`;
+  if(k==='give')return `${fxCard(a,'giveaway2','left:325px;top:150px;')}<div class="gbanner2" style="--gc:${d.col||'#2d5d93'}">${esc(d.to||'')}</div>${cap(`${esc(a.name)} → ${esc(d.to||'')}`)}`;
+  if(k==='sell')return `<div class="cartgo2" style="position:absolute;left:200px;top:236px;width:360px;height:240px">${FXART.cartBack}${fxCard(a,'tocart2','left:170px;top:-50px;')}${FXART.cartFront}<span class="puff2" style="left:120px;top:200px"></span><span class="puff2" style="left:100px;top:210px;animation-delay:1.55s"></span><span class="puff2" style="left:130px;top:215px;animation-delay:1.75s"></span></div>${cap(`Wick takes ${esc(a.name)} to ${esc(d.to||'the shop')}`)}`;
+  return ''}
+function playScene(k,d){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const html=sceneHTML(k,d);if(!html)return;
+  const el=document.createElement('div');el.className='fxlayer';el.setAttribute('aria-hidden','true');
+  const s=Math.min(1,(innerWidth-16)/800,(innerHeight-16)/580);el.innerHTML=`<div class="fxstage" style="transform:translate(-50%,-50%) scale(${s})">${html}</div>`;
+  document.querySelectorAll('.fxlayer').forEach(x=>x.remove());document.body.appendChild(el);setTimeout(()=>el.classList.add('out'),k==='sell'?2500:1900);setTimeout(()=>el.remove(),k==='sell'?2800:2200)}
+/* the wheel's options for an item a player is carrying */
+function gearOpts(h,e){const H=D.party.find(c=>c.id===h);if(!H||(e.kind||'item')!=='item')return[];const o=[];const {m,where}=dollMap(H);const it=items(H);
+  if(e.in)o.push({k:'out',l:'Take it out',run:()=>wDrop(h,e,'pack','unequip',{})});
+  if(where[e.id])o.push({k:'unequip',l:'Unequip',run:()=>wDrop(h,e,'pack','unequip',{slot:SLOT_L[where[e.id]]})});
+  else if(!e.container&&wearable(e)){const so=slotOpts(H,e);const lab=z=>z.startsWith('swap:')?'In place of '+((it.find(x=>x.id===z.slice(5))||{}).name||'a ring'):SLOT_L[z]+(m[z]&&m[z].length>=CAP[z]?' (swaps '+first(m[z][0].name)+')':'');
+    const run=z=>()=>{const prev=z.startsWith('swap:')?it.find(x=>x.id===z.slice(5)):(m[z]&&m[z].length>=CAP[z]?m[z][0]:null);const bdest=prev&&z==='weap'&&!m.off.length&&guessSlot(prev)==='weap'?'Off hand':'Carried';wDrop(h,e,z.startsWith('swap:')?z:'slot:'+z,'equip',{slot:z.startsWith('swap:')?'Rings':SLOT_L[z],b:prev,bdest})};
+    if(so.length>1)o.push({k:'equip',l:'Equip',subs:so.map(z=>({l:lab(z),col:'#f3c45a',run:run(z)}))});else if(so.length===1)o.push({k:'equip',l:'Equip',run:run(so[0])})}
+  const bags=it.filter(b=>b.container&&b.id!==e.id&&b.id!==e.in&&!b.in);
+  if(!e.container&&bags.length)o.push({k:'bag',l:'Put in a bag',subs:bags.map(b=>({l:b.name,col:'#7a5233',run:()=>wDrop(h,e,'in:'+b.id,'bag',{bag:b.name})}))});
+  return o}
+function wDrop(h,e,zone,kind,d){WHEEL=null;render();playScene(kind,{a:e,...d});doDrop(h,e.id,zone)}
+
 /* ---------- the fly wheel: press and hold an item card ---------- */
-let WHEEL=null,WHT=null,WFIRED=false;
+let WHEEL=null,WHT=null,WFIRED=false,SELLFX=null;
 function wheelOpen(h,eid){const c=h==='stash'?D.stash:D.party.find(x=>x.id===h);if(!c||!canHandle(h))return;WHEEL={h,e:eid,sub:null,sell:false};SEND=null;render()}
 document.addEventListener('pointerdown',ev=>{const card=ev.target.closest&&ev.target.closest('.lc[data-wh]');if(!card||ev.button>0)return;WFIRED=false;card.classList.add('holding');clearTimeout(WHT);
   WHT=setTimeout(()=>{WFIRED=true;card.classList.remove('holding');wheelOpen(card.dataset.wh,card.dataset.e)},500)});
@@ -1247,22 +1404,23 @@ const wStop=ev=>{clearTimeout(WHT);document.querySelectorAll('.lc.holding').forE
 document.addEventListener('contextmenu',ev=>{const card=ev.target.closest&&ev.target.closest('.lc[data-wh]');if(!card)return;ev.preventDefault();clearTimeout(WHT);WFIRED=true;wheelOpen(card.dataset.wh,card.dataset.e)});
 document.addEventListener('click',ev=>{if(WFIRED&&ev.target.closest&&ev.target.closest('.lc')){WFIRED=false;ev.stopPropagation();ev.preventDefault()}},true);
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&WHEEL){WHEEL=null;SEND=null;render()}});
-const WI={take:'<path d="M12 4v12M6 11l6 6 6-6M4 20h16"/>',give:'<path d="M4 12h12M12 6l6 6-6 6"/><circle cx="20" cy="12" r="1"/>',sell:'<path d="M12 3v18M16.5 7.5C16 6 14.3 5 12 5c-2.8 0-4.5 1.3-4.5 3.2 0 4.3 9 2.3 9 6.6 0 1.9-1.9 3.2-4.5 3.2-2.4 0-4.2-1.1-4.7-2.8"/>',read:'<path d="M12 8h.01M11 12h1v5h1M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/>',loot:'<path d="M4 9h16v11H4zM4 9l2-5h12l2 5M10 13h4"/>'};
-function wheelOpts(h,e){const o=[];const isDM=ME==='dm';
+const WI={equip:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/>',unequip:'<path d="M19 12H5M11 6l-6 6 6 6"/>',out:'<path d="M12 20V8M6 13l6-6 6 6M4 4h16"/>',bag:'<path d="M6 8h12l1 12H5zM9 8V6a3 3 0 0 1 6 0v2"/>',take:'<path d="M12 4v12M6 11l6 6 6-6M4 20h16"/>',give:'<path d="M4 12h12M12 6l6 6-6 6"/><circle cx="20" cy="12" r="1"/>',sell:'<path d="M12 3v18M16.5 7.5C16 6 14.3 5 12 5c-2.8 0-4.5 1.3-4.5 3.2 0 4.3 9 2.3 9 6.6 0 1.9-1.9 3.2-4.5 3.2-2.4 0-4.2-1.1-4.7-2.8"/>',read:'<path d="M12 8h.01M11 12h1v5h1M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/>',loot:'<path d="M4 9h16v11H4zM4 9l2-5h12l2 5M10 13h4"/>'};
+function wheelOpts(h,e){const o=gearOpts(h,e);const isDM=ME==='dm';
   if(h==='stash'&&!isDM&&D.party.some(c=>c.id===ME))o.push({k:'take',l:'Take it',run:()=>wMove(h,ME,e)});
   const to=D.party.map(c=>c.id).filter(id=>id!==h&&!(h==='stash'&&id===ME&&!isDM));
   o.push({k:'give',l:'Give to…',subs:[...to.map(id=>({l:first(holderName(id)),col:crestCol(id),run:()=>wMove(h,id,e)})),...(h!=='stash'?[{l:'Party loot',col:'#8a5a2b',run:()=>wMove(h,'stash',e)}]:[])]});
   if(h!=='stash'&&!isDM)o.push({k:'loot',l:'To party loot',run:()=>wMove(h,'stash',e)});
   if(!e.quest)o.push({k:'sell',l:'Sell…',run:()=>{SEND={h,e:e.id};WHEEL.sell=true;render()}});
-  o.push({k:'read',l:'Read it',run:()=>{WHEEL=null;LOPEN=LOPEN==='quest'?'quest':h;ISEL=e.id;ISELH=h;render();setTimeout(()=>{const d=$('.idetail');d&&d.scrollIntoView({behavior:'smooth',block:'center'})},50)}});
+  o.push({k:'read',l:'Read it',run:()=>{WHEEL=null;if(tab()!=='sheet')LOPEN=LOPEN==='quest'?'quest':h;ISEL=e.id;ISELH=h;render();setTimeout(()=>{const d=$('.idetail');d&&d.scrollIntoView({behavior:'smooth',block:'center'})},50)}});
   return o}
 function wMove(h,to,e){WHEEL=null;const from=document.querySelector(`.lc[data-wh="${CSS.escape(h)}"][data-e="${CSS.escape(e.id)}"]`);
   if(from&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const r=from.getBoundingClientRect(),g=from.cloneNode(true);g.classList.add('flycard');g.style.left=r.left+'px';g.style.top=r.top+'px';g.style.width=r.width+'px';g.style.height=r.height+'px';
     const t=to==='stash'?document.querySelector('.chestdeck'):document.querySelector(`.pcard[data-id="${CSS.escape(to)}"]`);if(t){const q=t.getBoundingClientRect();g.style.setProperty('--tx',(q.left+q.width/2-r.left-r.width/2)+'px');g.style.setProperty('--ty',(q.top+q.height/2-r.top-r.height/2)+'px')}
     document.body.appendChild(g);setTimeout(()=>g.remove(),900)}
+  if(!from||!(to==='stash'?document.querySelector('.chestdeck'):document.querySelector(`.pcard[data-id="${CSS.escape(to)}"]`)))playScene(to==='stash'?'loot':'give',{a:e,to:to==='stash'?'Party loot':holderName(to),col:to==='stash'?'#8a5a2b':crestCol(to)});
   act('p_move_item',{from_id:h,to_id:to,entry_id:e.id,actor:actor()},`${e.name} → ${to==='stash'?'party loot':holderName(to)}`)}
 function wheelHTML(){if(!WHEEL)return'';const c=WHEEL.h==='stash'?D.stash:D.party.find(x=>x.id===WHEEL.h);const e=c&&items(c).find(x=>x.id===WHEEL.e);if(!e){WHEEL=null;return''}
-  if(WHEEL.sell&&!SEND){WHEEL=null;return''}
+  if(WHEEL.sell&&!SEND){if(SELLFX){playScene('sell',{a:e,to:SELLFX});SELLFX=null}WHEEL=null;return''}
   const rk=rarKey(e),rc=LRC[rk];
   if(WHEEL.sell)return `<div class="wheel-bg" data-act="w-close"></div><div class="wsell" role="dialog" aria-label="Sell ${esc(e.name)}"><div class="wsell-card" style="--rc:${rc}"><b class="wsell-h">Sell ${esc(e.name)}</b>${itemActions(WHEEL.h,e)}</div></div>`;
   const opts=wheelOpts(WHEEL.h,e),n=opts.length;
@@ -2602,8 +2760,8 @@ document.addEventListener('click',ev=>{
   else if(a==='wear')act('p_update_entry',{holder_id:b.dataset.h,entry_id:b.dataset.e,patch:{active:b.dataset.v==='1'},actor:actor()},'Updated');
   else if(a==='use')act('p_update_entry',{holder_id:b.dataset.h,entry_id:b.dataset.e,patch:{left:+b.dataset.v},actor:actor()},'Updated');
   else if(a==='send'){SEND={h:b.dataset.h,e:b.dataset.e};render();const i=document.getElementById('ask-'+b.dataset.e);i&&i.focus()}
-  else if(a==='send-cancel'){SEND=null;render()}
-  else if(a==='send-go'){const g=id=>{const x=document.getElementById(id+'-'+b.dataset.e);return x&&x.value!==''?Math.max(0,Math.floor(+x.value)):null};const dest=(SEND&&SEND.dest)||'shop';const v=dest==='shop'?g('ask'):null,mn=dest==='shop'?g('min'):null;SEND=null;act('p_send_to_shop',{from_id:b.dataset.h,entry_id:b.dataset.e,asking:v,actor:actor(),min_price:mn,dest},dest==='nest'?'Wick has it. He’ll drop it with Orsolo on his next run.':'Wick has it. It’s on the shop ledger.')}
+  else if(a==='send-cancel'){SEND=null;SELLFX=null;render()}
+  else if(a==='send-go'){if(WHEEL&&WHEEL.sell)SELLFX=((SEND&&SEND.dest)||'shop')==='nest'?'Orsolo':'Steven’s shop';const g=id=>{const x=document.getElementById(id+'-'+b.dataset.e);return x&&x.value!==''?Math.max(0,Math.floor(+x.value)):null};const dest=(SEND&&SEND.dest)||'shop';const v=dest==='shop'?g('ask'):null,mn=dest==='shop'?g('min'):null;SEND=null;act('p_send_to_shop',{from_id:b.dataset.h,entry_id:b.dataset.e,asking:v,actor:actor(),min_price:mn,dest},dest==='nest'?'Wick has it. He’ll drop it with Orsolo on his next run.':'Wick has it. It’s on the shop ledger.')}
   else if(a==='send-dest'){SEND={...SEND,dest:b.dataset.v};render()}
   else if(a==='rp-open'){REPRICE=b.dataset.id;render()}
   else if(a==='rp-cancel'){REPRICE=null;render()}
@@ -2641,6 +2799,7 @@ document.addEventListener('click',ev=>{
   else if(a.startsWith('fl-'))flClick(a,b);
   else if(a.startsWith('rn-'))rnClick(a,b);
   else if(a.startsWith('w-'))wheelClick(a,b);
+  else if(a==='inv-d'){INVD=INVD===b.dataset.v?null:b.dataset.v;ISEL=null;ISELH=null;LDEALT.delete('inv|'+(viewed()||{}).id+'|'+INVD);render()}
   else if(a==='gd-lock'||a==='gc-pin'||a==='gc-front'||a==='pd-side'||a==='pd-clear')gcClick(a,b);
   else if(a==='pc-tog'){const id=b.dataset.id;if(PALL){PALL=false;PEXP=new Set((D.house.people||[]).map(p=>p.id))}PEXP.has(id)?PEXP.delete(id):PEXP.add(id);render()}
   else if(a==='pc-all'){PALL=!PALL;PEXP.clear();render()}
