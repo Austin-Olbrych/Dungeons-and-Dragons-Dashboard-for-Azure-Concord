@@ -360,6 +360,124 @@ body.gdragging .pindock.empty{display:flex}
 .slot{position:relative}.slot:not(.filled){display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:2px 8px}.slot:not(.filled) .lbl{width:100%}.slot:not(.filled)>.none{display:inline;flex:1;width:auto;text-align:left;margin:0;padding:0}
 .slot-list{width:100%;display:flex;flex-wrap:wrap;gap:6px;padding-top:4px}
 .slotask{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:80;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 20px 50px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:10px;max-width:min(92vw,460px);animation:pcopen .2s ease-out}
+.treas{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;font-size:1rem}.treas>span{display:inline-flex;align-items:center;gap:7px}.treas b{color:var(--ink);font-size:1.15rem}
+.twk{position:absolute;pointer-events:none;opacity:0;fill:#f3c45a;animation:twk 2.6s ease-in-out infinite;filter:drop-shadow(0 0 3px rgba(243,196,90,.9))}
+@keyframes twk{0%,100%{opacity:0;transform:scale(.3) rotate(0)}45%,55%{opacity:1;transform:scale(1) rotate(45deg)}}
+.sdecks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}@media (max-width:700px){.sdecks{grid-template-columns:1fr}}
+.sdeck{position:relative;display:flex;align-items:center;gap:14px;text-align:left;cursor:pointer;font:inherit;color:#2b2418;background:#fffaf0;border:1px solid #d8ccb6;border-radius:14px;padding:14px 16px;min-height:112px;overflow:hidden;transition:transform .18s ease,box-shadow .18s ease;box-shadow:3px 3px 0 -1px #fffaf0,3px 3px 0 0 #d8ccb6,6px 6px 0 -1px #fffaf0,6px 6px 0 0 #d8ccb6}
+.sdeck:hover{transform:translateY(-3px)}.chestdeck{border-top:5px solid #8a5a2b}.questdeck{border-top:5px solid #9c2a2a;background:#fbf3e0}
+.sdeck.on{box-shadow:0 0 0 3px #8a5a2b,3px 3px 0 -1px #fffaf0,3px 3px 0 0 #d8ccb6,6px 6px 0 -1px #fffaf0,6px 6px 0 0 #d8ccb6}.questdeck.on{box-shadow:0 0 0 3px #9c2a2a,3px 3px 0 -1px #fffaf0,3px 3px 0 0 #d8ccb6}
+.sd-ico{width:64px;height:56px;flex:none}.sd-t{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}.sd-t b{font:400 1.35rem var(--f-display)}.sd-t .sub{color:#5f5546}
+.sd-n{font:700 .74rem var(--f-num,inherit);letter-spacing:.06em;text-transform:uppercase;color:#8a5a2b}.questdeck .sd-n{color:#9c2a2a}
+.fan{position:relative;display:block;height:92px;margin:6px 0 2px;flex:none}
+.sdeck .fan{width:250px;height:96px;margin-right:6px}
+.fc{position:absolute;left:50%;bottom:0;width:104px;height:80px;margin-left:-52px;box-sizing:border-box;padding:11px 8px 7px;border-radius:9px;background:#fffaf0;border:1px solid #d8ccb6;color:#2b2418;box-shadow:0 3px 8px rgba(0,0,0,.18);transform:translateX(calc(var(--k)*42px)) rotate(calc(var(--k)*7deg));transform-origin:50% 120%;overflow:hidden;transition:transform .2s ease}
+.fc b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font:600 .78rem/1.2 var(--f-body,inherit)}
+.tile:hover .fc,.sdeck:hover .fc{transform:translateX(calc(var(--k)*50px)) translateY(-6px) rotate(calc(var(--k)*10deg))}
+.lootg{grid-auto-rows:auto}
+.lc-face,.fc,.whcard,.mc2{border-top-color:var(--rc)!important}
+.lc-face::before,.fc::before,.whcard::before,.mc2::before{content:'';position:absolute;left:0;right:0;top:0;height:6px;background:var(--rc,var(--bc));pointer-events:none}
+.fc::before{height:5px}.whcard::before{height:7px}
+.lspread{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start;padding:6px 2px 12px}@media (max-width:900px){.lspread{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lstack{display:flex;flex-direction:column}
+.lc{position:relative;display:block;height:176px;padding:0;text-align:left;cursor:pointer;font:inherit;border:0;background:none;color:#2b2418;transform:translateX(var(--dx)) rotate(var(--r));transition:transform .16s ease;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.lstack .lc+.lc{margin-top:-118px}
+.lc-face{position:absolute;inset:0;display:flex;flex-direction:column;gap:6px;padding:15px 12px 10px;border-radius:12px;background:#fffaf0;border:1px solid #d8ccb6;box-shadow:0 2px 8px rgba(0,0,0,.12);overflow:hidden}
+.lc:hover{transform:translateX(var(--dx)) rotate(var(--r)) translateY(-3px)}.lc:hover .lc-face{box-shadow:0 0 0 2px var(--rc),0 6px 14px rgba(0,0,0,.16)}
+.lc.front{z-index:30;transform:scale(1.04)}.lc.front .lc-face{bottom:auto;min-height:100%;box-shadow:0 0 0 2px var(--rc),0 16px 34px rgba(0,0,0,.3)}.lc.front .tx{display:block}
+.lc-top{display:flex;gap:8px;flex-wrap:wrap;font:700 .68rem/1.2 var(--f-body,inherit);letter-spacing:.06em;text-transform:uppercase;color:#6f6556}.lc-top .warn{color:#a0522d}
+.lc-n{display:flex;align-items:center;gap:8px}.lc-n .iico{width:28px;height:28px;flex:none}.lc-n b{font:400 1.08rem/1.15 var(--f-display)}
+.lc-who{font-size:.78rem;font-weight:600;color:#6f6556}
+.lc .tx,.whcard .tx{font-size:.86rem;line-height:1.38;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.lc.canhold::after{content:'';position:absolute;left:0;bottom:0;height:5px;width:0;border-radius:0 0 0 12px;background:var(--rc);z-index:2}
+.lc.holding::after{animation:holdfill .5s linear forwards}.lc.holding{transform:scale(.97)}
+@keyframes holdfill{to{width:100%}}
+.lspread.deal .lc{animation:gdeal .5s cubic-bezier(.2,.8,.25,1.05) backwards;animation-delay:calc(min(var(--j,0),16)*45ms)}
+.lopen-chest{background:linear-gradient(180deg,#f6ead2,#efe0bf);border-top:5px solid #8a5a2b}.lopen-q{background:#fbf3e0;border-top:5px solid #9c2a2a}
+.wheel-bg{position:fixed;inset:0;z-index:90;background:rgba(36,24,18,.6)}
+.wheel{position:fixed;left:50%;top:50%;z-index:91;width:min(94vw,640px);height:min(94vw,640px);transform:translate(-50%,-50%);pointer-events:none}
+.wheel>*{pointer-events:auto}
+.whcard{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(44%,220px);min-height:min(56%,280px);box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:20px 16px 14px;border-radius:16px;background:#fffaf0;border:1px solid #d8ccb6;color:#2b2418;box-shadow:0 0 0 3px var(--rc),0 24px 48px rgba(0,0,0,.4);overflow:hidden}
+.whcard .tx{-webkit-line-clamp:6}
+.wopt{position:absolute;transform:translate(-50%,-50%);width:92px;height:92px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px solid #d8ccb6;background:#fffaf0;color:#2b2418;font:700 .76rem/1.15 var(--f-body,inherit);text-align:center;cursor:pointer;box-shadow:0 10px 24px rgba(0,0,0,.35);animation:wpop .28s cubic-bezier(.2,.9,.3,1.25) backwards}
+.wopt svg{width:24px;height:24px}.wopt:hover{border-color:#f3c45a}.wopt.on{border:3px solid #f3c45a}.w-sell{background:#fdf1dc;color:#8a4a10}
+.wsub{position:absolute;transform:translate(-50%,-50%);min-height:44px;min-width:96px;padding:8px 14px;border-radius:22px;border:2px solid #fff8ec;background:#2b2418;color:#fff8ec;font:700 .82rem var(--f-body,inherit);cursor:pointer;box-shadow:inset 0 -4px 0 var(--sc),0 10px 24px rgba(0,0,0,.35);animation:wpop .28s cubic-bezier(.2,.9,.3,1.25) backwards}
+.wsub:hover{background:#3d3226}
+@keyframes wpop{from{opacity:0;transform:translate(-50%,-50%) scale(.3)}}
+.wsell{position:fixed;left:50%;top:50%;z-index:91;transform:translate(-50%,-50%);width:min(94vw,440px);max-height:90vh;overflow:auto;perspective:900px}
+.wsell-card{background:#fffaf0;color:#2b2418;border:1px solid #d8ccb6;border-top:7px solid #a85a14;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 24px 48px rgba(0,0,0,.4);animation:wflip .4s ease backwards}
+.wsell-h{font:400 1.4rem var(--f-display)}
+@keyframes wflip{from{transform:rotateY(90deg)}}
+.flycard{position:fixed!important;z-index:95;pointer-events:none;margin:0!important;animation:flyto .85s cubic-bezier(.5,0,.3,1) forwards}
+@keyframes flyto{30%{transform:translateY(-30px) scale(1.06) rotate(-4deg)}100%{transform:translate(var(--tx,0),var(--ty,-200px)) scale(.25) rotate(12deg);opacity:.2}}
+.ledger{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity}
+.lg-c{flex:0 0 210px;scroll-snap-align:start;display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:12px;background:#fffaf0;color:#2b2418;border:1px solid #d8ccb6;border-left:5px solid #7a705e;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.lg-c svg{width:18px;height:18px;color:#6f6556}.lg-w{font-size:.88rem;font-weight:600;line-height:1.3}
+.lg-move{border-left-color:#2d5d93}.lg-send_to_shop{border-left-color:#a85a14}.lg-handout_reveal{border-left-color:#6b3fa0}.lg-update_sheet{border-left-color:#2e7a4e}
+@media (prefers-reduced-motion:reduce){.twk{animation:none;opacity:.8}.lspread.deal .lc,.wopt,.wsub,.wsell-card,.flycard{animation:none}.fc,.lc{transition:none}}
+.ideck-row{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.ideck{min-height:0}.ideck b{font-size:1.15rem}
+.ideck-row.armed .ideck,.ideck.over{outline:2px dashed var(--accent);outline-offset:3px}
+.fxlayer{position:fixed;inset:0;z-index:96;background:rgba(36,24,18,.5);pointer-events:none;animation:fxin .2s ease-out}
+.fxlayer.out{opacity:0;transition:opacity .3s ease}
+@keyframes fxin{from{opacity:0}}
+.fxstage{position:absolute;left:50%;top:50%;width:800px;height:580px;transform-origin:50% 50%}
+.mc2{position:absolute;width:150px;height:200px;box-sizing:border-box;overflow:hidden;background:#fffaf0;border:1px solid #d8ccb6;border-radius:14px;padding:17px 12px 12px;display:flex;flex-direction:column;gap:8px;color:#2b2418;box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.mc2 .lc-n b{font:400 1.05rem/1.15 var(--f-display)}
+.slotf2{position:absolute;width:156px;height:206px;box-sizing:border-box;border:3px dashed #f3c45a;border-radius:16px;background:rgba(243,196,90,.1);box-shadow:0 0 24px rgba(243,196,90,.35)}
+.slotf2 span{position:absolute;left:50%;top:-30px;transform:translateX(-50%);white-space:nowrap;background:#2b2418;color:#f3c45a;padding:3px 10px;border-radius:8px;font:700 .75rem var(--f-body,inherit);letter-spacing:.08em;text-transform:uppercase}
+.tdeck2{position:absolute;width:170px;height:64px;border-radius:12px;background:#fffaf0;border-top:5px solid #2d5d93;display:grid;place-items:center;font:400 1.35rem var(--f-display);color:#2b2418;box-shadow:3px 3px 0 -1px #fffaf0,3px 3px 0 0 #c9bba2;animation:bump2 .35s 1.55s ease-out both}
+@keyframes bump2{0%,100%{transform:none}50%{transform:scale(1.08)}}
+.fcap2{position:absolute;left:50%;bottom:0;transform:translateX(-50%);white-space:nowrap;background:#2b2418;color:#fff8ec;border:2px solid #f3c45a;border-radius:22px;padding:8px 16px;font:600 .95rem var(--f-body,inherit)}
+.slam2{animation:slam2 1.05s cubic-bezier(.5,0,.75,0) both}
+@keyframes slam2{0%{opacity:0;transform:translateY(-480px) rotate(-12deg) scale(1.4)}15%{opacity:1}58%{transform:translateY(0) rotate(0) scale(1.1)}66%{transform:scale(1.2,.84)}78%{transform:scale(.96,1.05)}88%,100%{transform:none}}
+.shake2{animation:shake2 .36s .62s both}
+@keyframes shake2{0%,100%{transform:none}20%{transform:translate(-7px,4px)}40%{transform:translate(6px,-3px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-1px)}}
+.impact2{position:absolute;width:150px;height:200px;border-radius:16px;border:4px solid #f3c45a;animation:impact2 .6s .62s ease-out both}
+@keyframes impact2{0%{opacity:0}1%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.7)}}
+.dust2{position:absolute;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle,#efe3cc,rgba(216,204,182,0) 70%);animation:dust2 .7s .62s ease-out both}
+@keyframes dust2{0%{opacity:0}1%{opacity:.9;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(2)}}
+.prevout2{animation:prevout2 1.7s ease-in-out both}
+@keyframes prevout2{0%,50%{transform:none}60%{transform:translate(40px,-70px) rotate(14deg) scale(.95)}100%{transform:translate(-255px,262px) rotate(-12deg) scale(.42)}}
+.liftout2{animation:liftout2 1.5s ease-in-out both}
+@keyframes liftout2{30%{transform:translateY(-50px) scale(1.06);box-shadow:0 0 0 3px #f3c45a,0 20px 40px rgba(0,0,0,.4)}100%{transform:translate(-255px,262px) rotate(-12deg) scale(.42)}}
+.intobag2{animation:intobag2 1.2s ease-in both}
+@keyframes intobag2{0%{transform:translate(-240px,-60px) rotate(-10deg)}45%{transform:translate(0,-30px) rotate(120deg) scale(.6)}80%{transform:translate(0,125px) rotate(300deg) scale(.15);opacity:1}100%{transform:translate(0,135px) scale(.1);opacity:0}}
+.bagsq2{transform-origin:50% 100%;animation:bagsq2 .5s 1s ease-out both}
+@keyframes bagsq2{0%,100%{transform:none}40%{transform:scale(1.15,.84)}70%{transform:scale(.95,1.06)}}
+.poof2{position:absolute;width:50px;height:50px;border-radius:50%;background:radial-gradient(circle,#f3c45a 0,rgba(243,196,90,0) 70%);animation:poof2 .6s 1s ease-out both}
+@keyframes poof2{0%{opacity:0}1%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(3)}}
+.intochest2{animation:intochest2 1.25s ease-in-out both}
+@keyframes intochest2{0%{transform:translate(-280px,-20px) rotate(-14deg)}45%{transform:translate(-60px,-150px) rotate(10deg)}80%{transform:translate(0,180px) rotate(28deg) scale(.3);opacity:1}100%{transform:translate(0,190px) scale(.2);opacity:0}}
+.lid2{transform-box:fill-box;transform-origin:0% 100%;animation:lid2 1.6s ease-in-out both}
+@keyframes lid2{0%{transform:none}20%,72%{transform:rotate(-38deg) translate(-6px,-10px)}82%{transform:rotate(3deg)}90%,100%{transform:none}}
+.cglow{animation:cglow 1.6s ease-in-out both}@keyframes cglow{0%,100%{opacity:0}25%,70%{opacity:1}}
+.coin2{position:absolute;width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3c2,#e0b44a 55%,#9a7420);box-shadow:0 0 6px rgba(243,196,90,.8);animation:coin2 .8s 1.3s ease-out both}
+@keyframes coin2{0%{opacity:0}1%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(200deg)}}
+.cartgo2{animation:cartbump2 .26s .95s ease-out,roll2 1.35s 1.3s cubic-bezier(.55,0,.8,.3) both}
+@keyframes cartbump2{40%{transform:translateY(8px) scale(1.02,.97)}}
+@keyframes roll2{0%{transform:none}14%{transform:translateX(-18px)}100%{transform:translateX(860px)}}
+.wheel2{transform-box:fill-box;transform-origin:center;animation:spin2 .35s 1.45s linear infinite}
+@keyframes spin2{to{transform:rotate(360deg)}}
+.tocart2{animation:tocart2 .95s ease-in-out both}
+@keyframes tocart2{0%{transform:translate(-300px,-110px) rotate(-16deg)}55%{transform:translate(-40px,-120px) rotate(10deg)}100%{transform:translate(0,96px) rotate(14deg) scale(.5)}}
+.puff2{position:absolute;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,#efe3cc,rgba(216,204,182,0) 70%);animation:puff2 .7s 1.4s ease-out both}
+@keyframes puff2{0%{opacity:0}1%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:translate(-50px,-30px) scale(2)}}
+.giveaway2{animation:give2 1.5s cubic-bezier(.5,0,.3,1) both}
+@keyframes give2{0%{transform:none}25%{transform:translateY(-30px) rotate(-6deg) scale(1.05)}100%{transform:translate(520px,-40px) rotate(18deg) scale(.4);opacity:.2}}
+.gbanner2{position:absolute;left:560px;top:180px;padding:10px 18px;border-radius:12px;background:#fffaf0;color:#2b2418;border-bottom:5px solid var(--gc);font:400 1.6rem var(--f-display);box-shadow:0 10px 24px rgba(0,0,0,.3);animation:gban2 1.5s ease-out both}
+@keyframes gban2{0%,30%{opacity:0;transform:translateX(30px)}55%,100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.fxlayer{display:none}}
+.figsvg{filter:drop-shadow(0 2px 2px rgba(0,0,0,.12))}.figsvg path,.figsvg rect,.figsvg circle,.figsvg ellipse,.figsvg line{stroke-linejoin:round}
+.act-h{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:0;text-align:left;cursor:pointer;font:inherit;color:inherit}.act-h b{font:400 1.2rem var(--f-display)}
+.act-h .chev{color:var(--muted);transition:transform .2s ease}.act-h[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.act-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--cc);margin-right:2px}
+.act-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.act-list li{display:grid;grid-template-columns:86px 190px 1fr auto;gap:4px 12px;align-items:baseline;padding:8px 4px;border-top:1px solid var(--line)}
+.act-k{font:700 .68rem var(--f-body,inherit);letter-spacing:.06em;text-transform:uppercase;color:var(--kc)}
+.act-who{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}.act-c{font-weight:700;color:var(--cc);white-space:nowrap}
+.act-t{min-width:0}.act-m{white-space:nowrap}
+@media (max-width:700px){.act-list li{grid-template-columns:1fr auto}.act-t{grid-column:1/-1}.act-m{grid-column:1/-1}}
 .kbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px}
 .kbar>span{display:flex;flex-direction:column;gap:3px;min-width:0}.kbar .kdm{flex-direction:row;flex-wrap:wrap;align-items:center;gap:5px}.kbar .kdm>.lbl{width:100%}
 .kac b{font:400 1.35rem/1 var(--f-display);color:var(--accent)}
@@ -833,54 +951,61 @@ function dollMap(c){const its=items(c).filter(e=>!e.in&&e.active!==false&&!e.con
 const RESET_T={SR:'short rest',LR:'long rest',dawn:'dawn'};
 
 /* the figure: base body plus whatever is equipped, drawn in place */
+/* the figure's materials, each a lit-to-shadow gradient so the drawing has some depth */
+const FG={};const FGDEFS=(()=>{const C={metal:'#9aa4ae',dark:'#4c535b',leather:'#8b5a2b',wood:'#9a6a3a',gold:'#d4a72c',cloth:'#4d6b94',robe:'#6a4f8a',pink:'#d1569a',band:'#5f84b3'};
+  const mix=(h,t,a)=>{const p=x=>parseInt(h.slice(x,x+2),16),q=x=>parseInt(t.slice(x,x+2),16);return '#'+[1,3,5].map(x=>Math.round(p(x)*(1-a)+q(x)*a).toString(16).padStart(2,'0')).join('')};
+  let d='';for(const [k,v] of Object.entries(C)){FG[k]=`url(#fg-${k})`;d+=`<linearGradient id="fg-${k}" gradientUnits="userSpaceOnUse" x1="30" y1="10" x2="175" y2="290"><stop offset="0" stop-color="${mix(v,'#ffffff',.32)}"/><stop offset=".45" stop-color="${v}"/><stop offset="1" stop-color="${mix(v,'#000000',.38)}"/></linearGradient>`}
+  return d+`<radialGradient id="fg-skin" gradientUnits="userSpaceOnUse" cx="82" cy="70" r="230"><stop offset="0" style="stop-color:color-mix(in srgb,var(--fig-skin) 78%,#fff)"/><stop offset=".45" style="stop-color:var(--fig-skin)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--fig-skin) 74%,#000)"/></radialGradient><radialGradient id="fg-ground" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="rgba(0,0,0,.32)"/><stop offset="1" stop-color="rgba(0,0,0,0)"/></radialGradient>`})();
 const COL={metal:'#9aa4ae',dark:'#4c535b',leather:'#8b5a2b',wood:'#9a6a3a',gold:'#d4a72c',cloth:'#4d6b94',robe:'#6a4f8a',pink:'#d1569a',band:'#5f84b3'};
-function weapGlyph(e,mirror){const n=(e.name||'').toLowerCase();const M=COL.metal,L=COL.leather,W=COL.wood,G=COL.gold,K=COL.dark;let g;
+function weapGlyph(e,mirror){const n=(e.name||'').toLowerCase();const M=FG.metal,L=FG.leather,W=FG.wood,G=FG.gold,K=FG.dark;let g;
   if(/bow\b|shortbow|longbow/.test(n))g=`<path d="M-4 -84 Q-38 -12 -4 60" fill="none" stroke="${W}" stroke-width="4"/><line x1="-4" y1="-84" x2="-4" y2="60" stroke="${K}" stroke-width="1"/>`;
   else if(/crossbow/.test(n))g=`<rect x="-3" y="-50" width="6" height="56" fill="${W}"/><path d="M-26 -40 Q0 -54 26 -40" fill="none" stroke="${K}" stroke-width="3"/>`;
   else if(/whip/.test(n))g=`<rect x="-2.5" y="-8" width="5" height="16" fill="${L}"/><path d="M0 -8 Q34 -40 10 -70 Q-12 -96 22 -114" fill="none" stroke="${L}" stroke-width="3" stroke-linecap="round"/>`;
   else if(/flail|morningstar/.test(n))g=`<rect x="-2.5" y="-44" width="5" height="54" fill="${W}"/><path d="M0 -44 L12 -60 L18 -74" fill="none" stroke="${K}" stroke-width="2" stroke-dasharray="3 2"/><circle cx="20" cy="-82" r="9" fill="${M}" stroke="${K}"/>`;
   else if(/hammer|maul|mace|club/.test(n))g=`<rect x="-2.5" y="-82" width="5" height="94" fill="${W}"/><rect x="-15" y="-90" width="30" height="18" rx="2" fill="${M}" stroke="${K}"/>`;
   else if(/axe/.test(n))g=`<rect x="-2.5" y="-86" width="5" height="98" fill="${W}"/><path d="M2 -84 Q28 -78 26 -50 Q14 -58 2 -56Z" fill="${M}" stroke="${K}"/>${/great/.test(n)?`<path d="M-2 -84 Q-28 -78 -26 -50 Q-14 -58 -2 -56Z" fill="${M}" stroke="${K}"/>`:''}`;
-  else if(/staff|rod\b|wand|stick/.test(n)){const tall=/wand/.test(n)?40:/rod/.test(n)?70:124;g=`<rect x="-3" y="-${tall}" width="6" height="${tall+(/wand|rod/.test(n)?10:46)}" rx="2" fill="${W}"/>${/skull/.test(n)?`<circle cy="-${tall+8}" r="9" fill="#ece6d6" stroke="${K}"/><circle cx="-3" cy="-${tall+9}" r="2" fill="${K}"/><circle cx="3" cy="-${tall+9}" r="2" fill="${K}"/>`:`<circle cy="-${tall+5}" r="6" fill="${/rod/.test(n)?G:COL.cloth}" stroke="${K}"/>`}`}
+  else if(/staff|rod\b|wand|stick/.test(n)){const tall=/wand/.test(n)?40:/rod/.test(n)?70:124;g=`<rect x="-3" y="-${tall}" width="6" height="${tall+(/wand|rod/.test(n)?10:46)}" rx="2" fill="${W}"/>${/skull/.test(n)?`<circle cy="-${tall+8}" r="9" fill="#ece6d6" stroke="${K}"/><circle cx="-3" cy="-${tall+9}" r="2" fill="${K}"/><circle cx="3" cy="-${tall+9}" r="2" fill="${K}"/>`:`<circle cy="-${tall+5}" r="6" fill="${/rod/.test(n)?G:FG.cloth}" stroke="${K}"/>`}`}
   else if(/javelin|spear|trident|pike|lance|glaive|halberd/.test(n))g=`<rect x="-2" y="-112" width="4" height="150" fill="${W}"/>${/trident/.test(n)?`<path d="M-10 -112 L-10 -128 M0 -112 L0 -134 M10 -112 L10 -128 M-10 -112 L10 -112" stroke="${M}" stroke-width="3" fill="none"/>`:`<path d="M-5 -110 L0 -132 L5 -110Z" fill="${M}" stroke="${K}"/>`}`;
   else if(/dagger|knife|tooth|sickle/.test(n))g=`<path d="M-3 -6 L-3 -42 L0 -50 L3 -42 L3 -6Z" fill="${M}" stroke="${K}"/><rect x="-8" y="-8" width="16" height="4" fill="${G}"/><rect x="-2" y="-4" width="4" height="10" fill="${L}"/>`;
   else g=`<path d="M-3.5 -6 L-3.5 -86 L0 -96 L3.5 -86 L3.5 -6Z" fill="${M}" stroke="${K}"/><rect x="-12" y="-9" width="24" height="5" rx="1" fill="${G}"/><rect x="-2.5" y="-4" width="5" height="12" fill="${L}"/><circle cy="10" r="3.5" fill="${G}"/>`;
   return mirror?`<g transform="scale(-1,1)">${g}</g>`:g}
 function figure(c,dm){const {m}=dm;const t=list=>`<title>${esc(list.map(e=>e.name).join(', '))}</title>`;const one=k=>m[k][0];const nm=k=>(one(k)?.name||'').toLowerCase();
-  const S='var(--fig-line)',F='var(--fig-skin)';let o='';
+  const S='var(--fig-line)',F='url(#fg-skin)';let o=`<ellipse cx="100" cy="297" rx="62" ry="9" fill="url(#fg-ground)"/>`;
   const cont=items(c).filter(e=>!e.in&&e.container&&e.active!==false);
-  if(one('cloak'))o+=`<g class="ov">${t(m.cloak)}<path d="M64 80 Q100 68 136 80 L158 262 Q100 274 42 262Z" fill="${/displacement|shadow/.test(nm('cloak'))?'#3c4a66':COL.cloth}" opacity=".95"/></g>`;
+  if(one('cloak'))o+=`<g class="ov">${t(m.cloak)}<path d="M64 80 Q100 68 136 80 L158 262 Q100 274 42 262Z" fill="${/displacement|shadow/.test(nm('cloak'))?'#3c4a66':FG.cloth}" opacity=".95"/></g>`;
   /* base body */
   o+=`<g class="base"><line x1="86" y1="176" x2="81" y2="282" stroke="${S}" stroke-width="22" stroke-linecap="round"/><line x1="114" y1="176" x2="119" y2="282" stroke="${S}" stroke-width="22" stroke-linecap="round"/><line x1="86" y1="176" x2="81" y2="282" stroke="${F}" stroke-width="18" stroke-linecap="round"/><line x1="114" y1="176" x2="119" y2="282" stroke="${F}" stroke-width="18" stroke-linecap="round"/>
     <ellipse cx="76" cy="292" rx="14" ry="7" fill="${F}" stroke="${S}" stroke-width="2"/><ellipse cx="124" cy="292" rx="14" ry="7" fill="${F}" stroke="${S}" stroke-width="2"/>
     <path d="M70 78 Q100 70 130 78 L136 152 L138 186 L62 186 L64 152Z" fill="${F}" stroke="${S}" stroke-width="2"/><rect x="92" y="62" width="16" height="16" fill="${F}" stroke="${S}" stroke-width="2"/><circle cx="100" cy="42" r="22" fill="${F}" stroke="${S}" stroke-width="2"/></g>`;
-  if(one('legs')){const hot=/hotpants|shorts/.test(nm('legs'));o+=`<g class="ov">${t(m.legs)}${hot?`<path d="M62 150 L138 150 L141 200 L106 200 L100 188 L94 200 L59 200Z" fill="${COL.pink}" stroke="${S}"/>`:`<path d="M62 150 L138 150 L134 278 L106 278 L100 190 L94 278 L66 278Z" fill="${/greave|plate/.test(nm('legs'))?COL.metal:COL.leather}" stroke="${S}"/>`}</g>`}
-  if(one('feet'))o+=`<g class="ov">${t(m.feet)}<rect x="70" y="252" width="22" height="38" rx="5" fill="${COL.leather}" stroke="${S}"/><rect x="108" y="252" width="22" height="38" rx="5" fill="${COL.leather}" stroke="${S}"/><ellipse cx="76" cy="293" rx="15" ry="7" fill="${COL.leather}" stroke="${S}"/><ellipse cx="124" cy="293" rx="15" ry="7" fill="${COL.leather}" stroke="${S}"/></g>`;
-  if(one('body')){const n=nm('body');let f=COL.cloth,extra='';
-    if(/robe|vestment/.test(n)){o+=`<g class="ov">${t(m.body)}<path d="M70 78 Q100 70 130 78 L148 274 Q100 284 52 274Z" fill="${COL.robe}" stroke="${S}"/><path d="M66 140 L134 140" stroke="${COL.gold}" stroke-width="5"/></g>`}
-    else{if(/plate/.test(n)){f=COL.metal;extra=[96,112,128,144].map(y=>`<line x1="68" y1="${y}" x2="132" y2="${y}" stroke="${COL.dark}" stroke-width="1.2"/>`).join('')+`<circle cx="70" cy="84" r="11" fill="${COL.metal}" stroke="${COL.dark}"/><circle cx="130" cy="84" r="11" fill="${COL.metal}" stroke="${COL.dark}"/>`}
+  o+=`<g class="fgsh" fill="rgba(40,25,10,.11)" stroke="rgba(40,25,10,.11)" stroke-linecap="round"><line x1="91" y1="180" x2="87" y2="280" stroke-width="7" fill="none"/><line x1="119" y1="180" x2="125" y2="280" stroke-width="7" fill="none"/><path d="M112 75 Q125 76 130 78 L136 152 L138 186 L113 186 Q119 140 112 75Z" stroke="none"/><path d="M112 24 A22 22 0 0 1 100 64 A20 20 0 0 0 112 24Z" stroke="none"/><path d="M92 63 h16 v6 q-8 3 -16 0z" stroke="none" fill="rgba(40,25,10,.16)"/></g>`;
+  if(one('legs')){const hot=/hotpants|shorts/.test(nm('legs'));o+=`<g class="ov">${t(m.legs)}${hot?`<path d="M62 150 L138 150 L141 200 L106 200 L100 188 L94 200 L59 200Z" fill="${FG.pink}" stroke="${S}"/>`:`<path d="M62 150 L138 150 L134 278 L106 278 L100 190 L94 278 L66 278Z" fill="${/greave|plate/.test(nm('legs'))?FG.metal:FG.leather}" stroke="${S}"/>`}</g>`}
+  if(one('feet'))o+=`<g class="ov">${t(m.feet)}<rect x="70" y="252" width="22" height="38" rx="5" fill="${FG.leather}" stroke="${S}"/><rect x="108" y="252" width="22" height="38" rx="5" fill="${FG.leather}" stroke="${S}"/><ellipse cx="76" cy="293" rx="15" ry="7" fill="${FG.leather}" stroke="${S}"/><ellipse cx="124" cy="293" rx="15" ry="7" fill="${FG.leather}" stroke="${S}"/></g>`;
+  if(one('body')){const n=nm('body');let f=FG.cloth,extra='';
+    if(/robe|vestment/.test(n)){o+=`<g class="ov">${t(m.body)}<path d="M70 78 Q100 70 130 78 L148 274 Q100 284 52 274Z" fill="${FG.robe}" stroke="${S}"/><path d="M66 140 L134 140" stroke="${FG.gold}" stroke-width="5"/></g>`}
+    else{if(/plate/.test(n)){f=FG.metal;extra=[96,112,128,144].map(y=>`<line x1="68" y1="${y}" x2="132" y2="${y}" stroke="${FG.dark}" stroke-width="1.2"/>`).join('')+`<circle cx="70" cy="84" r="11" fill="${FG.metal}" stroke="${FG.dark}"/><circle cx="130" cy="84" r="11" fill="${FG.metal}" stroke="${FG.dark}"/>`}
       else if(/mail|scale|chain/.test(n)){f='url(#mailpat)'}
-      else if(/leather|hide|studded/.test(n)){f=COL.leather;if(/studded/.test(n))extra=[90,104,118,132].map(y=>[80,100,120].map(x=>`<circle cx="${x}" cy="${y}" r="1.6" fill="${COL.gold}"/>`).join('')).join('')}
+      else if(/leather|hide|studded/.test(n)){f=FG.leather;if(/studded/.test(n))extra=[90,104,118,132].map(y=>[80,100,120].map(x=>`<circle cx="${x}" cy="${y}" r="1.6" fill="${FG.gold}"/>`).join('')).join('')}
       o+=`<g class="ov">${t(m.body)}<path d="M70 78 Q100 70 130 78 L136 152 L138 172 L62 172 L64 152Z" fill="${f}" stroke="${S}" stroke-width="2"/>${extra}</g>`}}
-  if(one('waist')||cont.length)o+=`<g class="ov">${one('waist')?t(m.waist):''}<rect x="62" y="146" width="76" height="8" fill="${/belt|girdle/.test(nm('waist'))?COL.leather:'#6d4522'}" stroke="${S}"/><rect x="95" y="144" width="10" height="12" rx="1" fill="${COL.gold}"/></g>`;
+  if(one('waist')||cont.length)o+=`<g class="ov">${one('waist')?t(m.waist):''}<rect x="62" y="146" width="76" height="8" fill="${/belt|girdle/.test(nm('waist'))?FG.leather:'#6d4522'}" stroke="${S}"/><rect x="95" y="144" width="10" height="12" rx="1" fill="${FG.gold}"/></g>`;
   cont.slice(0,2).forEach((e,i)=>{const sat=/satchel|bag|pack|haversack|case/.test((e.name||'').toLowerCase());
-    o+=sat&&i===0?`<g class="ov"><title>${esc(e.name)}</title><path d="M130 80 L70 150" stroke="${COL.leather}" stroke-width="5"/><rect x="54" y="148" width="30" height="28" rx="5" fill="${COL.leather}" stroke="${S}"/><path d="M54 154 Q69 166 84 154" fill="#6d4522" stroke="${S}"/></g>`
-      :`<g class="ov"><title>${esc(e.name)}</title><rect x="${i?62:122}" y="152" width="16" height="20" rx="4" fill="#6d4522" stroke="${S}"/><circle cx="${i?70:130}" cy="158" r="1.8" fill="${COL.gold}"/></g>`});
+    o+=sat&&i===0?`<g class="ov"><title>${esc(e.name)}</title><path d="M130 80 L70 150" stroke="${FG.leather}" stroke-width="5"/><rect x="54" y="148" width="30" height="28" rx="5" fill="${FG.leather}" stroke="${S}"/><path d="M54 154 Q69 166 84 154" fill="#6d4522" stroke="${S}"/></g>`
+      :`<g class="ov"><title>${esc(e.name)}</title><rect x="${i?62:122}" y="152" width="16" height="20" rx="4" fill="#6d4522" stroke="${S}"/><circle cx="${i?70:130}" cy="158" r="1.8" fill="${FG.gold}"/></g>`});
   /* arms over the torso */
   o+=`<g class="base"><line x1="70" y1="84" x2="50" y2="166" stroke="${S}" stroke-width="16" stroke-linecap="round"/><line x1="130" y1="84" x2="150" y2="166" stroke="${S}" stroke-width="16" stroke-linecap="round"/><line x1="70" y1="84" x2="50" y2="166" stroke="${F}" stroke-width="12" stroke-linecap="round"/><line x1="130" y1="84" x2="150" y2="166" stroke="${F}" stroke-width="12" stroke-linecap="round"/><circle cx="50" cy="172" r="8" fill="${F}" stroke="${S}" stroke-width="2"/><circle cx="150" cy="172" r="8" fill="${F}" stroke="${S}" stroke-width="2"/></g>`;
-  if(one('neck'))o+=`<g class="ov">${t(m.neck)}<path d="M89 74 Q100 102 111 74" fill="none" stroke="${COL.gold}" stroke-width="2"/><circle cx="100" cy="100" r="5.5" fill="${/periapt|wound|blood/.test(nm('neck'))?'#b8343a':COL.gold}" stroke="${COL.dark}"/></g>`;
-  if(one('cloak'))o+=`<circle cx="100" cy="80" r="4" fill="${COL.gold}" stroke="${COL.dark}"/>`;
-  if(one('head')){const n=nm('head');o+=`<g class="ov">${t(m.head)}${/helm/.test(n)?`<path d="M77 44 Q77 16 100 16 Q123 16 123 44 L123 50 L114 50 L114 38 L86 38 L86 50 L77 50Z" fill="${COL.metal}" stroke="${COL.dark}"/>`:/hat/.test(n)?`<ellipse cx="100" cy="28" rx="36" ry="6" fill="${COL.leather}" stroke="${S}"/><path d="M84 28 Q86 4 100 4 Q114 4 116 28Z" fill="${COL.leather}" stroke="${S}"/>`:/hood/.test(n)?`<path d="M74 54 Q72 14 100 14 Q128 14 126 54 Q118 30 100 28 Q82 30 74 54Z" fill="${COL.cloth}" stroke="${S}"/>`:/goggles/.test(n)?`<circle cx="91" cy="40" r="7" fill="#9fd0e6" stroke="${COL.dark}" stroke-width="2"/><circle cx="109" cy="40" r="7" fill="#9fd0e6" stroke="${COL.dark}" stroke-width="2"/>`:`<path d="M79 34 Q100 26 121 34" fill="none" stroke="${COL.gold}" stroke-width="3"/><circle cx="100" cy="29" r="3" fill="#4fb3c9"/>`}</g>`}
+  o+=`<g class="fgsh" fill="none" stroke="rgba(40,25,10,.12)" stroke-linecap="round"><line x1="135" y1="90" x2="153" y2="162" stroke-width="5"/><line x1="74" y1="92" x2="56" y2="162" stroke-width="4"/></g>`;
+  if(one('neck'))o+=`<g class="ov">${t(m.neck)}<path d="M89 74 Q100 102 111 74" fill="none" stroke="${FG.gold}" stroke-width="2"/><circle cx="100" cy="100" r="5.5" fill="${/periapt|wound|blood/.test(nm('neck'))?'#b8343a':FG.gold}" stroke="${FG.dark}"/></g>`;
+  if(one('cloak'))o+=`<circle cx="100" cy="80" r="4" fill="${FG.gold}" stroke="${FG.dark}"/>`;
+  if(one('head')){const n=nm('head');o+=`<g class="ov">${t(m.head)}${/helm/.test(n)?`<path d="M77 44 Q77 16 100 16 Q123 16 123 44 L123 50 L114 50 L114 38 L86 38 L86 50 L77 50Z" fill="${FG.metal}" stroke="${FG.dark}"/>`:/hat/.test(n)?`<ellipse cx="100" cy="28" rx="36" ry="6" fill="${FG.leather}" stroke="${S}"/><path d="M84 28 Q86 4 100 4 Q114 4 116 28Z" fill="${FG.leather}" stroke="${S}"/>`:/hood/.test(n)?`<path d="M74 54 Q72 14 100 14 Q128 14 126 54 Q118 30 100 28 Q82 30 74 54Z" fill="${FG.cloth}" stroke="${S}"/>`:/goggles/.test(n)?`<circle cx="91" cy="40" r="7" fill="#9fd0e6" stroke="${FG.dark}" stroke-width="2"/><circle cx="109" cy="40" r="7" fill="#9fd0e6" stroke="${FG.dark}" stroke-width="2"/>`:`<path d="M79 34 Q100 26 121 34" fill="none" stroke="${FG.gold}" stroke-width="3"/><circle cx="100" cy="29" r="3" fill="#4fb3c9"/>`}</g>`}
   const wr=[[50,152,-14],[150,152,14],[50,142,-14],[150,142,14]];
   m.hands.forEach((e,i)=>{const [x,y,r]=wr[i]||wr[0];const n=(e.name||'').toLowerCase();
-    o+=/\bband\b|bracelet/.test(n)?`<g class="ov"><title>${esc(e.name)}</title><rect x="${x-9}" y="${y-3.5}" width="18" height="7" rx="2" transform="rotate(${r} ${x} ${y})" fill="${COL.band}" stroke="${COL.gold}" stroke-width="1.2"/></g>`
-      :/bracer/.test(n)?`<g class="ov"><title>${esc(e.name)}</title><rect x="${x-9}" y="${y-10}" width="18" height="18" rx="3" transform="rotate(${r} ${x} ${y})" fill="${COL.leather}" stroke="${S}"/></g>`
-      :`<g class="ov"><title>${esc(e.name)}</title><circle cx="50" cy="172" r="9" fill="${/gauntlet/.test(n)?COL.metal:COL.leather}" stroke="${S}"/><circle cx="150" cy="172" r="9" fill="${/gauntlet/.test(n)?COL.metal:COL.leather}" stroke="${S}"/></g>`});
+    o+=/\bband\b|bracelet/.test(n)?`<g class="ov"><title>${esc(e.name)}</title><rect x="${x-9}" y="${y-3.5}" width="18" height="7" rx="2" transform="rotate(${r} ${x} ${y})" fill="${FG.band}" stroke="${FG.gold}" stroke-width="1.2"/></g>`
+      :/bracer/.test(n)?`<g class="ov"><title>${esc(e.name)}</title><rect x="${x-9}" y="${y-10}" width="18" height="18" rx="3" transform="rotate(${r} ${x} ${y})" fill="${FG.leather}" stroke="${S}"/></g>`
+      :`<g class="ov"><title>${esc(e.name)}</title><circle cx="50" cy="172" r="9" fill="${/gauntlet/.test(n)?FG.metal:FG.leather}" stroke="${S}"/><circle cx="150" cy="172" r="9" fill="${/gauntlet/.test(n)?FG.metal:FG.leather}" stroke="${S}"/></g>`});
   const rp=[[44,178],[150,181],[56,180],[156,177]];
-  m.rings.forEach((e,i)=>{const [x,y]=rp[i];o+=`<g class="ov"><title>${esc(e.name)}</title><circle cx="${x}" cy="${y}" r="3.6" fill="none" stroke="${COL.gold}" stroke-width="2"/><circle cx="${x}" cy="${y-3}" r="1.8" fill="${/protection/.test((e.name||'').toLowerCase())?'#4fb3c9':/mind/.test((e.name||'').toLowerCase())?'#9a6ad1':'#c94f4f'}"/></g>`});
+  m.rings.forEach((e,i)=>{const [x,y]=rp[i];o+=`<g class="ov"><title>${esc(e.name)}</title><circle cx="${x}" cy="${y}" r="3.6" fill="none" stroke="${FG.gold}" stroke-width="2"/><circle cx="${x}" cy="${y-3}" r="1.8" fill="${/protection/.test((e.name||'').toLowerCase())?'#4fb3c9':/mind/.test((e.name||'').toLowerCase())?'#9a6ad1':'#c94f4f'}"/></g>`});
   if(one('weap'))o+=`<g class="ov" transform="translate(50 172)">${t(m.weap)}${weapGlyph(one('weap'))}</g>`;
-  if(one('off'))o+=`<g class="ov" transform="translate(150 ${/shield/.test(nm('off'))?160:172})">${t(m.off)}${/shield/.test(nm('off'))?`<path d="M-24 -36 L24 -36 L24 0 Q24 28 0 40 Q-24 28 -24 0Z" fill="${COL.wood}" stroke="${COL.metal}" stroke-width="4"/><circle cy="-2" r="6" fill="${COL.metal}" stroke="${COL.dark}"/>`:weapGlyph(one('off'),true)}</g>`;
-  return `<svg class="figsvg" viewBox="-10 -40 220 350" role="img" aria-label="${esc(first(c.name))} wearing their equipped gear"><defs><pattern id="mailpat" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#7d8790"/><circle cx="3" cy="3" r="2" fill="none" stroke="#c3cad1" stroke-width=".9"/></pattern></defs>${o}</svg>`}
+  if(one('off'))o+=`<g class="ov" transform="translate(150 ${/shield/.test(nm('off'))?160:172})">${t(m.off)}${/shield/.test(nm('off'))?`<path d="M-24 -36 L24 -36 L24 0 Q24 28 0 40 Q-24 28 -24 0Z" fill="${FG.wood}" stroke="${FG.metal}" stroke-width="4"/><circle cy="-2" r="6" fill="${FG.metal}" stroke="${FG.dark}"/>`:weapGlyph(one('off'),true)}</g>`;
+  return `<svg class="figsvg" viewBox="-10 -40 220 350" role="img" aria-label="${esc(first(c.name))} wearing their equipped gear"><defs>${FGDEFS}<pattern id="mailpat" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#7d8790"/><circle cx="3" cy="3" r="2" fill="none" stroke="#c3cad1" stroke-width=".9"/></pattern></defs>${o}<g class="fghl" fill="none" stroke="rgba(255,255,255,.28)" stroke-linecap="round"><path d="M86 30 Q90 24 98 23" stroke-width="4"/><path d="M74 92 Q70 118 72 146" stroke-width="5"/></g></svg>`}
 
 const lbN=v=>(Math.round(v*100)/100).toLocaleString('en-US');
 const lbTxt=e=>e.weight==null||e.weight===''?'':(+e.weight===0?'weighs next to nothing':(+e.qty||1)>1?`${lbN(+e.weight)} lb each`:`${lbN(+e.weight)} lb`);
@@ -912,12 +1037,7 @@ function gearTab(c){const dm=dollMap(c),{m,where}=dm;const can=canHandle(c.id);c
       <div class="fig" data-drop="auto" data-h="${esc(c.id)}">${figure(c,dm)}</div>
       ${SLOTS.map(slotBox).join('')}
     </div>
-    <h3>Inventory</h3>
-    <div class="invtree${pk?' armed':''}">
-      <section class="ivs" data-drop="auto" data-h="${esc(c.id)}"><div class="ivh"><span class="lbl">Equipped</span><span class="sub">${eq.length}</span></div>${eq.length?eq.map(e=>row(e,0)).join(''):'<p class="none">Nothing equipped.</p>'}</section>
-      ${bags.map(e=>`<section class="ivs">${row(e,0)}</section>`).join('')}
-      <section class="ivs" data-drop="pack" data-h="${esc(c.id)}"><div class="ivh"><span class="lbl">Carried</span><span class="sub">${loose.length}</span></div>${loose.length?loose.map(e=>row(e,0)).join(''):'<p class="none">Nothing loose.</p>'}</section>
-    </div></div>`}
+    ${invDecks(c,all,where,can,pk)}</div>`}
 
 function dropPlan(c,eid,zone){const e=items(c).find(x=>x.id===eid);if(!e)return {err:'That item isn’t here any more.'};
   if(zone==='auto'){const g=e.slot&&e.slot!=='pack'?e.slot:guessSlot(e);if(!g)return {err:`${e.name} doesn’t go in an equipment slot. Drop it on a slot box if you want it there anyway.`};zone='slot:'+g}
@@ -956,7 +1076,7 @@ function sheet(c){
   const feats=(c.entries||[]).filter(e=>(e.kind||'item')!=='item');
   const att=items(c).filter(e=>e.attune&&e.attuned&&e.active!==false).length;
   return `<article class="stack">
-    <header class="sh-head sh3"><div class="sh-stats sub">${[['gold',`${fmt(c.gold)} gp`,'Gold',true],['jar',`${+c.jars||0} ash jar${+c.jars===1?'':'s'}`,'Ash jars',true],['att',`${att} of ${+c.attune||3} attuned`,'Attuned items (see the gear below)',false]].map(([k,t,l,ed])=>ed&&can?`<button class="shs" data-act="sheet-edit" title="${l}: click to change">${SICO[k]}${t}</button>`:`<span class="shs" title="${l}">${SICO[k]}${t}</span>`).join('')}</div><div class="sh-name"><h2 class="big">${esc(c.name)}</h2><div class="sub">${esc((c.cls||'').replace(/\s*·\s*played by .*$/i,''))}</div></div><div class="row sh-btns">${c.ddb?`<a href="${esc(c.ddb)}" target="_blank" rel="noopener">Character sheet on D&D Beyond</a>`:''}</div></header>
+    <header class="sh-head sh3"><div class="sh-stats sub">${[['gold',`${fmt(c.gold)} gp`,'Gold',true],['jar',`${+c.jars||0} ash jar${+c.jars===1?'':'s'}`,'Ash jars',true],['att',`${att} of ${+c.attune||3} attuned`,'Attuned items (see the gear below)',false]].map(([k,t,l,ed])=>ed&&can?`<button class="shs" data-act="sheet-edit" title="${l}: click to change">${SICO[k]}${t}</button>`:`<span class="shs" title="${l}">${SICO[k]}${t}</span>`).join('')}</div><div class="sh-name"><h2 class="big">${esc(c.name)}</h2><div class="sub">${esc((c.cls||'').replace(/\s*·\s*played by .*$/i,''))}</div></div><div class="row sh-btns">${guideBtn('sheet')}${c.ddb?`<a href="${esc(c.ddb)}" target="_blank" rel="noopener">Character sheet on D&D Beyond</a>`:''}</div></header>
     ${EDIT&&can?`<div class="panel row" style="align-items:end"><label class="field"><span class="lbl">Gold (gp)</span><input type="number" min="0" id="se-gold" value="${esc(c.gold??0)}"></label><label class="field"><span class="lbl">Ash jars</span><input type="number" min="0" id="se-jars" value="${esc(c.jars??0)}"></label><button class="btn primary" data-act="sheet-save">Save</button><button class="btn" data-act="sheet-edit">Cancel</button></div>`:''}
     ${ME==='dm'&&dmx(c.id).notes&&DMED!=='sheet:'+c.id?`<div class="dmbox"><span class="lbl">DM only</span><p style="margin:2px 0 0">${esc(dmx(c.id).notes)}</p></div>`:''}
     ${ME==='dm'?dmSheetPanel(c):''}
@@ -1070,7 +1190,7 @@ async function load(){
   const [docs,notes,act,ho]=await Promise.all([
     api('/rest/v1/docs?select=id,kind,data,updated_at'),
     api('/rest/v1/notes?select=id,session,author,body,created_at&order=created_at.asc'),
-    api('/rest/v1/activity?select=actor,action,detail,created_at&order=id.desc&limit=40'),
+    api('/rest/v1/activity?select=actor,action,detail,created_at&order=id.desc&limit=150'),
     api('/rest/v1/handouts?select=id,session,title,kind,caption,sort,w,h&order=session,sort,created_at').catch(()=>null)]);
   HO=ho||[];
   const of=k=>docs.filter(d=>d.kind===k);
@@ -1118,30 +1238,254 @@ const raceClsShort=c=>raceCls(c).split(/\s*·\s*/).slice(0,2).join(' · ');
 function eliraBadge(){const w=(((D.house||{}).companions||{}).elira||{}).where||'party';return ` <span class="badge${w==='party'?' on':''}">${w==='party'?'with the party':w==='away'?'away':'in '+esc(placeName(D.shop,w))}</span>`}
 function eliraCtl(){if(ME!=='dm')return'';const w=(((D.house||{}).companions||{}).elira||{}).where||'party';const P=mapOf(D.shop).places||{};
   return `<label class="field"><span class="lbl">DM: Elira is</span><select id="dm-elira" data-dmchg="elira">${optsH([['party','With the party'],...Object.entries(P).map(([k,p])=>[k,'In '+p.name]),['away','Away']],w)}</select></label>`}
+/* ---------- loot: character cards, the party loot chest, the quest deck, and the ledger ---------- */
+const LRC={common:'#7a705e',uncommon:'#2e7a4e',rare:'#2d5d93',vrare:'#6b3fa0',legendary:'#a85a14',artifact:'#b8343a',quest:'#8a6d1e',doc:'#5f5546'};
+const LICO={coin:'<svg class="sico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="#e0b44a" stroke="#9a7420"/><circle cx="8" cy="8" r="4" fill="none" stroke="#9a7420" stroke-width=".9"/></svg>',
+  bank:'<svg class="sico" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M2 6 8 2.5 14 6zM3 13.5h10M4 7v5M7 7v5M9 7v5M12 7v5"/></svg>'};
+const STAR='<path d="M6 0L7.4 4.6 12 6 7.4 7.4 6 12 4.6 7.4 0 6 4.6 4.6Z"/>';
+function twinkles(rk){const n={uncommon:2,rare:3,vrare:4,legendary:5,artifact:5}[rk]||0;const P=[[82,8,0],[10,44,.7],[72,64,1.3],[30,12,1.9],[88,46,.4]];
+  return P.slice(0,n).map(([x,y,d],q)=>`<svg class="twk" viewBox="0 0 12 12" aria-hidden="true" style="left:${x}%;top:${y}%;animation-delay:${d}s;width:${q%2?9:13}px;height:${q%2?9:13}px">${STAR}</svg>`).join('')}
+const questItems=()=>[...D.party,...(D.stash?[D.stash]:[])].flatMap(c=>items(c).filter(e=>e.quest&&!/document/i.test(e.rarity||'')).map(e=>({c,e})));
+/* a small fan of cards peeking out of a character card or deck */
+function fan(list){const top=list.slice(0,4);if(!top.length)return'';
+  return `<span class="fan" aria-hidden="true">${top.map((e,j)=>{const rk=rarKey(e);return `<span class="fc" style="--rc:${LRC[rk]};--k:${j-(top.length-1)/2}"><b>${esc(e.name)}</b>${twinkles(rk)}</span>`}).join('')}</span>`}
+/* one item card, as dealt out */
+function lcard(c,e,j,o){o=o||{};const rk=rarKey(e),rc=LRC[rk],front=ISEL===e.id&&ISELH===c.id,q=+e.qty||1;const fx=(e.fx||[]).map(fxLine).filter(Boolean);
+  const r=((j*37)%9-4)*.45,dx=((j*53)%7-3)*1.5,can=canHandle(c.id)&&(e.kind||'item')==='item';
+  return `<button class="lc${front?' front':''}${can?' canhold':''}" style="--rc:${rc};--j:${j};--r:${r}deg;--dx:${dx}px" data-act="isel" data-id="${esc(e.id)}" data-h="${esc(c.id)}"${can?` data-wh="${esc(c.id)}" data-e="${esc(e.id)}"`:''}${o.drag&&can?` draggable="true" data-drag="${esc(e.id)}"`:''} aria-pressed="${front}"${can?' aria-description="Press and hold for options"':''}>
+    <span class="lc-face"><span class="lc-top"><span style="color:${rc}">${esc(e.rarity||RAR_L[rk])}</span>${e.attune?(e.attuned?'<span>attuned</span>':'<span class="warn">needs attunement</span>'):''}${q>1?'<span>×'+q+'</span>':''}</span>
+    <span class="lc-n">${iico(e)}<b>${esc(e.name)}</b></span>${o.who?`<span class="lc-who">Held by ${esc(holderName(c.id))}</span>`:''}
+    <span class="tx">${esc(e.desc||fx[0]||'')}</span>${twinkles(rk)}</span></button>`}
+function spread(pairs,o){if(!pairs.length)return'<p class="empty" style="padding:10px">Nothing here.</p>';const NC=4,cols=Array.from({length:NC},()=>[]);pairs.forEach(([c,e],j)=>cols[j%NC].push(lcard(c,e,j,o)));
+  const key=o&&o.key||((LOPEN||'')+'|'+IFILT),deal=!LDEALT.has(key);if(deal)setTimeout(()=>{LDEALT.add(key);document.querySelectorAll('.lspread.deal').forEach(x=>x.classList.remove('deal'))},500+Math.min(pairs.length,16)*45);
+  return `<div class="lspread${deal?' deal':''}">${cols.filter(x=>x.length).map(x=>`<div class="lstack">${x.join('')}</div>`).join('')}</div>`}
+let ISELH=null,LDEALT=new Set();
 function loot(){const hs=[...D.party,...(D.stash?[D.stash]:[])];const on=hs.reduce((s,c)=>s+(+c.gold||0),0),jars=hs.reduce((s,c)=>s+(+c.jars||0),0);
-  const open=LOPEN&&hs.find(c=>c.id===LOPEN);
-  const list=c=>{const it=items(c);const top=it.filter(e=>!e.in);return `<section class="panel stack${thc(c)}" style="${thv(c)}" id="lopen"><div class="row"><div style="flex:1;min-width:0"><h2 style="margin:0">${esc(holderName(c.id))}${PLAYERS[c.id]?` <span class="sub" style="font-size:1rem">played by ${esc(PLAYERS[c.id])}</span>`:''}</h2>${c.id!=='stash'?`<div class="sub">${esc(raceCls(c))}${c.ac!=null?` · AC ${esc(c.ac)}`:''}${(c.ddb||DDB[c.id])?` · <a href="${esc(c.ddb||DDB[c.id])}" target="_blank" rel="noopener">D&amp;D Beyond sheet</a>`:''}</div>`:''}</div><button class="btn" data-act="lclose">Close</button></div>
-    ${canHandle(c.id)?`<p class="sub" style="margin:0">${c.id==='stash'?'Take something, or send it to the shop with Wick.':'Hand things to the party loot, or send them to the shop with Wick.'}</p>`:''}
-    ${itemGrid(c,it,top)}
-    ${ME==='dm'?(DMED==='add:'+c.id?dmAddForm(c.id):`<div><button class="btn sm dmb" data-act="dm-open" data-v="add:${esc(c.id)}">Add an item here</button></div>`):''}</section>`};
-  return `<div class="stack"><h2>The party and their loot</h2>
-  <div class="panel row" style="gap:18px"><span><b class="n" style="font-size:1.3rem">${fmt(on)}</b> gp on hand</span><span><b class="n" style="font-size:1.3rem">${fmt(D.stash&&D.stash.bank)}</b> gp in the Vaelmar bank</span><span><b class="n" style="font-size:1.3rem">${jars}</b> ash jars</span></div>
-  ${D.stash&&D.stash.purseNote?`<p class="sub" style="margin:0">${esc(D.stash.purseNote)}</p>`:''}
-  ${open?list(open):''}
-  <div class="pick lootg">${hs.map(c=>{const it=items(c).filter(e=>!e.in&&(e.kind||'item')==='item');const gear=it.filter(isGear),quest=it.filter(e=>e.quest),rest=it.length-gear.length-quest.length;
-    const grp=(t,list,n)=>list.length?`<span class="lg"><span class="lbl">${t} <span class="rar">${list.length}</span></span><ul>${list.slice(0,n).map(e=>`<li><b>${esc(e.name)}</b>${e.rarity?` <span class="rar">${esc(e.rarity)}</span>`:''}</li>`).join('')}</ul>${list.length>n?`<span class="more">+ ${list.length-n} more</span>`:''}</span>`:'';
-    return `<button class="tile${LOPEN===c.id?' sel':''}${c.id===ME?' me':''}${thc(c)}" style="${thv(c)}" data-act="lopen" data-id="${esc(c.id)}"${c.id===ME?' aria-label="'+esc(holderName(c.id))+' (you)"':''}>${tIco(c)}<span class="top"><span class="nm"><span class="cn">${esc(holderName(c.id))}</span>${PLAYERS[c.id]?`<span class="pdiv"> | </span><span class="pn">${esc(PLAYERS[c.id])}</span>`:''}</span>${c.id==='stash'?`<span class="pips">${items(c).length} items</span>`:`<span class="ac">AC ${esc(c.ac??'?')}</span>`}</span>
-    ${c.id!=='stash'?`<span class="sub">${esc(raceClsShort(c))}</span>`:'<span class="sub">Shared by the party</span>'}
-    <span class="coins"><span class="gp">${fmt(c.gold)} gp</span><span>${+c.jars||0} ash jars</span></span>
-    ${grp('Magic gear',gear,4)}${grp('Quest items',quest,3)}${!gear.length&&!quest.length?'<span class="empty">No magic or quest items.</span>':''}
-    <span class="rar" style="margin-top:auto">${rest>0?`+ ${rest} other item${rest>1?'s':''}`:''}</span></button>`}).join('')}</div>
+  const Q=questItems(),S=D.stash;
+  /* the open deck: a character, the party loot, or the quest items */
+  let openHTML='';
+  if(LOPEN==='quest'){const sel=ISEL&&Q.find(x=>x.e.id===ISEL&&x.c.id===ISELH);
+    openHTML=`<section class="panel stack lopen-q" id="lopen"><div class="row"><h2 style="flex:1;margin:0">Quest items</h2><button class="btn" data-act="lopen" data-id="quest">Close</button></div>
+      <p class="sub" style="margin:0">Everything tied to the story, whoever is carrying it. Quest items can’t be sold.</p>${spread(Q.map(x=>[x.c,x.e]),{who:true})}
+      ${sel?itemDetail(sel.c,sel.e,items(sel.c)):''}</section>`}
+  else{const c=LOPEN&&hs.find(x=>x.id===LOPEN);if(c){const it=items(c),top=it.filter(e=>!e.in);
+    const groups=[['all','Everything',top],['gear','Magic gear',top.filter(isGear)],['quest','Quest items',top.filter(e=>e.quest&&!/document/i.test(e.rarity||''))],['doc','Documents',it.filter(e=>/document/i.test(e.rarity||''))],['other','Everyday',top.filter(e=>!isGear(e)&&!e.quest)]];
+    if(!groups.some(g=>g[0]===IFILT&&g[2].length))IFILT='all';const shown=(groups.find(g=>g[0]===IFILT)||groups[0])[2];const sel=ISEL&&ISELH===c.id&&it.find(e=>e.id===ISEL);
+    openHTML=`<section class="panel stack${c.id==='stash'?' lopen-chest':thc(c)}" style="${c.id==='stash'?'':thv(c)}" id="lopen"><div class="row"><div style="flex:1;min-width:0"><h2 style="margin:0">${esc(holderName(c.id))}${PLAYERS[c.id]?` <span class="sub" style="font-size:1rem">played by ${esc(PLAYERS[c.id])}</span>`:''}</h2>${c.id!=='stash'?`<div class="sub">${esc(raceCls(c))}${c.ac!=null?` · AC ${esc(c.ac)}`:''}${(c.ddb||DDB[c.id])?` · <a href="${esc(c.ddb||DDB[c.id])}" target="_blank" rel="noopener">D&amp;D Beyond sheet</a>`:''}</div>`:'<div class="sub">Shared by the party</div>'}</div><button class="btn" data-act="lopen" data-id="${esc(c.id)}">Close</button></div>
+      <p class="sub" style="margin:0">Click a card to read it.${canHandle(c.id)?' Press and hold a card (or right-click it) for Take it, Give to… and Sell….':''}</p>
+      <div class="row" style="gap:6px">${groups.filter(g=>g[2].length||g[0]==='all').map(([k,l,list])=>`<button class="chip" data-act="ifilt" data-v="${k}" aria-pressed="${IFILT===k}">${l} <span class="rar">${list.length}</span></button>`).join('')}</div>
+      ${spread(shown.map(e=>[c,e]))}
+      ${sel?itemDetail(c,sel,it):''}
+      ${ME==='dm'?(DMED==='add:'+c.id?dmAddForm(c.id):`<div><button class="btn sm dmb" data-act="dm-open" data-v="add:${esc(c.id)}">Add an item here</button></div>`):''}</section>`}}
+  const sItems=S?items(S).filter(e=>!e.in&&(e.kind||'item')==='item'):[];
+  const chest=`<button class="sdeck chestdeck${LOPEN==='stash'?' on':''}" data-act="lopen" data-id="stash" aria-expanded="${LOPEN==='stash'}">
+      <svg class="sd-ico" viewBox="0 0 64 56" aria-hidden="true"><rect x="6" y="24" width="52" height="28" rx="4" fill="#8a5a2b" stroke="#4a3322" stroke-width="2"/><path d="M6 24 Q6 6 32 6 Q58 6 58 24Z" fill="#9b6834" stroke="#4a3322" stroke-width="2"/><path d="M6 34 H58 M20 24 V52 M44 24 V52" stroke="#d4a646" stroke-width="3"/><rect x="28" y="30" width="8" height="9" rx="1.5" fill="#d4a646" stroke="#4a3322"/></svg>
+      <span class="sd-t"><b>Party loot</b><span class="sub">Shared by the party</span><span class="sd-n">${sItems.length} item${sItems.length===1?'':'s'}</span></span>${fan(sItems.filter(isGear).concat(sItems.filter(e=>!isGear(e))))}</button>`;
+  const quest=`<button class="sdeck questdeck${LOPEN==='quest'?' on':''}" data-act="lopen" data-id="quest" aria-expanded="${LOPEN==='quest'}">
+      <svg class="sd-ico" viewBox="0 0 64 56" aria-hidden="true"><rect x="10" y="6" width="40" height="44" rx="3" fill="#efe3c6" stroke="#8a6d1e" stroke-width="2"/><path d="M17 16h26M17 23h26M17 30h16" stroke="#a8905a" stroke-width="2"/><circle cx="44" cy="42" r="11" fill="#9c2a2a" stroke="#6e1b1b" stroke-width="2"/><path d="M44 35l2 4.5 5 .5-3.7 3.3 1 4.9-4.3-2.5-4.3 2.5 1-4.9L37 40l5-.5z" fill="#d76b5f"/></svg>
+      <span class="sd-t"><b>Quest items</b><span class="sub">Tied to the story, can’t be sold</span><span class="sd-n">${Q.length} item${Q.length===1?'':'s'}</span></span>${fan(Q.map(x=>x.e))}</button>`;
+  return `<div class="stack"><div class="row" style="align-items:flex-start"><h2 style="flex:1;margin:0">The party and their loot</h2>${guideBtn('party')}</div>
+  <div class="treas sub"><span>${LICO.coin}<b>${fmt(on)} gp</b> on hand</span><span>${LICO.bank}<b>${fmt(S&&S.bank)} gp</b> in the Vaelmar bank</span><span>${SICO.jar}<b>${jars}</b> ash jar${jars===1?'':'s'}</span></div>
+  ${S&&S.purseNote?`<p class="sub" style="margin:0">${esc(S.purseNote)}</p>`:''}
+  <div class="sdecks">${chest}${quest}</div>
+  ${openHTML}
+  <div class="pick lootg">${D.party.map(c=>{const it=items(c).filter(e=>!e.in&&(e.kind||'item')==='item');const gear=it.filter(isGear).sort((a,b)=>['artifact','legendary','vrare','rare','uncommon'].indexOf(rarKey(a))-['artifact','legendary','vrare','rare','uncommon'].indexOf(rarKey(b)));const rest=it.length-gear.length;
+    return `<button class="tile pcard${LOPEN===c.id?' sel':''}${c.id===ME?' me':''}${thc(c)}" style="${thv(c)}" data-act="lopen" data-id="${esc(c.id)}"${c.id===ME?' aria-label="'+esc(holderName(c.id))+' (you)"':''}>${tIco(c)}<span class="top"><span class="nm"><span class="cn">${esc(holderName(c.id))}</span>${PLAYERS[c.id]?`<span class="pdiv"> | </span><span class="pn">${esc(PLAYERS[c.id])}</span>`:''}</span><span class="ac">AC ${esc(c.ac??'?')}</span></span>
+    <span class="sub">${esc(raceClsShort(c))}</span>
+    <span class="coins"><span class="gp">${LICO.coin}${fmt(c.gold)} gp</span><span>${SICO.jar}${+c.jars||0}</span></span>
+    ${gear.length?fan(gear):'<span class="empty">No magic items.</span>'}
+    <span class="rar" style="margin-top:auto">${gear.length} magic · ${rest} other${it.length?'':' · empty'}</span></button>`}).join('')}</div>
   <h3>Companions</h3><div class="pick lootc">${COMPANIONS.map(x=>`<div class="tile comp" style="cursor:default"><span class="top"><span class="nm">${esc(x.name)}</span><span class="ac">AC ${x.ac}</span></span><span class="sub">${esc(x.cls)}</span>${/^Bellamy/.test(x.name)?`<span>${esc(x.role)}${belBadge()}</span>`:/Elira/.test(x.name)?`<span>${x.role?esc(x.role)+' ':''}${eliraBadge()}</span>${eliraCtl()}`:x.role?`<span>${esc(x.role)}</span>`:''}<a class="sub" href="${esc(x.ddb)}" target="_blank" rel="noopener">D&amp;D Beyond sheet</a></div>`).join('')}</div>
   ${activityHTML()}</div>`}
 const ACT_L={move:'moved',send_to_shop:'sent to the shop',update_item:'updated',update_sheet:'updated their sheet',dm_put:'DM edit'};
-function activityHTML(){const a=(D.activity||[]).filter(x=>x.action!=='dm_put').slice(0,15);if(!a.length)return'';
-  return `<details class="panel"><summary class="lbl">Recent changes</summary><ul class="jl" style="margin-top:8px">${a.map(x=>{const d=x.detail||{};const who=x.actor==='dm'?'DM':holderName(x.actor||'');
-    const what=x.action==='handout_reveal'?`shared a handout: ${d.title||''}`:x.action==='move'?`moved ${d.item||'an item'} from ${holderName(d.from)} to ${holderName(d.to)}`:x.action==='send_to_shop'?`sent ${d.item||'an item'} to the shop${d.asking!=null?' asking '+fmt(d.asking)+' gp':''}`:x.action==='update_sheet'?`updated ${holderName(d.holder)}: ${Object.entries(d.change||{}).map(([k,v])=>k+' '+v).join(', ')}`:ACT_L[x.action]||x.action;
-    return `<li><b>${esc(who)}</b> ${esc(what)} <span class="rar">${esc(new Date(x.created_at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></li>`}).join('')}</ul></details>`}
+let ACTF='all',ACTOPEN=false,ACTN=25;
+/* who a change touched, and what it changed, in plain words */
+function actInfo(x){const d=x.detail||{},A=x.action,who=x.actor==='dm'?'DM':x.actor==='system'?'':holderName(x.actor||'');
+  const itemName=(h,id)=>{for(const c of [h==='stash'?D.stash:D.party.find(p=>p.id===h),...D.party,D.stash].filter(Boolean)){const e=items(c).find(e=>e.id===id);if(e)return e.name}return'An item'};
+  const bagName=(h,id)=>{const c=h==='stash'?D.stash:D.party.find(p=>p.id===h);const e=c&&items(c).find(e=>e.id===id);return e?e.name:'a bag'};
+  let hs=[],t='',k='other';
+  if(A==='move'){hs=[d.from,d.to];k='move';t=`${d.item||'An item'} went from ${holderName(d.from)} to ${holderName(d.to)}`}
+  else if(A==='send_to_shop'){hs=[d.from];k='sell';t=`${d.item||'An item'} sent with Wick to ${d.dest==='nest'?'Orsolo':'Steven’s shop'}${d.asking!=null?`, asking ${fmt(d.asking)} gp`:''}`}
+  else if(A==='update_item'){hs=[d.holder];k='gear';const n=itemName(d.holder,d.item),ch=d.change||{},bits=[];
+    if('slot' in ch)bits.push(ch.slot&&ch.slot!=='pack'?`equipped to ${(SLOT_L[ch.slot]||ch.slot).toLowerCase()}`:'unequipped');
+    if('in' in ch&&(ch.in||!('slot' in ch)))bits.push(ch.in?`put in ${bagName(d.holder,ch.in)}`:'taken out of its bag');
+    if('active' in ch&&!('slot' in ch))bits.push(ch.active?'turned on':'put away');
+    if('attuned' in ch)bits.push(ch.attuned?'attuned':'unattuned');
+    if('qty' in ch)bits.push(`quantity now ${ch.qty}`);
+    for(const [key,v] of Object.entries(ch))if(!['slot','in','active','attuned','qty'].includes(key))bits.push(`${key} changed`);
+    t=`${n}: ${bits.join(', ')||'updated'}`}
+  else if(A==='update_sheet'){hs=[d.holder];k='sheet';const ch=d.change||{};
+    t=Object.entries(ch).map(([key,v])=>key==='gold'?`gold set to ${fmt(v)} gp`:key==='jars'?`ash jars set to ${v}`:`${key} set to ${v}`).join(', ')||'sheet updated';t=t.charAt(0).toUpperCase()+t.slice(1)}
+  else if(A==='handout_reveal'){k='handout';t=`Handout shared: ${d.title||''}`}
+  else if(A==='runner_back'){k='wick';t=`Wick came back with ${fmt(+d.sold||0)} gp${d.banked?` (${fmt(d.banked)} banked)`:''}`}
+  else if(A==='runner_missing'){k='wick';t='Wick hasn’t come back'}
+  else if(A==='dispatch'){k='wick';t=`Wick set out${d.route?` by the ${d.route==='back'?'back roads':'main road'}`:''}`}
+  else if(A==='reprice'){k='sell';t=`${d.item||'An item'} repriced to ${fmt(+d.asking||0)} gp`}
+  else if(A==='contract'){k='house';t=`Contract: ${d.title||''}${d.choice?` (${d.choice})`:''}`}
+  else if(A==='quiet_heat'){k='house';t=`Heat: ${holderName(d.captain)||'a captain'} paid people off${d.ok===false?', it didn’t take':''}`}
+  else if(A==='unpack'){k='gear';t=`${d.item||'An item'} unpacked`}
+  else if(A==='skip'){k='other';t=`Time skipped ${d.hours} hours`}
+  else t=ACT_L[A]||A;
+  return {hs:hs.filter(Boolean),t,k,who}}
+const ACT_K={move:['Moved','#2d5d93'],sell:['Sold','#a85a14'],gear:['Gear','#2e7a4e'],sheet:['Sheet','#6b3fa0'],handout:['Handout','#8f2433'],wick:['Wick','#7a5233'],house:['The House','#5f5546'],other:['Other','#7a705e']};
+function activityHTML(){const a=(D.activity||[]).filter(x=>x.action!=='dm_put').map(x=>({x,...actInfo(x)}));if(!a.length)return'';
+  const hs=[...D.party.map(c=>c.id),'stash'],count=id=>a.filter(r=>r.hs.includes(id)).length;
+  const shown=ACTF==='all'?a:a.filter(r=>r.hs.includes(ACTF)),list=shown.slice(0,ACTN);
+  return `<section class="panel stack actlog" style="gap:10px"><button class="act-h" data-act="act-open" aria-expanded="${ACTOPEN}"><span class="chev">▸</span><b>Recent changes</b><span class="sub">${a.length} logged · who got what, and what changed</span></button>
+    ${ACTOPEN?`<div class="row" style="gap:6px"><button class="chip" data-act="act-f" data-v="all" aria-pressed="${ACTF==='all'}">Everyone <span class="rar">${a.length}</span></button>${hs.filter(id=>count(id)).map(id=>`<button class="chip" data-act="act-f" data-v="${esc(id)}" aria-pressed="${ACTF===id}" style="--cc:${id==='stash'?'#8a5a2b':crestCol(id)}"><span class="act-dot"></span>${esc(id==='stash'?'Party loot':first(holderName(id)))} <span class="rar">${count(id)}</span></button>`).join('')}</div>
+    ${list.length?`<ol class="act-list">${list.map(r=>{const K=ACT_K[r.k]||ACT_K.other;return `<li style="--kc:${K[1]}"><span class="act-k">${K[0]}</span><span class="act-who">${r.hs.length?r.hs.map(id=>`<span class="act-c" style="--cc:${id==='stash'?'#8a5a2b':crestCol(id)}">${esc(id==='stash'?'Party loot':first(holderName(id)))}</span>`).join('<span class="sub">→</span>'):'<span class="sub">The party</span>'}</span><span class="act-t">${esc(r.t)}</span><span class="rar act-m">${r.who?'by '+esc(r.who)+' · ':''}${esc(new Date(r.x.created_at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></li>`}).join('')}</ol>`:'<p class="empty" style="padding:8px">No changes logged for them yet.</p>'}
+    ${shown.length>ACTN?`<button class="btn sm" data-act="act-more" style="align-self:flex-start">Show more (${shown.length-ACTN} older)</button>`:''}`:''}</section>`}
+
+/* ---------- inventory decks on the Gear tab ---------- */
+let INVD='eq';
+function invDecks(c,all,where,can,pk){const top=all.filter(e=>!e.in);
+  const eq=top.filter(e=>where[e.id]),bags=top.filter(e=>e.container),loose=top.filter(e=>!where[e.id]);
+  const decks=[['eq','Equipped','What you’re wearing and holding','#8f2433',eq,'auto'],['car','Carried','In your hands, pockets and pack','#2d5d93',loose,'pack'],
+    ...bags.map(b=>['bag:'+b.id,b.name,'A bag: what’s inside it','#6b3fa0',all.filter(e=>e.in===b.id),'in:'+b.id])];
+  if(!decks.some(d=>d[0]===INVD))INVD=null;
+  const row=decks.map(([k,l,s,dc,list,zone])=>`<button class="gdeck ideck${INVD===k?' on':''}" style="--dc:${dc}" data-act="inv-d" data-v="${esc(k)}" aria-expanded="${INVD===k}"${can?` data-drop="${esc(zone)}" data-h="${esc(c.id)}"`:''}><b>${esc(l)}</b><span class="sub">${s}</span><span class="gd-n">${list.length} card${list.length===1?'':'s'}${list.some(e=>e.attune&&!e.attuned)?` · <em>${list.filter(e=>e.attune&&!e.attuned).length} not attuned</em>`:''}</span></button>`).join('');
+  const d=decks.find(x=>x[0]===INVD);const sel=ISEL&&ISELH===c.id&&all.find(e=>e.id===ISEL);
+  return `<div class="row"><h3 style="flex:1;margin:0">Inventory</h3><span class="sub">${can?'Click a deck to deal it out. Press and hold a card (or right-click it) for Equip, Put in a bag, Give to… and Sell…. You can still drag a card onto the figure or a slot.':'Click a deck to deal it out.'}</span></div>
+    <div class="gdeck-row ideck-row${pk?' armed':''}">${row}</div>
+    ${d?spread(d[4].map(e=>[c,e]),{key:'inv|'+c.id+'|'+INVD,drag:can}):''}
+    ${sel?itemDetail(c,sel,all):''}`}
+
+/* ---------- the little scenes that play over the page when you act on a card ---------- */
+const FXART={
+sack:`<svg width="170" height="190" viewBox="0 0 170 190" aria-hidden="true" style="overflow:visible"><defs>
+<linearGradient id="fxS1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bf9160"/><stop offset=".5" stop-color="#93653d"/><stop offset="1" stop-color="#5f3f24"/></linearGradient>
+<radialGradient id="fxS2" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#0e0804"/><stop offset="1" stop-color="#3a2615"/></radialGradient>
+<linearGradient id="fxS3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0d9a8"/><stop offset="1" stop-color="#b8934f"/></linearGradient></defs>
+<ellipse cx="85" cy="180" rx="60" ry="9" fill="rgba(0,0,0,.28)"/>
+<path d="M60 74 C26 92 18 168 85 174 C152 168 144 92 110 74 Z" fill="url(#fxS1)" stroke="#4a3322" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M52 98 C42 120 44 148 62 162" fill="none" stroke="rgba(255,236,200,.38)" stroke-width="7" stroke-linecap="round"/>
+<path d="M74 82 C78 112 72 140 78 166 M100 84 C96 112 104 140 98 166" fill="none" stroke="rgba(60,35,18,.32)" stroke-width="2" stroke-linecap="round"/>
+<path d="M112 130 l16 -4 l3 16 l-16 4 z" fill="#a87a4c" stroke="#5f3f24" stroke-width="1.5" stroke-dasharray="3 2"/>
+<path d="M60 76 C56 62 44 50 34 40 C52 34 118 34 136 40 C126 50 114 62 110 76 Z" fill="url(#fxS1)" stroke="#4a3322" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M66 72 C62 60 56 52 50 44 M85 72 V42 M104 72 C108 60 114 52 120 44" fill="none" stroke="rgba(60,35,18,.35)" stroke-width="2" stroke-linecap="round"/>
+<ellipse cx="85" cy="40" rx="51" ry="10" fill="url(#fxS2)" stroke="#4a3322" stroke-width="2.5"/>
+<path d="M36 38 C52 30 118 30 134 38" fill="none" stroke="#d1a676" stroke-width="3" stroke-linecap="round"/>
+<path d="M56 76 C70 84 100 84 114 76" fill="none" stroke="#6b4a26" stroke-width="8" stroke-linecap="round"/><path d="M56 75 C70 83 100 83 114 75" fill="none" stroke="url(#fxS3)" stroke-width="4.5" stroke-linecap="round"/>
+<circle cx="85" cy="82" r="6.5" fill="url(#fxS3)" stroke="#6b4a26" stroke-width="1.5"/><path d="M82 88 C76 100 72 106 68 114 M88 88 C93 100 99 106 104 112" fill="none" stroke="#c9a463" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+chestBody:`<svg width="230" height="200" viewBox="0 0 230 200" aria-hidden="true" style="overflow:visible"><defs>
+<linearGradient id="fxC1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a86f3a"/><stop offset="1" stop-color="#6e4421"/></linearGradient>
+<linearGradient id="fxC2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a67c22"/><stop offset=".45" stop-color="#f4d77a"/><stop offset="1" stop-color="#9a7020"/></linearGradient>
+<radialGradient id="fxC3" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="rgba(255,214,120,.95)"/><stop offset="1" stop-color="rgba(255,214,120,0)"/></radialGradient></defs>
+<ellipse cx="115" cy="190" rx="100" ry="10" fill="rgba(0,0,0,.3)"/>
+<ellipse class="cglow" cx="115" cy="86" rx="96" ry="40" fill="url(#fxC3)"/>
+<rect x="20" y="82" width="190" height="100" rx="12" fill="url(#fxC1)" stroke="#3e2714" stroke-width="3"/>
+<path d="M30 104 H200 M30 132 H200 M30 160 H200" stroke="rgba(40,22,8,.35)" stroke-width="2"/><path d="M28 90 H202" stroke="rgba(255,225,180,.3)" stroke-width="3"/>
+<rect x="60" y="82" width="16" height="100" fill="url(#fxC2)" stroke="#6b4f14" stroke-width="1.5"/><rect x="154" y="82" width="16" height="100" fill="url(#fxC2)" stroke="#6b4f14" stroke-width="1.5"/>
+<g fill="#fbe7a6" stroke="#6b4f14" stroke-width="1"><circle cx="68" cy="96" r="2.6"/><circle cx="68" cy="168" r="2.6"/><circle cx="162" cy="96" r="2.6"/><circle cx="162" cy="168" r="2.6"/></g>
+<path d="M101 106 h28 v26 a6 6 0 0 1 -6 6 h-16 a6 6 0 0 1 -6 -6z" fill="url(#fxC2)" stroke="#6b4f14" stroke-width="2"/><circle cx="115" cy="117" r="4" fill="#2b1a08"/><path d="M113 119 h4 l1 9 h-6z" fill="#2b1a08"/></svg>`,
+chestLid:`<svg width="230" height="200" viewBox="0 0 230 200" aria-hidden="true" style="overflow:visible"><defs>
+<linearGradient id="fxC4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c08446"/><stop offset="1" stop-color="#7d4d25"/></linearGradient></defs>
+<clipPath id="fxC5"><path d="M20 84 Q20 26 115 26 Q210 26 210 84 Z"/></clipPath>
+<g class="lid2"><path d="M20 84 Q20 26 115 26 Q210 26 210 84 Z" fill="url(#fxC4)" stroke="#3e2714" stroke-width="3" stroke-linejoin="round"/>
+<g clip-path="url(#fxC5)"><rect x="60" y="20" width="16" height="66" fill="url(#fxC2)"/><rect x="154" y="20" width="16" height="66" fill="url(#fxC2)"/><path d="M60 20 V86 M76 20 V86 M154 20 V86 M170 20 V86" stroke="#6b4f14" stroke-width="1.5"/></g>
+<path d="M40 70 Q44 40 115 38" fill="none" stroke="rgba(255,230,190,.35)" stroke-width="5" stroke-linecap="round"/>
+<path d="M20 84 Q20 26 115 26 Q210 26 210 84 Z" fill="none" stroke="#3e2714" stroke-width="3" stroke-linejoin="round"/><path d="M20 84 H210" stroke="#3e2714" stroke-width="3"/></g></svg>`,
+cartBack:`<svg width="360" height="240" viewBox="0 0 360 240" aria-hidden="true" style="position:absolute;left:0;top:0;overflow:visible"><defs>
+<linearGradient id="fxW1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6f8a4a"/><stop offset="1" stop-color="#3f5229"/></linearGradient>
+<radialGradient id="fxW2" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#f6dcb6"/><stop offset="1" stop-color="#d2a77a"/></radialGradient></defs>
+<ellipse cx="190" cy="226" rx="160" ry="10" fill="rgba(0,0,0,.28)"/>
+<path d="M58 172 Q52 196 44 216 M70 172 Q76 196 84 214" fill="none" stroke="#4a3322" stroke-width="7" stroke-linecap="round"/>
+<ellipse cx="42" cy="218" rx="10" ry="5" fill="#3a2414"/><ellipse cx="88" cy="216" rx="10" ry="5" fill="#3a2414"/>
+<path d="M40 120 C40 92 92 92 92 120 L98 178 C80 186 52 186 34 178 Z" fill="url(#fxW1)" stroke="#2e3c1d" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M48 126 C50 150 46 166 42 176" fill="none" stroke="rgba(220,240,190,.3)" stroke-width="5" stroke-linecap="round"/>
+<path d="M36 150 H96" stroke="#6b4a26" stroke-width="5"/><rect x="60" y="146" width="10" height="9" rx="2" fill="#d4a646"/>
+<path d="M88 132 C104 136 116 138 124 140" fill="none" stroke="#2e3c1d" stroke-width="9" stroke-linecap="round"/><circle cx="126" cy="140" r="6" fill="url(#fxW2)" stroke="#7a5233" stroke-width="1.5"/>
+<circle cx="66" cy="84" r="20" fill="url(#fxW2)" stroke="#7a5233" stroke-width="2"/>
+<path d="M44 88 C40 56 92 50 92 84 C90 74 80 66 66 66 C54 66 46 74 44 88 Z" fill="url(#fxW1)" stroke="#2e3c1d" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="74" cy="86" r="2.4" fill="#2b2418"/><path d="M78 92 q4 2 6 0" fill="none" stroke="#7a5233" stroke-width="1.6" stroke-linecap="round"/><circle cx="80" cy="91" r="3" fill="rgba(220,120,100,.35)"/></svg>`,
+cartFront:`<svg width="360" height="240" viewBox="0 0 360 240" aria-hidden="true" style="position:absolute;left:0;top:0;overflow:visible"><defs>
+<linearGradient id="fxK1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c08a52"/><stop offset="1" stop-color="#7d5229"/></linearGradient>
+<radialGradient id="fxK2" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#8a5a2e"/><stop offset="1" stop-color="#4a2e14"/></radialGradient>
+<linearGradient id="fxK3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a7f86"/><stop offset=".5" stop-color="#d9dde2"/><stop offset="1" stop-color="#6d7279"/></linearGradient></defs>
+<path d="M128 132 L320 124 L306 190 L146 194 Z" fill="url(#fxK1)" stroke="#4a2e14" stroke-width="3" stroke-linejoin="round"/>
+<path d="M134 148 L316 142 M138 164 L312 158 M142 180 L308 174" stroke="rgba(60,34,12,.35)" stroke-width="2"/><path d="M132 134 L318 127" stroke="rgba(255,228,186,.4)" stroke-width="3" stroke-linecap="round"/>
+<path d="M128 132 l14 0 l2 62 l-14 0z M306 124 l14 0 l-12 66 l-14 0z" fill="url(#fxK3)" opacity=".85"/>
+<text x="226" y="170" text-anchor="middle" font-family="EB Garamond, Georgia, serif" font-size="21" font-weight="600" fill="#3a230f">Wick’s cart</text>
+<g class="wheel2"><circle cx="170" cy="198" r="26" fill="url(#fxK2)" stroke="#2e1c0c" stroke-width="4"/><circle cx="170" cy="198" r="19" fill="none" stroke="#a8743f" stroke-width="2"/><path d="M170 172 V224 M144 198 H196 M152 180 L188 216 M188 180 L152 216" stroke="#2e1c0c" stroke-width="3"/><circle cx="170" cy="198" r="6" fill="url(#fxK3)" stroke="#2e1c0c" stroke-width="1.5"/></g>
+<g class="wheel2"><circle cx="282" cy="196" r="26" fill="url(#fxK2)" stroke="#2e1c0c" stroke-width="4"/><circle cx="282" cy="196" r="19" fill="none" stroke="#a8743f" stroke-width="2"/><path d="M282 170 V222 M256 196 H308 M264 178 L300 214 M300 178 L264 214" stroke="#2e1c0c" stroke-width="3"/><circle cx="282" cy="196" r="6" fill="url(#fxK3)" stroke="#2e1c0c" stroke-width="1.5"/></g></svg>`,
+potion:`<svg class="tilt2" width="170" height="220" viewBox="0 0 170 220" aria-hidden="true" style="overflow:visible"><defs>
+<clipPath id="fxP0"><path d="M68 34 H102 V72 C138 88 150 112 150 140 A65 65 0 0 1 20 140 C20 112 32 88 68 72 Z"/></clipPath>
+<linearGradient id="fxP1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef5a4a"/><stop offset="1" stop-color="#8e1f1a"/></linearGradient>
+<radialGradient id="fxP2" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="rgba(255,255,255,.45)"/><stop offset=".5" stop-color="rgba(255,255,255,.08)"/><stop offset="1" stop-color="rgba(255,255,255,.02)"/></radialGradient>
+<linearGradient id="fxP3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a5a2e"/><stop offset=".5" stop-color="#c89058"/><stop offset="1" stop-color="#7a4c24"/></linearGradient></defs>
+<ellipse cx="85" cy="208" rx="56" ry="8" fill="rgba(0,0,0,.28)"/>
+<g clip-path="url(#fxP0)"><rect class="liquid2" x="10" y="90" width="150" height="130" fill="url(#fxP1)"/><circle cx="60" cy="150" r="5" fill="rgba(255,190,170,.6)"/><circle cx="96" cy="170" r="3.5" fill="rgba(255,190,170,.6)"/><circle cx="110" cy="138" r="2.5" fill="rgba(255,190,170,.6)"/></g>
+<path d="M68 34 H102 V72 C138 88 150 112 150 140 A65 65 0 0 1 20 140 C20 112 32 88 68 72 Z" fill="url(#fxP2)" stroke="#4a3322" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M40 118 C34 136 38 162 52 176" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="6" stroke-linecap="round"/>
+<rect x="64" y="30" width="42" height="8" rx="3" fill="#d4a646" stroke="#6b4f14" stroke-width="1.5"/>
+<path d="M66 10 C66 4 104 4 104 10 L102 32 H68 Z" fill="url(#fxP3)" stroke="#4a2e14" stroke-width="2"/></svg>`};
+function fxCard(e,cls,style){const rk=rarKey(e),rc=LRC[rk];return `<div class="mc2 ${cls}" style="${style||''}--rc:${rc}"><span class="lc-top"><span style="color:${rc}">${esc(e.rarity||RAR_L[rk])}</span></span><span class="lc-n">${iico(e)}<b>${esc(e.name)}</b></span>${twinkles(rk)}</div>`}
+function sceneHTML(k,d){const a=d.a,cap=t=>`<div class="fcap2">${t}</div>`;
+  const dust=[[-120,-20],[-80,-60],[-140,30],[120,-20],[80,-60],[140,30]].map(([x,y])=>`<span class="dust2" style="left:400px;top:300px;--dx:${x}px;--dy:${y}px"></span>`).join('');
+  if(k==='equip')return `<div class="shake2" style="position:absolute;inset:0"><div class="slotf2" style="left:322px;top:96px"><span>${esc(d.slot||'Equipped')}</span></div>${d.b?`<div class="tdeck2" style="left:60px;top:440px">${esc(d.bdest||'Carried')}</div>${fxCard(d.b,'prevout2','left:325px;top:100px;')}`:''}${fxCard(a,'slam2','left:325px;top:100px;')}<span class="impact2" style="left:325px;top:100px"></span>${dust}</div>${cap(`${esc(a.name)} → ${esc(d.slot||'equipped')}${d.b?`, ${esc(d.b.name)} → ${esc(d.bdest==='Off hand'?'off hand':'your pack')}`:''}`)}`;
+  if(k==='unequip')return `<div class="slotf2" style="left:322px;top:96px"><span>${esc(d.slot||'')}</span></div><div class="tdeck2" style="left:60px;top:440px">Carried</div>${fxCard(a,'liftout2','left:325px;top:100px;')}${cap(`${esc(a.name)} → your pack`)}`;
+  if(k==='bag')return `<div class="bagsq2" style="position:absolute;left:315px;top:250px">${FXART.sack}</div>${fxCard(a,'intobag2','left:325px;top:110px;')}<span class="poof2" style="left:375px;top:266px"></span>${cap(`Into the ${esc(d.bag||'bag')}`)}`;
+  if(k==='loot')return `<div style="position:absolute;left:285px;top:240px;width:230px;height:200px">${FXART.chestBody}</div>${fxCard(a,'intochest2','left:325px;top:100px;')}<div style="position:absolute;left:285px;top:240px;width:230px;height:200px">${FXART.chestLid}</div>${[[390,-90,-160],[400,-30,-200],[410,40,-190],[395,100,-150],[405,-60,-120],[400,70,-110]].map(([x,dx,dy])=>`<span class="coin2" style="left:${x}px;top:300px;--dx:${dx}px;--dy:${dy}px"></span>`).join('')}${cap(`${esc(a.name)} → party loot`)}`;
+  if(k==='give')return `${fxCard(a,'giveaway2','left:325px;top:150px;')}<div class="gbanner2" style="--gc:${d.col||'#2d5d93'}">${esc(d.to||'')}</div>${cap(`${esc(a.name)} → ${esc(d.to||'')}`)}`;
+  if(k==='sell')return `<div class="cartgo2" style="position:absolute;left:200px;top:236px;width:360px;height:240px">${FXART.cartBack}${fxCard(a,'tocart2','left:170px;top:-50px;')}${FXART.cartFront}<span class="puff2" style="left:120px;top:200px"></span><span class="puff2" style="left:100px;top:210px;animation-delay:1.55s"></span><span class="puff2" style="left:130px;top:215px;animation-delay:1.75s"></span></div>${cap(`Wick takes ${esc(a.name)} to ${esc(d.to||'the shop')}`)}`;
+  return ''}
+function playScene(k,d){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const html=sceneHTML(k,d);if(!html)return;
+  const el=document.createElement('div');el.className='fxlayer';el.setAttribute('aria-hidden','true');
+  const s=Math.min(1,(innerWidth-16)/800,(innerHeight-16)/580);el.innerHTML=`<div class="fxstage" style="transform:translate(-50%,-50%) scale(${s})">${html}</div>`;
+  document.querySelectorAll('.fxlayer').forEach(x=>x.remove());document.body.appendChild(el);setTimeout(()=>el.classList.add('out'),k==='sell'?2500:1900);setTimeout(()=>el.remove(),k==='sell'?2800:2200)}
+/* the wheel's options for an item a player is carrying */
+function gearOpts(h,e){const H=D.party.find(c=>c.id===h);if(!H||(e.kind||'item')!=='item')return[];const o=[];const {m,where}=dollMap(H);const it=items(H);
+  if(e.in)o.push({k:'out',l:'Take it out',run:()=>wDrop(h,e,'pack','unequip',{})});
+  if(where[e.id])o.push({k:'unequip',l:'Unequip',run:()=>wDrop(h,e,'pack','unequip',{slot:SLOT_L[where[e.id]]})});
+  else if(!e.container&&wearable(e)){const so=slotOpts(H,e);const lab=z=>z.startsWith('swap:')?'In place of '+((it.find(x=>x.id===z.slice(5))||{}).name||'a ring'):SLOT_L[z]+(m[z]&&m[z].length>=CAP[z]?' (swaps '+first(m[z][0].name)+')':'');
+    const run=z=>()=>{const prev=z.startsWith('swap:')?it.find(x=>x.id===z.slice(5)):(m[z]&&m[z].length>=CAP[z]?m[z][0]:null);const bdest=prev&&z==='weap'&&!m.off.length&&guessSlot(prev)==='weap'?'Off hand':'Carried';wDrop(h,e,z.startsWith('swap:')?z:'slot:'+z,'equip',{slot:z.startsWith('swap:')?'Rings':SLOT_L[z],b:prev,bdest})};
+    if(so.length>1)o.push({k:'equip',l:'Equip',subs:so.map(z=>({l:lab(z),col:'#f3c45a',run:run(z)}))});else if(so.length===1)o.push({k:'equip',l:'Equip',run:run(so[0])})}
+  const bags=it.filter(b=>b.container&&b.id!==e.id&&b.id!==e.in&&!b.in);
+  if(!e.container&&bags.length)o.push({k:'bag',l:'Put in a bag',subs:bags.map(b=>({l:b.name,col:'#7a5233',run:()=>wDrop(h,e,'in:'+b.id,'bag',{bag:b.name})}))});
+  return o}
+function wDrop(h,e,zone,kind,d){WHEEL=null;render();playScene(kind,{a:e,...d});doDrop(h,e.id,zone)}
+
+/* ---------- the fly wheel: press and hold an item card ---------- */
+let WHEEL=null,WHT=null,WFIRED=false,SELLFX=null;
+function wheelOpen(h,eid){const c=h==='stash'?D.stash:D.party.find(x=>x.id===h);if(!c||!canHandle(h))return;WHEEL={h,e:eid,sub:null,sell:false};SEND=null;render()}
+document.addEventListener('pointerdown',ev=>{const card=ev.target.closest&&ev.target.closest('.lc[data-wh]');if(!card||ev.button>0)return;WFIRED=false;card.classList.add('holding');clearTimeout(WHT);
+  WHT=setTimeout(()=>{WFIRED=true;card.classList.remove('holding');wheelOpen(card.dataset.wh,card.dataset.e)},500)});
+const wStop=ev=>{clearTimeout(WHT);document.querySelectorAll('.lc.holding').forEach(x=>x.classList.remove('holding'))};
+['pointerup','pointercancel','pointerleave','dragstart'].forEach(t=>document.addEventListener(t,wStop,true));
+document.addEventListener('contextmenu',ev=>{const card=ev.target.closest&&ev.target.closest('.lc[data-wh]');if(!card)return;ev.preventDefault();clearTimeout(WHT);WFIRED=true;wheelOpen(card.dataset.wh,card.dataset.e)});
+document.addEventListener('click',ev=>{if(WFIRED&&ev.target.closest&&ev.target.closest('.lc')){WFIRED=false;ev.stopPropagation();ev.preventDefault()}},true);
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&WHEEL){WHEEL=null;SEND=null;render()}});
+const WI={equip:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/>',unequip:'<path d="M19 12H5M11 6l-6 6 6 6"/>',out:'<path d="M12 20V8M6 13l6-6 6 6M4 4h16"/>',bag:'<path d="M6 8h12l1 12H5zM9 8V6a3 3 0 0 1 6 0v2"/>',take:'<path d="M12 4v12M6 11l6 6 6-6M4 20h16"/>',give:'<path d="M4 12h12M12 6l6 6-6 6"/><circle cx="20" cy="12" r="1"/>',sell:'<path d="M12 3v18M16.5 7.5C16 6 14.3 5 12 5c-2.8 0-4.5 1.3-4.5 3.2 0 4.3 9 2.3 9 6.6 0 1.9-1.9 3.2-4.5 3.2-2.4 0-4.2-1.1-4.7-2.8"/>',read:'<path d="M12 8h.01M11 12h1v5h1M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/>',loot:'<path d="M4 9h16v11H4zM4 9l2-5h12l2 5M10 13h4"/>'};
+function wheelOpts(h,e){const o=gearOpts(h,e);const isDM=ME==='dm';
+  if(h==='stash'&&!isDM&&D.party.some(c=>c.id===ME))o.push({k:'take',l:'Take it',run:()=>wMove(h,ME,e)});
+  const to=D.party.map(c=>c.id).filter(id=>id!==h&&!(h==='stash'&&id===ME&&!isDM));
+  o.push({k:'give',l:'Give to…',subs:[...to.map(id=>({l:first(holderName(id)),col:crestCol(id),run:()=>wMove(h,id,e)})),...(h!=='stash'?[{l:'Party loot',col:'#8a5a2b',run:()=>wMove(h,'stash',e)}]:[])]});
+  if(h!=='stash'&&!isDM)o.push({k:'loot',l:'To party loot',run:()=>wMove(h,'stash',e)});
+  if(!e.quest)o.push({k:'sell',l:'Sell…',run:()=>{SEND={h,e:e.id};WHEEL.sell=true;render()}});
+  o.push({k:'read',l:'Read it',run:()=>{WHEEL=null;if(tab()!=='sheet')LOPEN=LOPEN==='quest'?'quest':h;ISEL=e.id;ISELH=h;render();setTimeout(()=>{const d=$('.idetail');d&&d.scrollIntoView({behavior:'smooth',block:'center'})},50)}});
+  return o}
+function wMove(h,to,e){WHEEL=null;const from=document.querySelector(`.lc[data-wh="${CSS.escape(h)}"][data-e="${CSS.escape(e.id)}"]`);
+  if(from&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const r=from.getBoundingClientRect(),g=from.cloneNode(true);g.classList.add('flycard');g.style.left=r.left+'px';g.style.top=r.top+'px';g.style.width=r.width+'px';g.style.height=r.height+'px';
+    const t=to==='stash'?document.querySelector('.chestdeck'):document.querySelector(`.pcard[data-id="${CSS.escape(to)}"]`);if(t){const q=t.getBoundingClientRect();g.style.setProperty('--tx',(q.left+q.width/2-r.left-r.width/2)+'px');g.style.setProperty('--ty',(q.top+q.height/2-r.top-r.height/2)+'px')}
+    document.body.appendChild(g);setTimeout(()=>g.remove(),900)}
+  if(!from||!(to==='stash'?document.querySelector('.chestdeck'):document.querySelector(`.pcard[data-id="${CSS.escape(to)}"]`)))playScene(to==='stash'?'loot':'give',{a:e,to:to==='stash'?'Party loot':holderName(to),col:to==='stash'?'#8a5a2b':crestCol(to)});
+  act('p_move_item',{from_id:h,to_id:to,entry_id:e.id,actor:actor()},`${e.name} → ${to==='stash'?'party loot':holderName(to)}`)}
+function wheelHTML(){if(!WHEEL)return'';const c=WHEEL.h==='stash'?D.stash:D.party.find(x=>x.id===WHEEL.h);const e=c&&items(c).find(x=>x.id===WHEEL.e);if(!e){WHEEL=null;return''}
+  if(WHEEL.sell&&!SEND){if(SELLFX){playScene('sell',{a:e,to:SELLFX});SELLFX=null}WHEEL=null;return''}
+  const rk=rarKey(e),rc=LRC[rk];
+  if(WHEEL.sell)return `<div class="wheel-bg" data-act="w-close"></div><div class="wsell" role="dialog" aria-label="Sell ${esc(e.name)}"><div class="wsell-card" style="--rc:${rc}"><b class="wsell-h">Sell ${esc(e.name)}</b>${itemActions(WHEEL.h,e)}</div></div>`;
+  const opts=wheelOpts(WHEEL.h,e),n=opts.length;
+  const btns=opts.map((o,j)=>{const a=(-90+j*360/n)*Math.PI/180,x=50+34*Math.cos(a),y=50+34*Math.sin(a),on=WHEEL.sub===o.k;
+    let subs='';if(on&&o.subs){const m=o.subs.length,spread=Math.min(.5,2.6/m);subs=o.subs.map((s,q)=>{const b=a+(q-(m-1)/2)*spread,sx=50+48*Math.cos(b),sy=50+48*Math.sin(b);
+      return `<button class="wsub" style="left:${sx}%;top:${sy}%;--sc:${s.col};animation-delay:${q*40}ms" data-act="w-sub" data-v="${j}" data-i="${q}">${esc(s.l)}</button>`}).join('')}
+    return `<button class="wopt${on?' on':''} w-${o.k}" style="left:${x}%;top:${y}%;animation-delay:${j*45}ms" data-act="w-opt" data-v="${j}" aria-expanded="${on}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${WI[o.k]}</svg><span>${o.l}</span></button>${subs}`}).join('');
+  return `<div class="wheel-bg" data-act="w-close"></div><div class="wheel" role="dialog" aria-label="Options for ${esc(e.name)}">${btns}
+    <div class="whcard" style="--rc:${rc}"><span class="lc-top"><span style="color:${rc}">${esc(e.rarity||RAR_L[rk])}</span></span><span class="lc-n">${iico(e)}<b>${esc(e.name)}</b></span><span class="tx">${esc(e.desc||'')}</span><span class="sub" style="margin-top:auto">${WHEEL.sub?'Pick one from the outer ring.':'Pick an option, or tap outside to close.'}</span>${twinkles(rk)}</div></div>`}
+function wheelClick(a,b){if(!WHEEL)return;const c=WHEEL.h==='stash'?D.stash:D.party.find(x=>x.id===WHEEL.h);const e=c&&items(c).find(x=>x.id===WHEEL.e);if(!e){WHEEL=null;render();return}
+  if(a==='w-close'){WHEEL=null;SEND=null;render();return}
+  const o=wheelOpts(WHEEL.h,e)[+b.dataset.v];if(!o)return;
+  if(a==='w-opt'){if(o.subs){WHEEL.sub=WHEEL.sub===o.k?null:o.k;render()}else o.run()}
+  else if(a==='w-sub'){const s=o.subs&&o.subs[+b.dataset.i];s&&s.run()}}
 
 /* ---------- guide: the i on each card, and the Guide button by each tab's title ---------- */
 let INFO_OPEN=null,GUIDE=null;
@@ -1153,6 +1497,20 @@ const kv=(k,v)=>`<p><span class="k">${k}</span><br>${v}</p>`;
 const GREED=[['Half its value or less',5],['Up to 80% of value',8],['Up to its value',12],['Up to 125%',15],['Up to 150%',18],['More than 150%',22]];
 function stLevel(S){const mk=stevenMarks(S);let lv=0;STEVEN_LV.forEach((L,i)=>{if(mk>=L.m)lv=i});return lv}
 const INFO={
+  gTop:{tab:'sheet',t:'The top line',b:()=>kv('What it shows','Your gold, your ash jars and how many attunement slots you’re using, next to your name.')+kv('Changing them','Click the gold or the ash jars to change them, then Save. Attuned isn’t edited here: it counts the gear below that you’re attuned to, which comes from D&amp;D Beyond.')},
+  gDecks:{tab:'sheet',t:'Gear and Abilities',b:()=>kv('The four decks','<ul><li><b>Gear</b>: what the things you wear and carry do.</li><li><b>Class features</b>: your class abilities and feats from D&amp;D Beyond, with their action type and uses.</li><li><b>Reactions, auras and defenses</b>: your saves, resistances and reactions.</li><li><b>From the party</b>: what the others have up that helps you, such as an aura.</li></ul>')+kv('Using them','Click a deck to deal its cards out, and click it again to put them away. The open deck is outlined and says “Open · click to close”. Click a card to bring it to the front and read all of it.')+kv('Reading a card','The top line says when it applies (When you hit, When you’re attacked, Ability checks, Helps allies, Anytime). The name in the corner is whose card it is, in their crest color. A green outline and “Live” means it’s working right now, such as an aura while the Circle is together. A grey card marked “Needs attunement” is gear you’re wearing but not attuned to: it turns on once you attune on D&amp;D Beyond.')+kv('The glow','Pointing at a card that comes from an item lights that item up in gold: on the figure, in its slot box and in your inventory. The last card you clicked stays lit.')},
+  gHold:{tab:'sheet',t:'Holding cards',b:()=>kv('Holding a card','Click the pin in a card’s corner to hold it on the right, or drag the card to the left or right edge of the screen. Each side has its own Holding board. Drag a held card across to move it to the other side, and click its pin again to let it go. Clear empties a board.')+kv('Where they show','Held cards stay on the Gear and Encounter tabs, so they’re there in a fight. On a smaller screen each board tucks into a slim “Holding” tab on its edge: point at it or tap it to slide it out.')+kv('Saved per device','Held cards are kept by the browser, so your phone and your laptop each keep their own.')},
+  gEquip:{tab:'sheet',t:'Equipping gear',b:()=>kv('Ways to equip','Drag an item onto the figure or onto a slot box, press Equip on an item, or use the fly wheel (below). An empty slot has a “+ Add” button that lists what you’re carrying that fits there, bags included.')+kv('Choosing the slot','When an item could go in more than one place, the site asks: a one-handed weapon (main hand or off hand), a shield (off hand or main hand), or a ring when all your ring spots are full (which ring to replace). Armor, boots, cloaks and two-handed weapons go straight to their slot. If the slot is taken, the choice says what gets swapped out.')+kv('What gets swapped','The item you replace goes back to Carried. Swapping main-hand weapons puts the old one in your off hand if that hand is free.')+kv('Attunement','Equipping doesn’t attune. Gear that needs attunement does nothing until you attune to it on D&amp;D Beyond.')},
+  gInv:{tab:'sheet',t:'Inventory decks',b:()=>kv('The decks','Under the figure your gear is in decks: <b>Equipped</b>, <b>Carried</b>, and one deck for each bag you have. Each shows how many cards it holds and how many still need attunement.')+kv('Using them','Click a deck to deal its item cards. Click a card to bring it to the front: its details open underneath with the usual buttons. You can drag a card onto the figure, a slot or another deck.')+kv('Magic items','Cards for magic items twinkle, more for rarer items. The band across the top is the rarity color.')},
+  gWheel:{tab:'sheet',t:'The fly wheel',b:()=>kv('Opening it','Press and hold a card for half a second (a bar fills along its bottom), or right-click it. Tap outside or press Escape to close it.')+kv('The options','<ul><li><b>Equip</b> or <b>Unequip</b>, and <b>Take it out</b> for something in a bag.</li><li><b>Put in a bag</b>: pick the bag.</li><li><b>Give to…</b>: pick a player or Party loot.</li><li><b>To party loot</b>.</li><li><b>Sell…</b>: the card flips over to the sale form (not for quest items).</li><li><b>Read it</b>: opens the card’s details.</li></ul>')+kv('The second ring','When an option needs one more choice (which hand, which bag, which player), a second ring opens around it.')+kv('The scenes','Each action plays a short scene while it saves: Equip slams the card into its slot and knocks the old item out, bags swallow it, the party chest snaps shut on it, a gift flies off to the player, and a sale goes into Wick’s cart as he rolls away. If your device is set to reduce motion, the scenes are skipped.')},
+  pMoney:{tab:'party',t:'Money',b:()=>kv('The top line','Gold on hand is everyone’s gold plus the party loot. The Vaelmar bank is the party account. Ash jars are counted across the whole party.')},
+  pShared:{tab:'party',t:'Party loot and quest items',b:()=>kv('Party loot','The chest at the top is what the party shares. Click it to deal its cards out. Anyone can take something from it or add to it.')+kv('Quest items','The sealed deck gathers every item tied to the story, whoever is carrying it. Each card says who holds it. Quest items can’t be sold.')},
+  pCards:{tab:'party',t:'The players',b:()=>kv('Character cards','Each player has a card with their crest, AC and gold. Their magic items peek out as a fan of cards, rarest first.')+kv('Opening one','Click a player to deal their items out, with filters for Magic gear, Quest items, Documents and Everyday. Click a card to bring it to the front and see its details. You can look at anyone’s gear, but only move your own.')},
+  pGive:{tab:'party',t:'Taking, giving and selling',b:()=>kv('The fly wheel','Press and hold a card (or right-click it) that you’re allowed to handle: your own items and the party loot. The DM can handle anything.')+kv('From the party loot','<b>Take it</b> puts it in your gear. <b>Give to…</b> hands it to another player.')+kv('Your own items','<b>Give to…</b> another player or the party loot, or <b>To party loot</b>. The card flies to whoever gets it.')+kv('Attunement','An item that changes hands isn’t attuned to its new holder: they attune to it on D&amp;D Beyond.')+kv('Selling','<b>Sell…</b> flips the card to the sale form: Steven at the Vaelmar shop (you set the price, and it may sit on the shelf a while) or Orsolo (sells at what it’s worth and keeps a cut). Wick carries it either way. The Shop guide has the details.')},
+  pLog:{tab:'party',t:'Recent changes',b:()=>kv('Reading it','Click Recent changes to open it. Each line says what kind of change it was, who it affected, what changed (for example “Longsword: equipped to main hand” or “Wand of Magic Missiles went from Party loot to Rina”), and who did it and when.')+kv('Filtering','Click a player, or Party loot, to see only the changes that touched them. It shows 25 at a time: Show more goes further back, up to the last 150 changes.')},
+  eNow:{tab:'encounter',t:'Right now',b:()=>kv('Using it','Pick what’s happening: attacking, casting a spell, being attacked, making a save, or an ability check. You get the one number that matters (to-hit, spell save DC, your AC or your save), whether to roll with advantage or disadvantage and why, and every card that applies, face up.')+kv('Conditions','Mark your conditions in the strip at the top and they count automatically. When attacking, open “My target is…” to mark the enemy’s.')+kv('Spells','Most spells don’t roll to hit: “I’m casting a spell” shows your save DC. Tick “This spell makes a spell attack roll” for the few that do.')},
+  eHand:{tab:'encounter',t:'Your hand and the strip',b:()=>kv('Your hand','The decks on the left sort your gear by moment: start of combat, when you hit, when you’re attacked, ability checks, helping allies, and keep in mind. Point at a deck or click it to deal it out.')+kv('The strip','Along the top: the Circle (whether all seven bands are close), buffs on you, auras, concentration and conditions. Click any of them to change it.')},
+  eTrack:{tab:'encounter',t:'Tracking the fight',b:()=>kv('Opening it','“Track the fight” is collapsed by default. Opening it is remembered on that device.')+kv('Enemies','Add enemies by the names on the map. Each one gets a numbered token and a condition bar (Fresh to Down) that you set from what the DM says.')+kv('Logging','Follow the steps to log an attack, a spell save, an attack on you or a save you made. The party’s results build up what everyone knows: the AC range (only the newest rolls that agree count, in case of Shield or cover), damage it resists, how it does on each save, and the DCs it has used. The full history is in the fight log at the bottom.')},
   wick:{tab:'shop',t:'Sending Wick',b:()=>{const S=D.shop||{},r=S.runner||{},m=runDC(S,'main'),bk=runDC(S,'back'),loy=+r.loyalty||0;return kv('What it is',`Wick carries what you give him to the Nest and/or Steven’s shop, then comes back to wherever the party is with gold and news. Nothing is known until he’s back.`)
     +kv('The roll',`He rolls a d20 once per run. Roll under the run DC and something goes wrong on the road. Right now the run DC is <b>${m+1}</b> on the main road (${m*5}% chance of trouble) and <b>${bk+1}</b> on the back roads (${bk*5}%).<br>Run DC = 3 + heat (<b>${+S.heat||0}</b>), −2 on the back roads.`)
     +kv('If it goes wrong',`He can be late, lose cargo, lose the coin he carries, get questioned, or not come back at all. If he’s questioned he keeps quiet on a d6 roll of his loyalty or less: <b>${loy} in 6</b> right now.`)
@@ -1186,7 +1544,7 @@ function placeInfo(){let el=document.getElementById('infopop');if(!INFO_OPEN){el
   const btn=document.querySelector(`.ib[data-k="${INFO_OPEN}"]`);if(!btn)return;const r=btn.getBoundingClientRect();const w=el.offsetWidth;
   el.style.top=(window.scrollY+r.bottom+8)+'px';el.style.left=Math.max(16,Math.min(window.scrollX+r.left-12,window.scrollX+document.documentElement.clientWidth-w-16))+'px'}
 function guideHTML(tab){const keys=Object.keys(INFO).filter(k=>INFO[k].tab===tab||(tab==='shop'&&INFO[k].tab==='gear'));
-  return `<div role="dialog" aria-label="Guide"><div class="row"><h3 style="flex:1;margin:0">${tab==='shop'?'Shop guide':'House guide'}</h3><button class="btn sm" data-act="guide-x">Close</button></div><p class="sub">Everything on this page, with today’s numbers. The <span class="ib" style="pointer-events:none">i</span> on each card opens the same text.</p>${keys.map(k=>`<section><h4>${esc(INFO[k].t)}</h4>${INFO[k].b()}</section>`).join('')}</div>`}
+  return `<div role="dialog" aria-label="Guide"><div class="row"><h3 style="flex:1;margin:0">${({shop:'Shop guide',house:'House guide',sheet:'Gear guide',party:'Party and loot guide',encounter:'Encounter guide'})[tab]||'Guide'}</h3><button class="btn sm" data-act="guide-x">Close</button></div><p class="sub">${tab==='shop'||tab==='house'?'Everything on this page, with today’s numbers. The <span class="ib" style="pointer-events:none">i</span> on each card opens the same text.':'How everything on this page works.'}</p>${keys.map(k=>`<section><h4>${esc(INFO[k].t)}</h4>${INFO[k].b()}</section>`).join('')}</div>`}
 function placeGuide(){let el=document.getElementById('guide');if(!GUIDE){el&&el.remove();return}if(!el){el=document.createElement('div');el.id='guide';document.body.appendChild(el)}el.innerHTML=guideHTML(GUIDE)}
 const guideBtn=t=>`<button class="btn sm gbtn" data-act="guide" data-v="${t}"><span class="ib" style="pointer-events:none">i</span>Guide</button>`;
 
@@ -2320,7 +2678,7 @@ function partyRail(){const F=FT();
 function encounterTab(c){const cs=((FT().conds||{})[c.id])||[];
   EQ.seven=circleOn();EQ.you=new Set([...cs.map(k=>YOU_MAP[k]).filter(Boolean),...[...EQ.you].filter(k=>k==='dodging')]);
   syncSit();
-  return `<div class="frame">${hand(c)}<div class="stack center" style="gap:14px;min-width:0">${strip(c)}${rightNow(c)}${tracker(c)}</div>${partyRail()}</div>`}
+  return `<div class="frame">${hand(c)}<div class="stack center" style="gap:14px;min-width:0"><div class="row" style="justify-content:flex-end;margin-bottom:-6px">${guideBtn('encounter')}</div>${strip(c)}${rightNow(c)}${tracker(c)}</div>${partyRail()}</div>`}
 
 /* clicks for everything above */
 function ftClick(a,b){const v=b.dataset.v,k=b.dataset.k,id=b.dataset.id;const fo=()=>(FT().foes||[]).find(f=>FSEL&&f.k===FSEL.k);
@@ -2445,6 +2803,7 @@ function render(){renderTabs();const app=$('#app');if(!D)return;applyPage(tab())
   app.classList.toggle('wide',t==='encounter');app.innerHTML=t==='sheet'?chips2+sheet(viewed()):t==='encounter'?chips2+encounterTab(viewed()):t==='party'||t==='loot'?loot():t==='shop'?shop():t==='house'?house():journal();
   if((t==='sheet'||t==='encounter')&&viewed())app.insertAdjacentHTML('beforeend',pinDock(viewed()));
   if(SLOTASK)app.insertAdjacentHTML('beforeend',slotAsk());
+  if(WHEEL)app.insertAdjacentHTML('beforeend',wheelHTML());
   if(t==='sheet')gGlow(GSEL);
   if(t==='journal')hoThumbs();}
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&(INFO_OPEN||GUIDE)){INFO_OPEN=null;GUIDE=null;placeInfo();placeGuide()}});
@@ -2460,14 +2819,14 @@ document.addEventListener('click',ev=>{
   if(a==='pick'){ME=b.dataset.id;LOPEN=null;SEND=null;location.hash='sheet';render();window.scrollTo(0,0)}
   else if(a==='dmpin'){ME='pin';PINERR='';render()}
   else if(a==='switch'){HODM=null;HOALL=false;HOADD=false;PICK=null;ME=null;VIEW=null;DMX=null;PIN=null;DMED=null;IEDIT=null;SELLING=null;PRICING=null;SCONF=false;LOPEN=null;SEND=null;EDIT=false;render()}
-  else if(a==='lopen'){LOPEN=LOPEN===b.dataset.id?null:b.dataset.id;SEND=null;ISEL=null;IFILT='all';render();const o=$('#lopen');o&&o.scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(a==='lopen'){LOPEN=LOPEN===b.dataset.id?null:b.dataset.id;SEND=null;ISEL=null;ISELH=null;IFILT='all';LDEALT.clear();render();const o=$('#lopen');o&&o.scrollIntoView({behavior:'smooth',block:'start'})}
   else if(a==='lclose'){LOPEN=null;SEND=null;render()}
   else if(a==='move')act('p_move_item',{from_id:b.dataset.h,to_id:b.dataset.to,entry_id:b.dataset.e,actor:actor()},'Moved to '+holderName(b.dataset.to));
   else if(a==='wear')act('p_update_entry',{holder_id:b.dataset.h,entry_id:b.dataset.e,patch:{active:b.dataset.v==='1'},actor:actor()},'Updated');
   else if(a==='use')act('p_update_entry',{holder_id:b.dataset.h,entry_id:b.dataset.e,patch:{left:+b.dataset.v},actor:actor()},'Updated');
   else if(a==='send'){SEND={h:b.dataset.h,e:b.dataset.e};render();const i=document.getElementById('ask-'+b.dataset.e);i&&i.focus()}
-  else if(a==='send-cancel'){SEND=null;render()}
-  else if(a==='send-go'){const g=id=>{const x=document.getElementById(id+'-'+b.dataset.e);return x&&x.value!==''?Math.max(0,Math.floor(+x.value)):null};const dest=(SEND&&SEND.dest)||'shop';const v=dest==='shop'?g('ask'):null,mn=dest==='shop'?g('min'):null;SEND=null;act('p_send_to_shop',{from_id:b.dataset.h,entry_id:b.dataset.e,asking:v,actor:actor(),min_price:mn,dest},dest==='nest'?'Wick has it. He’ll drop it with Orsolo on his next run.':'Wick has it. It’s on the shop ledger.')}
+  else if(a==='send-cancel'){SEND=null;SELLFX=null;render()}
+  else if(a==='send-go'){if(WHEEL&&WHEEL.sell)SELLFX=((SEND&&SEND.dest)||'shop')==='nest'?'Orsolo':'Steven’s shop';const g=id=>{const x=document.getElementById(id+'-'+b.dataset.e);return x&&x.value!==''?Math.max(0,Math.floor(+x.value)):null};const dest=(SEND&&SEND.dest)||'shop';const v=dest==='shop'?g('ask'):null,mn=dest==='shop'?g('min'):null;SEND=null;act('p_send_to_shop',{from_id:b.dataset.h,entry_id:b.dataset.e,asking:v,actor:actor(),min_price:mn,dest},dest==='nest'?'Wick has it. He’ll drop it with Orsolo on his next run.':'Wick has it. It’s on the shop ledger.')}
   else if(a==='send-dest'){SEND={...SEND,dest:b.dataset.v};render()}
   else if(a==='rp-open'){REPRICE=b.dataset.id;render()}
   else if(a==='rp-cancel'){REPRICE=null;render()}
@@ -2504,10 +2863,15 @@ document.addEventListener('click',ev=>{
   else if(a.startsWith('ft-'))ftClick(a,b);
   else if(a.startsWith('fl-'))flClick(a,b);
   else if(a.startsWith('rn-'))rnClick(a,b);
+  else if(a.startsWith('w-'))wheelClick(a,b);
+  else if(a==='act-open'){ACTOPEN=!ACTOPEN;render()}
+  else if(a==='act-f'){ACTF=b.dataset.v;ACTN=25;render()}
+  else if(a==='act-more'){ACTN+=25;render()}
+  else if(a==='inv-d'){INVD=INVD===b.dataset.v?null:b.dataset.v;ISEL=null;ISELH=null;LDEALT.delete('inv|'+(viewed()||{}).id+'|'+INVD);render()}
   else if(a==='gd-lock'||a==='gc-pin'||a==='gc-front'||a==='pd-side'||a==='pd-clear')gcClick(a,b);
   else if(a==='pc-tog'){const id=b.dataset.id;if(PALL){PALL=false;PEXP=new Set((D.house.people||[]).map(p=>p.id))}PEXP.has(id)?PEXP.delete(id):PEXP.add(id);render()}
   else if(a==='pc-all'){PALL=!PALL;PEXP.clear();render()}
-  else if(a==='isel'){ISEL=ISEL===b.dataset.id?null:b.dataset.id;render()}
+  else if(a==='isel'){const h=b.dataset.h||ISELH||LOPEN;const same=ISEL===b.dataset.id&&(!b.dataset.h||ISELH===h);ISEL=same?null:b.dataset.id;ISELH=same?null:h;render()}
   else if(a==='ifilt'){IFILT=b.dataset.v;ISEL=null;render()}
   else if(a==='eq'){EQ[b.dataset.k]=b.dataset.v;if(b.dataset.k==='kind')EQ.close=b.dataset.v==='melee';render()}
   else if(a==='eqset'){const S=EQ[b.dataset.k];S.has(b.dataset.v)?S.delete(b.dataset.v):S.add(b.dataset.v);render()}
@@ -2528,7 +2892,7 @@ window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
 /* keep every screen current: pick up other people's changes, and bring Wick home when he's due */
 let LASTTICK=0,LASTCOOL=0,SIG='';
 const sig=()=>JSON.stringify([D&&D.updated,HO.map(h=>h.id).join(),(D&&D.journal.notes.length),ME==='dm'&&DMX?JSON.stringify(DMX.trip||null):''].concat(D&&D.activity[0]?[D.activity[0].created_at]:[]));
-const quiet=()=>!FHIT&&!(STRIP==='give')&&!FADD&&!FEDIT&&!FBUFF&&!FCONC&&!CIRCLE_OFF&&!HOV&&!HOADD&&!HOREN&&!INFO_OPEN&&!GUIDE&&!TCONF&&!BUSY&&!DRAG&&!PICK&&!SCONF&&!CTOWN&&!JOBF&&!REPRICE&&!QUIET&&!VALUING&&!EDIT&&!SEND&&!IEDIT&&!DMED&&!SELLING&&!PRICING&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+const quiet=()=>!WHEEL&&!FHIT&&!(STRIP==='give')&&!FADD&&!FEDIT&&!FBUFF&&!FCONC&&!CIRCLE_OFF&&!HOV&&!HOADD&&!HOREN&&!INFO_OPEN&&!GUIDE&&!TCONF&&!BUSY&&!DRAG&&!PICK&&!SCONF&&!CTOWN&&!JOBF&&!REPRICE&&!QUIET&&!VALUING&&!EDIT&&!SEND&&!IEDIT&&!DMED&&!SELLING&&!PRICING&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 async function refresh(force){if(!D||BUSY)return;try{
   await load();const T=D.shop&&D.shop.trip;const due=T&&T.phase==='out'&&Date.now()>=+new Date(T.returnAt)&&Date.now()-LASTTICK>60000,cool=!T&&(+(D.shop||{}).heat||0)>0&&Date.now()-LASTCOOL>600000;if(due||cool){if(due)LASTTICK=Date.now();else LASTCOOL=Date.now();const r=await rpc('p_tick',{});if(r!=='on the road')await load()}if(ME==='dm'&&PIN){const g=await rpc('dm_get',{pin:PIN});if(g&&!g.error)DMX=g.docs||{}}
   const n=sig();if((force||n!==SIG||(tab()==='shop'&&D.shop&&D.shop.trip))&&quiet()){SIG=n;render()}}catch(e){}}
