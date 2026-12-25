@@ -363,6 +363,18 @@ body.gdragging .pindock.empty{display:flex}
 .treas{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;font-size:1rem}.treas>span{display:inline-flex;align-items:center;gap:7px}.treas b{color:var(--ink);font-size:1.15rem}
 .twk{position:absolute;pointer-events:none;opacity:0;fill:#f3c45a;animation:twk 2.6s ease-in-out infinite;filter:drop-shadow(0 0 3px rgba(243,196,90,.9))}
 @keyframes twk{0%,100%{opacity:0;transform:scale(.3) rotate(0)}45%,55%{opacity:1;transform:scale(1) rotate(45deg)}}
+.twk-lo{animation-duration:4.2s;filter:none;fill:#e8cf8e}
+@keyframes twklo{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:.5;transform:scale(.85) rotate(30deg)}}
+.twk-lo{animation-name:twklo}
+.twk-hi{filter:drop-shadow(0 0 4px rgba(243,196,90,1)) drop-shadow(0 0 8px rgba(255,236,170,.7));fill:#ffd774}
+.twk-top{animation-duration:2.1s;fill:#fff1bf;filter:drop-shadow(0 0 4px #ffd774) drop-shadow(0 0 10px rgba(255,214,110,.9))}
+.sheen{position:absolute;inset:0;pointer-events:none;border-radius:inherit;overflow:hidden}
+.sheen::before{content:'';position:absolute;top:-20%;bottom:-20%;left:-60%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,250,225,.55) 45%,rgba(255,255,255,.85) 50%,rgba(255,250,225,.55) 55%,transparent);transform:skewX(-18deg);animation:sheen 4.6s ease-in-out infinite;mix-blend-mode:screen}
+.sheen-top::before{animation-duration:3.2s;background:linear-gradient(100deg,transparent,rgba(255,236,170,.6) 42%,rgba(255,255,255,.95) 50%,rgba(255,236,170,.6) 58%,transparent)}
+.sheen-top::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 16px 2px var(--rc,#a85a14);opacity:.25;animation:glowp 2.4s ease-in-out infinite}
+@keyframes sheen{0%,55%{left:-60%}85%,100%{left:130%}}
+@keyframes glowp{0%,100%{opacity:.12}50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.sheen::before,.sheen::after{animation:none;opacity:0}}
 .sdecks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}@media (max-width:700px){.sdecks{grid-template-columns:1fr}}
 .sdeck{position:relative;display:flex;align-items:center;gap:14px;text-align:left;cursor:pointer;font:inherit;color:#2b2418;background:#fffaf0;border:1px solid #d8ccb6;border-radius:14px;padding:14px 16px;min-height:112px;overflow:hidden;transition:transform .18s ease,box-shadow .18s ease;box-shadow:3px 3px 0 -1px #fffaf0,3px 3px 0 0 #d8ccb6,6px 6px 0 -1px #fffaf0,6px 6px 0 0 #d8ccb6}
 .sdeck:hover{transform:translateY(-3px)}.chestdeck{border-top:5px solid #8a5a2b}.questdeck{border-top:5px solid #9c2a2a;background:#fbf3e0}
@@ -783,6 +795,113 @@ body[data-page=shop] :is(.panel,.tile,.st) :is(h2,h3,.sub,.empty,p),body[data-pa
 .books tr.sum td{border-top:2px solid var(--line)}.books tr.total td{border-top:3px double var(--ink)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 body.busy{cursor:progress}body.busy .btn{pointer-events:none;opacity:.7}
+
+/* ---------- one button style everywhere: smooth, rounded, the same size on every page ---------- */
+.btn,.chip,.seg button,.gbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;padding:5px 15px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 .86rem/1.15 var(--f-body);letter-spacing:.01em;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.08);transition:background .15s,border-color .15s,box-shadow .15s,transform .08s;text-decoration:none;white-space:nowrap}
+.btn:hover,.chip:hover,.seg button:hover{border-color:var(--accent);box-shadow:0 2px 7px rgba(0,0,0,.13)}
+.btn:active,.chip:active,.seg button:active{transform:translateY(1px);box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.btn:focus-visible,.chip:focus-visible,.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn:disabled{opacity:.5;cursor:default;box-shadow:none}
+.btn.sm,.chip,.gbtn{min-height:28px;padding:3px 12px;font-size:.8rem}
+.hocell .dmbar .btn.sm{min-height:24px;padding:1px 9px;font-size:.76rem}
+.btn.fbig{min-height:42px;padding:9px 22px;font-size:1rem}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink,#fff);box-shadow:0 2px 6px color-mix(in srgb,var(--accent) 35%,transparent)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.on,.chip[aria-pressed="true"],.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink);box-shadow:none}
+.btn.good{border-color:var(--good);color:var(--good)}
+.btn.bad{border-color:var(--bad);color:var(--bad)}
+.offer .ch .btn{white-space:normal;text-align:left;border-radius:14px}
+.seg{border:0;background:none;gap:6px;overflow:visible;border-radius:0}
+.seg button{flex:0 0 auto}
+.seg button+button{border-left:1px solid var(--line)}
+.btn .ib,.gbtn .ib{width:15px;height:15px;font-size:.66rem}
+body[data-page=char] header.top .btn,body[data-page=shop] header.top .btn,body[data-page=house] header.top .btn{min-height:24px;padding:1px 10px;font-size:.74rem;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#fff;box-shadow:none}
+
+/* ---------- the page tabs: bookmarks hanging off the header ---------- */
+header.top .wrap{padding-bottom:0;align-items:flex-end}
+header.top .wrap>div:first-child{padding-bottom:10px}
+.tabs{position:relative;align-self:flex-end;background:none!important;padding:0;gap:3px;border-radius:0}
+.tabs a{position:relative;padding:8px 15px 9px;border-radius:11px 11px 0 0;background:rgba(0,0,0,.06);color:var(--muted);font:600 .9rem var(--f-body);box-shadow:inset 0 -6px 8px -6px rgba(0,0,0,.18);transition:background .15s,padding .15s}
+.tabs a:hover{background:rgba(0,0,0,.1);padding-top:6px}
+.tabs a[aria-current="page"]{background:var(--bg)!important;color:var(--ink)!important;padding-top:11px;margin-top:-3px;box-shadow:0 -3px 8px rgba(0,0,0,.14)}
+.tabs a[aria-current="page"]::before{content:'';position:absolute;left:10px;right:10px;top:0;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
+body[data-page=char] .tabs a,body[data-page=shop] .tabs a,body[data-page=house] .tabs a{background:rgba(255,255,255,.12);color:rgba(255,255,255,.88)}
+body[data-page=char] .tabs a:hover,body[data-page=shop] .tabs a:hover,body[data-page=house] .tabs a:hover{background:rgba(255,255,255,.2)}
+body[data-page=char] .tabs a[aria-current="page"]{color:var(--cd)!important}
+body[data-page=char] .tabs a[aria-current="page"]::before{background:var(--ca,var(--accent))}
+@media (max-width:640px){header.top .wrap>div:first-child{padding-bottom:4px}.tabs{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none;padding-top:4px}.tabs::-webkit-scrollbar{display:none}.tabs a{flex:none;padding:7px 11px 8px;font-size:.84rem}.tabs a[aria-current="page"]{padding-top:9px}}
+
+/* gear page: a bigger figure, narrower slot columns */
+@media (min-width:641px){.doll{grid-template-columns:minmax(170px,260px) minmax(250px,360px) minmax(170px,260px);justify-content:center;column-gap:18px}.doll>.fig{display:flex;align-items:center;justify-content:center}.doll .figsvg{max-width:280px;width:100%}}
+.slot-add{display:inline-flex;align-items:center;min-height:24px;margin-left:auto;align-self:center;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:1px 10px;font:600 .76rem var(--f-body);color:var(--accent);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.slot-add:hover{border-color:var(--accent)}
+header.top .btn{min-height:24px;padding:1px 10px;font-size:.74rem}
+
+/* shop and House headers: icon lines like the Gear and Party pages */
+.shoptop,.housetop{gap:8px 26px;padding:2px 0 4px}
+.shoptop .tip,.housetop .tip{border-bottom:1px dotted currentColor}
+.flames{display:inline-flex;gap:2px;margin-left:4px;vertical-align:middle}
+.flames i{width:7px;height:11px;border-radius:50% 50% 45% 45%/65% 65% 35% 35%;background:color-mix(in srgb,var(--muted) 25%,transparent)}
+.flames i.on{background:linear-gradient(#f7c64a,#e0642c 70%);box-shadow:0 0 4px rgba(224,100,44,.5)}
+.flames i.on.hot{background:linear-gradient(#ffd774,#c8301c 70%)}
+/* route cards: the same deck cards as Party loot */
+.rdecks{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rdeck{min-height:104px;border-top:5px solid #8a6a3e}
+.rdeck.rd-back{border-top-color:#4f7a4a}
+.rdeck.on{box-shadow:0 0 0 3px #8a5a2b,3px 3px 0 -1px #fffaf0,3px 3px 0 0 #d8ccb6,6px 6px 0 -1px #fffaf0,6px 6px 0 0 #d8ccb6}
+.rdeck.rd-back.on{box-shadow:0 0 0 3px #4f7a4a,3px 3px 0 -1px #fffaf0,3px 3px 0 0 #d8ccb6,6px 6px 0 -1px #fffaf0,6px 6px 0 0 #d8ccb6}
+.rdeck .sd-t b{font-size:1.25rem}
+.rdeck .sd-n{color:#7a5a20}
+.rdc{display:flex;flex-direction:column;align-items:center;flex:none;position:relative;width:64px}
+.rdc-d{width:56px;height:56px}
+.rdc b{position:absolute;top:15px;left:0;right:0;text-align:center;font:700 1.15rem var(--f-num);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.rdc small{font:700 .62rem var(--f-num);letter-spacing:.06em;text-transform:uppercase;color:#5f5546}
+@media (max-width:640px){.rdecks{grid-template-columns:1fr}}
+/* captain deck and the cards it deals */
+.capdeck{border-top:5px solid #9c2a2a;margin-top:4px}
+.capdeck.on{box-shadow:0 0 0 3px #9c2a2a,3px 3px 0 -1px #fffaf0,3px 3px 0 0 #d8ccb6,6px 6px 0 -1px #fffaf0,6px 6px 0 0 #d8ccb6}
+.capdeck .fan{width:220px}
+.capspread{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;padding:6px 2px}
+.ccard{position:relative;display:flex;flex-direction:column;gap:6px;text-align:left;cursor:pointer;font:inherit;color:#2b2418;background:#fffaf0;border:1px solid #d8ccb6;border-top:5px solid var(--rc);border-radius:14px;padding:12px 14px;box-shadow:0 6px 14px rgba(0,0,0,.16);transform:rotate(calc((var(--j) - 1.5)*1.2deg));transition:transform .18s ease,box-shadow .18s ease;animation:gdeal .5s cubic-bezier(.2,.8,.25,1.05) backwards;animation-delay:calc(var(--j)*70ms)}
+.ccard:hover{transform:translateY(-4px) rotate(0)}
+.ccard.on{transform:translateY(-6px) rotate(0);box-shadow:0 0 0 3px var(--rc),0 14px 28px rgba(0,0,0,.25)}
+.ccard:disabled{cursor:default}
+.cc-top{font:700 .66rem var(--f-num);letter-spacing:.07em;text-transform:uppercase;color:var(--rc)}
+.cc-n{font:400 1.3rem/1.1 var(--f-display)}
+.cc-f{font-style:italic;color:#5f5546;font-size:.9rem;line-height:1.35;flex:1}
+.cc-roll{display:flex;align-items:center;gap:6px;font-size:.92rem}
+.cc-roll .sico{width:20px;height:20px}
+.cc-need{font:600 .82rem var(--f-body);color:#2b2418}
+.cc-need b{font-family:var(--f-num)}
+.cc-lr{font-size:.76rem;color:#7a705e}
+@media (prefers-reduced-motion:reduce){.ccard{animation:none}}
+/* Steven's shelf and the till */
+.shelfwrap{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:18px;align-items:start}
+@media (max-width:760px){.shelfwrap{grid-template-columns:1fr}}
+.shelf{position:relative;padding:6px 6px 0}
+.shelf-items{position:relative;display:flex;flex-wrap:wrap;gap:14px 16px;align-items:flex-start;padding:0 14px 14px;min-height:60px}
+.shelf-items::before{content:'';position:absolute;left:0;right:0;top:-2px;height:4px;border-radius:2px;background:linear-gradient(#e7c873,#9a7420);box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.plank{height:16px;margin:0 -4px;border-radius:3px;background:linear-gradient(#a8743c,#7a4f24 60%,#5a3a1a);box-shadow:0 6px 10px rgba(0,0,0,.25),inset 0 2px 0 rgba(255,230,180,.35)}
+.stag{position:relative;width:168px;padding-top:16px;transform-origin:50% 0;transform:rotate(var(--sw));animation:gdeal .45s cubic-bezier(.2,.8,.25,1.05) backwards;animation-delay:calc(var(--j)*60ms)}
+.stag-str{position:absolute;left:50%;top:0;width:2px;height:20px;margin-left:-1px;background:#8a6a3e}
+.stag-str::before{content:'';position:absolute;left:-4px;top:-3px;width:10px;height:6px;border-radius:50%;background:#5a3a1a}
+.stag-c{position:relative;display:flex;flex-direction:column;gap:4px;padding:16px 10px 10px;background:#fffaf0;color:#2b2418;border:1px solid #d8ccb6;border-top:4px solid var(--rc);border-radius:6px 6px 10px 10px;box-shadow:0 4px 10px rgba(0,0,0,.16)}
+.stag-c::before{content:'';position:absolute;top:4px;left:50%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--bg);border:1px solid #c9b998}
+.stag-p{align-self:flex-end;font:700 .95rem var(--f-num);background:#2b2418;color:#f7e7b4;border-radius:999px;padding:1px 9px;margin-top:-6px}
+.stag-n{display:flex;align-items:flex-start;gap:6px;font:400 1.08rem/1.15 var(--f-display)}
+.stag-n b{font-weight:400}
+.stag-n svg{flex:none;width:18px;height:18px;margin-top:1px}
+.stag .sub{font-size:.76rem;color:#6a6356}
+.stag .btn{align-self:flex-start;margin-top:2px}
+.stag .sendbox{flex-direction:column;align-items:stretch}
+.till{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,#e0b44a 10%,var(--surface));border:1px solid var(--line)}
+.tray{width:100%;height:auto;display:block}
+.till-t{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.till-t b{font-size:1.5rem}
+.receipt{list-style:none;margin:0;padding:8px 10px;background:#fffdf6;color:#2b2418;border:1px solid #e2d8c2;border-radius:4px;font-size:.86rem;background-image:repeating-linear-gradient(transparent 0 26px,#eee4cf 26px 27px);box-shadow:0 2px 4px rgba(0,0,0,.08)}
+.receipt li{display:flex;justify-content:space-between;gap:8px;padding:3px 0}
+.receipt .sub{font-size:.74rem}
+.shoptop .sico,.housetop .sico{width:18px;height:18px}
 </style>
 </head>
 <body>
@@ -833,7 +952,7 @@ const viewed=()=>D&&D.party.find(c=>c.id===(ME==='dm'?(VIEW||D.party[0].id):ME))
 
 function tab(){const h=(location.hash||'').slice(1).replace(/^party$/,'loot');return TABS.some(t=>t[0]===h)?h:'sheet'}
 function gearLabel(){const c=viewed();if(!c)return'Gear';const n=first(c.name);return n+(/s$/i.test(n)?'’':'’s')+' Gear'}
-function renderTabs(){$('#tabs').innerHTML=ME&&ME!=='pin'?TABS.map(([k,l])=>`<a href="#${k}"${tab()===k?' aria-current="page"':''}>${k==='sheet'?esc(gearLabel()):k==='encounter'?'Encounter<span class="beta">beta</span>':esc(l)}</a>`).join(''):'';
+function renderTabs(){const T=$('#tabs'),sl=T.scrollLeft;T.innerHTML=ME&&ME!=='pin'?TABS.map(([k,l])=>`<a href="#${k}"${tab()===k?' aria-current="page"':''}>${k==='sheet'?esc(gearLabel()):k==='encounter'?'Encounter<span class="beta">beta</span>':esc(l)}</a>`).join(''):'';T.scrollLeft=sl;const cur=T.querySelector('[aria-current]');if(cur&&T.scrollWidth>T.clientWidth){const r=cur.offsetLeft,w=cur.offsetWidth;if(r<T.scrollLeft||r+w>T.scrollLeft+T.clientWidth)T.scrollLeft=r-(T.clientWidth-w)/2}
   const m=ME==='pin'?null:me();$('#who').innerHTML=m?`${ME==='dm'?'Viewing as':'Playing as'} <b>${esc(m.name)}</b> · <button class="btn" style="padding:1px 8px;font-size:.82rem" data-act="switch">Switch</button>`:'Three Roads campaign'}
 
 /* ---------- class colors and page art ---------- */
@@ -1227,7 +1346,7 @@ function itemActions(holderId,e,onSheet){
   const targets=ME==='dm'?[...D.party.map(c=>c.id),'stash'].filter(x=>x!==holderId):holderId==='stash'?[ME]:['stash'];
   if(SEND&&SEND.h===holderId&&SEND.e===e.id){const O=orsolo(),ol=+O.loyalty||0,dest=SEND.dest||'shop';
     return `<div class="sendbox sendform"><div class="row" role="radiogroup" aria-label="Who sells it"><button class="route${dest==='shop'?' on':''}" aria-pressed="${dest==='shop'}" data-act="send-dest" data-v="shop"><b>Steven, at the Vaelmar shop ${ibIn('sellSteven')}</b><span class="sub">You set the price. It may sit on the shelf a while.</span></button><button class="route${dest==='nest'?' on':''}" aria-pressed="${dest==='nest'}" data-act="send-dest" data-v="nest"><b>Orsolo, at the Nest ${ibIn('sellOrsolo')}</b><span class="sub">No heat. He takes his cut.</span></button></div>
-      ${dest==='shop'?(e.plain?`<p class="sub" style="margin:0">Plain gear: Steven buys it outright at half its value${e.value!=null?` (${fmt(Math.floor(e.value/2))} gp)`:''}.</p>`:`<div class="row" style="align-items:end"><label class="field"><span class="lbl">${tip('Asking price (gp)','What Steven tries for first. Above the item’s value makes buyers harder to find.')}</span><input type="number" min="0" id="ask-${esc(e.id)}" placeholder="what you hope for"></label><label class="field"><span class="lbl">${tip('Lowest you’ll take (gp)','Steven accepts any offer at or above this. Leave it blank to take any offer.')}</span><input type="number" min="0" id="min-${esc(e.id)}" placeholder="optional"></label></div><p class="sub" style="margin:0">Steven tries for your asking price and takes any offer at or above your lowest. Ask too much and it can sit for days.</p>`)+(e.hot?'<p class="warn" style="margin:0">Hot item: selling it through the shop adds 1 heat. Orsolo can sell it with none.</p>':'')
+      ${dest==='shop'?`<div class="row" style="align-items:end"><label class="field"><span class="lbl">${tip('Asking price (gp)','What Steven tries for. He never sells below what the item is worth. Ask more and it sells for more, but only on good rolls.')}</span><input type="number" min="0" id="ask-${esc(e.id)}" value="${e.value!=null?esc(e.value):''}" placeholder="${e.value!=null?'':'optional'}"></label>${e.value!=null?`<span class="sub" style="padding-bottom:8px">Worth ${fmt(e.value)} gp</span>`:''}</div><p class="sub" style="margin:0">${e.value!=null?`Steven never takes less than ${fmt(e.value)} gp. Ask more and he holds out for it: a close buyer haggles down toward ${fmt(e.value)} gp, and over ${fmt(Math.floor(e.value*1.5))} gp only sells on a great roll.`:'He never takes less than what it’s worth. Ask more and it sells for more on good rolls.'}</p>`+(e.hot?'<p class="warn" style="margin:0">Hot item: selling it through the shop adds 1 heat. Orsolo can sell it with none.</p>':'')
         :`<div class="dmbox" style="border-style:solid"><b>${esc(O.name||'Orsolo')}</b><span class="sub"> · loyalty ${ol} of 6</span><p style="margin:4px 0 0">Sells it at what it’s worth, or 15% more on a good day. Keeps 15% for the Nest${ol<6?`, and there’s a ${Math.round((6-ol)/6*100)}% chance he quietly keeps more`:''}. His money comes in with the House books at the next session.</p></div>`}
       ${(()=>{const hh=holderId==='stash'?D.stash:D.party.find(c=>c.id===holderId);const w=lbOf(e,hh?items(hh):[]),pk=packLb(),tot=pk+w;return `<p class="${tot>100?'warn':'sub'}" style="margin:0">${e.weight==null?'No weight set for this yet.':`Weighs ${lbN(w)} lb${e.container?' with what’s inside':''}.`} Wick’s pack: ${lbN(pk)} of 100 lb${w?`, ${lbN(tot)} with this`:''}.${tot>100?' That’s more than he can carry.':''}</p>`})()}
       <div class="row"><button class="btn primary" data-act="send-go" data-h="${esc(holderId)}" data-e="${esc(e.id)}">Give to Wick</button><button class="btn" data-act="send-cancel">Cancel</button></div></div>`}
@@ -1253,9 +1372,26 @@ function eliraCtl(){if(ME!=='dm')return'';const w=(((D.house||{}).companions||{}
 const LRC={common:'#7a705e',uncommon:'#2e7a4e',rare:'#2d5d93',vrare:'#6b3fa0',legendary:'#a85a14',artifact:'#b8343a',quest:'#8a6d1e',doc:'#5f5546'};
 const LICO={coin:'<svg class="sico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="#e0b44a" stroke="#9a7420"/><circle cx="8" cy="8" r="4" fill="none" stroke="#9a7420" stroke-width=".9"/></svg>',
   bank:'<svg class="sico" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M2 6 8 2.5 14 6zM3 13.5h10M4 7v5M7 7v5M9 7v5M12 7v5"/></svg>'};
+const HICO={
+  store:'<svg class="sico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6.5 3.2 3h9.6L14 6.5z" fill="#b8434a" stroke="#7a2a2f" stroke-width=".8" stroke-linejoin="round"/><path d="M2 6.5c0 1 1.5 1 2 0 .5 1 2.5 1 3 0 .5 1 2.5 1 3 0 .5 1 2.5 1 3 0" fill="none" stroke="#7a2a2f" stroke-width=".8"/><rect x="3" y="7.4" width="10" height="6.6" fill="#e8d7b0" stroke="#7a5a3a" stroke-width=".8"/><rect x="6.5" y="9.5" width="3" height="4.5" fill="#8a5a2b"/></svg>',
+  cart:'<svg class="sico" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 5.5h11l-1 5h-9z" fill="#b58a52" stroke="#6b4a2a" stroke-width=".9" stroke-linejoin="round"/><path d="M12.5 5.5 14.5 3" stroke="#6b4a2a" stroke-width="1.1" stroke-linecap="round"/><circle cx="4.5" cy="12.3" r="1.8" fill="#4a3826" stroke="#2b2418" stroke-width=".6"/><circle cx="10" cy="12.3" r="1.8" fill="#4a3826" stroke="#2b2418" stroke-width=".6"/></svg>',
+  flame:'<svg class="sico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.2c.6 2.4 3.9 3.7 3.9 7.6A3.9 3.9 0 0 1 8 14.8a3.9 3.9 0 0 1-3.9-4c0-1.9 1-2.9 1.6-3.6.2 1.1.8 1.7 1.4 1.8C6.6 6.6 7.4 3.6 8 1.2z" fill="#e0642c" stroke="#a83a16" stroke-width=".7" stroke-linejoin="round"/><path d="M8 7.8c.9 1 1.9 1.9 1.9 3.3a1.9 1.9 0 0 1-3.8 0c0-.9.6-1.5 1-2 .1.5.4.7.7.8-.1-.9 0-1.4.2-2.1z" fill="#f7c64a"/></svg>',
+  d20:'<svg class="sico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1 14.2 4.6v6.8L8 15 1.8 11.4V4.6z" fill="#3e5f8a" stroke="#22364f" stroke-width=".8" stroke-linejoin="round"/><path d="M8 1 4.6 9.6h6.8zM1.8 4.6l2.8 5M14.2 4.6l-2.8 5M4.6 9.6 8 15l3.4-5.4M1.8 11.4l2.8-1.8M14.2 11.4l-2.8-1.8" fill="none" stroke="#a9c2e0" stroke-width=".6" stroke-linejoin="round"/></svg>',
+  scroll:'<svg class="sico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5h8.5v9.5a2 2 0 0 1-2 2H3.5" fill="#efe1bd" stroke="#7a5a3a" stroke-width=".9" stroke-linejoin="round"/><path d="M4 2.5a1.5 1.5 0 0 0-1.5 1.5v1.5H4M3.5 14A1.5 1.5 0 0 0 5 12.5v-1h5.5" fill="none" stroke="#7a5a3a" stroke-width=".9" stroke-linejoin="round"/><path d="M6 5.5h4.5M6 7.5h4.5M6 9.5h3" stroke="#a88a5a" stroke-width=".8"/></svg>',
+  book:'<svg class="sico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3c2-1 4-1 5.5.4C9.5 2 11.5 2 13.5 3v10c-2-.9-4-.9-5.5.4C6.5 12.1 4.5 12.1 2.5 13z" fill="#5d3a2a" stroke="#2f1d14" stroke-width=".8" stroke-linejoin="round"/><path d="M8 3.4v10" stroke="#d4aa4f" stroke-width=".8"/><path d="M3.8 5.2c1.2-.4 2.4-.3 3.2.3M3.8 7.2c1.2-.4 2.4-.3 3.2.3M9 5.5c.8-.6 2-.7 3.2-.3M9 7.5c.8-.6 2-.7 3.2-.3" stroke="#e8d7b0" stroke-width=".55" fill="none"/></svg>'};
+const flames=n=>`<span class="flames" aria-hidden="true">${Array.from({length:10},(_,i)=>`<i class="${i<n?'on':''}${i>=7?' hot':''}"></i>`).join('')}</span>`;
+const RART={main:'<svg class="sd-ico" viewBox="0 0 64 56" aria-hidden="true"><defs><linearGradient id="rdM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cdb68a"/><stop offset="1" stop-color="#a88a5a"/></linearGradient></defs><path d="M26 6h12l14 46H12z" fill="url(#rdM)" stroke="#6b4a2a" stroke-width="1.2" stroke-linejoin="round"/><path d="M32 10v6M32 22v8M32 36v10" stroke="#f4ecd8" stroke-width="2.2" stroke-linecap="round"/><path d="M50 14v22" stroke="#6b4a2a" stroke-width="2"/><path d="M44 14h14l3 3-3 3H44z" fill="#e8d7b0" stroke="#6b4a2a" stroke-width="1.1" stroke-linejoin="round"/></svg>',
+  back:'<svg class="sd-ico" viewBox="0 0 64 56" aria-hidden="true"><path d="M18 52c4-10 22-10 20-20s-20-8-16-18 14-8 14-8" fill="none" stroke="#8a6a3e" stroke-width="7" stroke-linecap="round"/><path d="M18 52c4-10 22-10 20-20s-20-8-16-18 14-8 14-8" fill="none" stroke="#c7ae7e" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 5"/><path d="M48 46c0-6 4-10 4-16 0 6 4 10 4 16zM8 30c0-5 3-8 3-13 0 5 3 8 3 13z" fill="#4f7a4a" stroke="#2f4a2c" stroke-width="1"/><path d="M52 46v4M11 30v4" stroke="#5a3e24" stroke-width="1.6"/></svg>',
+  seal:'<svg class="sd-ico" viewBox="0 0 64 56" aria-hidden="true"><path d="M10 10h40v36H10z" fill="#efe1bd" stroke="#7a5a3a" stroke-width="1.2"/><path d="M16 18h28M16 24h28M16 30h18" stroke="#a88a5a" stroke-width="1.4"/><path d="M34 32l10 18 2-6 6 1-8-15" fill="#9c2a2a" stroke="#5e1616" stroke-width="1" stroke-linejoin="round"/><circle cx="42" cy="36" r="8" fill="#b83a3a" stroke="#5e1616" stroke-width="1.2"/><path d="M38.5 36h7M42 32.5v7" stroke="#f0c0b0" stroke-width="1.3"/></svg>'};
+const QFLAV={tannic:'Tannic sends a few of the forty down to the toll posts. Nobody there asks twice.',vesna:'Vesna buys silence the way she buys everything: by the name, in writing, and paid on the nail.',orsolo:'Sixpence knows whose palm wants what. He’ll haggle the bribe down and keep the change.',hesper:'Hesper’s Ears put a better story on the roads than the true one, and let it travel.'};
+const QCOL={tannic:'#8a2f2f',vesna:'#7a2a50',orsolo:'#7a6a1e',hesper:'#2f5a7a'};
+let QOPEN=false;
 const STAR='<path d="M6 0L7.4 4.6 12 6 7.4 7.4 6 12 4.6 7.4 0 6 4.6 4.6Z"/>';
-function twinkles(rk){const n={uncommon:2,rare:3,vrare:4,legendary:5,artifact:5}[rk]||0;const P=[[82,8,0],[10,44,.7],[72,64,1.3],[30,12,1.9],[88,46,.4]];
-  return P.slice(0,n).map(([x,y,d],q)=>`<svg class="twk" viewBox="0 0 12 12" aria-hidden="true" style="left:${x}%;top:${y}%;animation-delay:${d}s;width:${q%2?9:13}px;height:${q%2?9:13}px">${STAR}</svg>`).join('')}
+/* sparkle strength climbs with rarity: uncommon barely there, legendary shines */
+const TWT={uncommon:{n:1,c:'lo',s:[9,7]},rare:{n:3,c:'',s:[13,9]},vrare:{n:5,c:'hi',s:[15,10]},legendary:{n:7,c:'top',s:[17,11]},artifact:{n:7,c:'top',s:[17,11]}};
+function twinkles(rk){const T=TWT[rk];if(!T)return'';const P=[[82,8,0],[10,44,.7],[72,64,1.3],[30,12,1.9],[88,46,.4],[50,30,1.1],[18,78,2.2]];
+  return P.slice(0,T.n).map(([x,y,d],q)=>`<svg class="twk${T.c?' twk-'+T.c:''}" viewBox="0 0 12 12" aria-hidden="true" style="left:${x}%;top:${y}%;animation-delay:${d}s;width:${T.s[q%2]}px;height:${T.s[q%2]}px">${STAR}</svg>`).join('')
+    +(T.c==='hi'||T.c==='top'?`<span class="sheen sheen-${T.c}" aria-hidden="true"></span>`:'')}
 const questItems=()=>[...D.party,...(D.stash?[D.stash]:[])].flatMap(c=>items(c).filter(e=>e.quest&&!/document/i.test(e.rarity||'')).map(e=>({c,e})));
 /* a small fan of cards peeking out of a character card or deck */
 function fan(list){const top=list.slice(0,4);if(!top.length)return'';
@@ -1536,14 +1672,15 @@ const INFO={
     +kv('Sending a captain',`Costs 100 gp × heat (<b>${fmt(100*h)} gp</b> now). The captain rolls d20 + their loyalty vs DC 10 + heat (<b>${10+h}</b>). Success: heat −2. Otherwise heat −1, and their respect for you drops by 1.`)}},
   steven:{tab:'shop',t:'How Steven sells',b:()=>{const S=D.shop||{},lv=stLevel(S),L=STEVEN_LV[lv],hp=Math.floor((+S.heat||0)/3);return kv('The daily roll',`Every day an item is on his shelf, Steven rolls d20 + his market bonus (<b>${sgn(L.b-hp)}</b>: ${sgn(L.b)} for level ${lv}${hp?`, −${hp} for heat`:''}) against a DC set by your asking price compared with what the item is worth:`)
     +`<table><tbody>${GREED.map(([a,d])=>`<tr><td>${a}</td><td class="n">DC ${d}</td></tr>`).join('')}</tbody></table>`
-    +kv('Close calls',`Miss by 5 or less and a buyer makes an offer, 10% under value for each point past the first. He takes it if it’s at or above your lowest price.`)
-    +kv('Natural rolls',`A 20 brings a collector who pays 125% of value. A 1 is a bad buyer: heat +1.`)
-    +kv('Plain gear',`Armor, weapons and tools: he buys them outright at half their value, no roll.`)
+    +kv('Never under value',`Steven never sells anything for less than what it’s worth. If you ask less than that, he sells at your price.`)
+    +kv('Close calls',`Miss by 5 or less and a buyer haggles. The price lands between the item’s value and your asking price, closer to yours the closer the roll, and never more than 150% of value.`)
+    +kv('Natural rolls',`A 20 brings a collector who pays your asking price or 125% of value, whichever is more. That’s the only way past 150% of value besides making a DC of 22. A 1 is a bad buyer: heat +1.`)
+    +kv('Everyday gear',`Armor, weapons and tools go on the shelf like anything else. With no asking price, he asks what it’s worth.`)
     +kv('Marks and levels',`1 mark per sale, +1 if it sold at or above value, 2 marks each session the upkeep is paid. See his levels in his card.`)}},
-  shelf:{tab:'shop',t:'Waiting to sell',b:()=>kv('Steven’s shelf',`Rolled every day, as in How Steven sells. You can change a price while Wick is home; he carries it on his next run.`)+kv('With Orsolo',`Rolled every day: d20, 10 or higher sells it. The money comes in at Settle session.`)},
+  shelf:{tab:'shop',t:'Steven’s shelf and the till',b:()=>kv('The shelf',`Each tag is something waiting to sell, with its price and how long it has been up as of Wick’s last visit. Steven rolls every day, as in How Steven sells, and never sells under what it’s worth. You can change a price while Wick is home; he carries it on his next run.`)+kv('The till',`The coin in the tray is everything Wick has brought home from sales, with the receipt underneath. New sales wait in Steven’s till until Wick’s next run to Vaelmar.`)+kv('With Orsolo',`Rolled every day: d20, 10 or higher sells it. The money comes in at Settle session.`)},
   runs:{tab:'shop',t:'Runs',b:()=>kv('What it is',`What Wick reported each time he came home: what sold, what’s still on the shelf, offers Steven turned down, rumors, and word from the House.`)},
   ledger:{tab:'shop',t:'The shop ledger',b:()=>kv('What it is',`Everything you’ve ever sent to sell, where it is now, and what it sold for.`)+kv('Where an item can be',`<ul>${Object.values(CG).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`)},
-  sellSteven:{tab:'gear',t:'Selling through Steven',b:()=>kv('In short',`Set an asking price and the lowest you’ll take. Every day it’s on his shelf he rolls to find a buyer; the closer your price is to the item’s value, the easier that is.`)+kv('Hot items',`Add 1 heat when Steven sells them. Orsolo can sell them with none.`)+kv('More',`The Shop tab’s “How Steven sells” has the full roll.`)},
+  sellSteven:{tab:'gear',t:'Selling through Steven',b:()=>kv('In short',`Set one asking price; it starts at what the item is worth. Steven never sells below that. Every day it’s on his shelf he rolls to find a buyer; ask more and it takes better rolls, and anything over 150% of value needs a great one.`)+kv('Hot items',`Add 1 heat when Steven sells them. Orsolo can sell them with none.`)+kv('More',`The Shop tab’s “How Steven sells” has the full roll.`)},
   sellOrsolo:{tab:'gear',t:'Selling through Orsolo',b:()=>{const ol=+orsolo().loyalty||0;return kv('The roll',`Every day: d20. 10 or higher sells it at value; 18 or higher sells it for 15% more. No heat.`)+kv('His cut',`He keeps 15% for the Nest. Then he rolls a d6: over his loyalty (<b>${ol}</b>) and he quietly keeps 10% more per point, up to 20%.`)+kv('When you see the money',`It comes in with the House books when the DM settles the session.`)}},
   books:{tab:'house',t:'How the books add up',b:()=>{const B=houseBooks(D.house||{});return kv('Each captain’s cut',`Starts at <b>${B.base}%</b> for how involved you are. +3% for each point of loyalty under 3, −3% for each point over. −1% for each point of Mabbis’s loyalty over 3 (he watches the book).`)
     +kv('What a division brings in',`Its base take, +5% for each point of its captain’s respect over 3, −5% for each point under.`)+kv('Contract money',`One-time payments and per-session income from contracts you’ve signed are added here.`)+kv('Bellamy',`Stays out of the math.`)}},
@@ -1615,8 +1752,8 @@ function tracker(S){const T=S.trip;const st=tripState(T);const pct=v=>(Math.max(
       <span class="trk-wick" style="left:${pct(st.f)}" title="Wick">${st.phase==='missing'?'?':'W'}</span></div>
     <p class="trk-txt"><b>${esc(st.txt)}</b></p>
     <p class="sub" style="margin:0">${T.from?`From ${esc(placeName(D.shop,T.from))} · `:''}${T.dc?`${T.route==='back'?'back roads':'main road'} · run DC ${esc(T.dc)}`:'no road roll'} · sent by ${esc(T.by==='dm'?'the DM':holderName(T.by))}${(T.items||[]).length?` · carrying ${esc(T.items.join(', '))}`:' · carrying nothing to sell'}</p></div>`}
-const destTxt=x=>x.dest==='nest'?'for Orsolo':(x.plain&&x.value!=null?`Steven buys it outright for ${fmt(Math.floor(x.value/2))} gp`:x.ask!=null?`asking ${fmt(x.ask)} gp${x.min!=null?`, lowest ${fmt(x.min)}`:''}`:'no asking price yet');
-function repriceForm(x){return `<div class="sendbox"><label class="field"><span class="lbl">Asking (gp)</span><input type="number" min="0" id="rp-ask" value="${esc(x.ask??'')}" style="width:7em"></label><label class="field"><span class="lbl">Lowest you’ll take</span><input type="number" min="0" id="rp-min" value="${esc(x.min??'')}" style="width:7em"></label><button class="btn primary sm" data-act="rp-go" data-id="${esc(x.id)}">Save</button><button class="btn sm" data-act="rp-cancel">Cancel</button></div>`}
+const destTxt=x=>x.dest==='nest'?'for Orsolo':x.ask!=null?`asking ${fmt(x.ask)} gp`:x.value!=null?`asking its value, ${fmt(x.value)} gp`:'no asking price yet';
+function repriceForm(x){return `<div class="sendbox"><label class="field"><span class="lbl">Asking (gp)</span><input type="number" min="0" id="rp-ask" value="${esc(x.ask??'')}" style="width:7em"></label>${x.value!=null?`<span class="sub" style="align-self:center">Never sells under ${fmt(x.value)} gp</span>`:''}<button class="btn primary sm" data-act="rp-go" data-id="${esc(x.id)}">Save</button><button class="btn sm" data-act="rp-cancel">Cancel</button></div>`}
 function runPanel(S){const r=S.runner||{},tv=travel(S),pack=(S.cargo||[]).filter(x=>x.status==='pack');const can=!!ME&&ME!=='pin';const plb=pack.reduce((t,x)=>t+cargoLb(x),0);
   const toNest=pack.some(x=>x.dest==='nest'),toShop=!toNest||pack.some(x=>x.dest!=='nest');
   if(S.trip)return `<section class="panel stack runp"><div class="row"><span class="lbl" style="flex:1">Wick’s run</span>${S.inSession?'<span class="badge on">in session</span>':''}${ib('wick')}</div>${tracker(S)}
@@ -1624,21 +1761,21 @@ function runPanel(S){const r=S.runner||{},tv=travel(S),pack=(S.cargo||[]).filter
     ${pack.length?`<p class="sub" style="margin:0">Waiting for his next run: ${esc(pack.map(x=>x.name).join(', '))}</p>`:''}</section>`;
   if(r.status&&r.status!=='party')return `<section class="panel stack runp"><span class="lbl">Wick’s run</span><p style="margin:0"><b>${esc(RS[r.status]||r.status)}.</b> He can’t be sent anywhere right now.</p></section>`;
   const plan=k=>planRun(S,k,toNest,toShop),tripDays=k=>plan(k).days,rolls=plan('main').road>0||plan('back').road>0;
-  const opt=k=>{const thr=runDC(S,k),pk=plan(k);return `<button class="route${SROUTE===k?' on':''}" data-act="s-route" data-v="${k}" aria-pressed="${SROUTE===k}"><b>${k==='back'?'Back roads':'Main road'}</b><span>Run DC <b class="n">${thr+1}</b> · ${thr*5}% chance of trouble</span><span>${dayTxt(pk.road)} on the road · back in about ${dayTxt(pk.days)}</span>${k==='back'?'<span class="sub">A quiet run here cools the heat by 1.</span>':'<span class="sub">Faster, and more eyes on the road.</span>'}</button>`};
+  const opt=k=>{const thr=runDC(S,k),pk=plan(k);return `<button class="sdeck rdeck rd-${k}${SROUTE===k?' on':''}" data-act="s-route" data-v="${k}" aria-pressed="${SROUTE===k}">${RART[k]}<span class="sd-t"><b>${k==='back'?'Back roads':'Main road'}</b><span class="sub">${dayTxt(pk.road)} on the road · back in about ${dayTxt(pk.days)}</span><span class="sub">${k==='back'?'Slower and quieter. A clean run cools the heat by 1.':'Faster, and more eyes on the road.'}</span><span class="sd-n">${thr*5}% chance of trouble</span></span><span class="rdc" title="Run DC">${HICO.d20.replace('class="sico"','class="rdc-d"')}<b>${thr+1}</b><small>run DC</small></span></button>`};
   const eta=new Date(Date.now()+(S.inSession?0:tripDays(SROUTE)*DAY)).toISOString();
   const pS=plan(SROUTE),nm=o=>o==='vaelmar'?'the shop':'the Nest';const where=`${pS.order.map(nm).join(', then ')}${pS.road?` by the <b>${SROUTE==='back'?'back roads':'main road'}</b>`:''}`.replace(/^/,'to ');
   return `<section class="panel stack runp"><div class="row"><span class="lbl" style="flex:1">Wick’s run</span>${S.inSession?'<span class="badge on">in session: runs happen at once</span>':''}${ib('wick')}</div>
     <p style="margin:0"><b>Wick is with the party at ${esc(placeName(S,hereOf(S)))}.</b> Load his pack, pick a road, and send him off. Things for Orsolo get dropped at the Nest on the way; Steven tries to sell the rest at the shop, and Wick brings home whatever has sold, less his ${fmt(r.pay||0)} gp.</p>
-    <div class="stack" style="gap:6px"><div class="row"><span class="lbl" style="flex:1">In his pack (${pack.length})</span><span class="sub n">${lbN(plb)} of 100 lb</span></div><div class="lbbar${plb>100?' over':''}" role="img" aria-label="${lbN(plb)} of 100 pounds"><span style="width:${Math.min(100,plb)}%"></span></div>${pack.length?`<ul class="packl">${pack.map(x=>`<li><span style="flex:1"><b>${esc(x.name)}</b>${(+x.qty||1)>1?' ×'+x.qty:''}${x.hot?' <span class="badge warn">hot</span>':''} <span class="sub">from ${esc(x.from||'')} · ${esc(destTxt(x))}${cargoLb(x)?' · '+lbN(cargoLb(x))+' lb':''}</span>${REPRICE===x.id?repriceForm(x):''}</span>${can?`${x.dest!=='nest'&&!x.plain&&REPRICE!==x.id?`<button class="btn sm" data-act="rp-open" data-id="${esc(x.id)}">Change price</button>`:''}<button class="btn sm" data-act="s-unpack" data-id="${esc(x.id)}">Take it back</button>`:''}</li>`).join('')}</ul>`:'<p class="empty" style="margin:0">Nothing yet. Use “Sell…” on an item on your Gear page or in Party loot.</p>'}</div>
-    ${rolls?`<div class="routes">${opt('main')}${opt('back')}</div>`:`<p class="sub" style="margin:0">The party is in ${esc(placeName(S,hereOf(S)))}, so there’s no road to travel and no road roll. He’s back in about ${dayTxt(pS.days)}.</p>`}
+    <div class="stack" style="gap:6px"><div class="row"><span class="lbl" style="flex:1">In his pack (${pack.length})</span><span class="sub n">${lbN(plb)} of 100 lb</span></div><div class="lbbar${plb>100?' over':''}" role="img" aria-label="${lbN(plb)} of 100 pounds"><span style="width:${Math.min(100,plb)}%"></span></div>${pack.length?`<ul class="packl">${pack.map(x=>`<li><span style="flex:1"><b>${esc(x.name)}</b>${(+x.qty||1)>1?' ×'+x.qty:''}${x.hot?' <span class="badge warn">hot</span>':''} <span class="sub">from ${esc(x.from||'')} · ${esc(destTxt(x))}${cargoLb(x)?' · '+lbN(cargoLb(x))+' lb':''}</span>${REPRICE===x.id?repriceForm(x):''}</span>${can?`${x.dest!=='nest'&&REPRICE!==x.id?`<button class="btn sm" data-act="rp-open" data-id="${esc(x.id)}">Change price</button>`:''}<button class="btn sm" data-act="s-unpack" data-id="${esc(x.id)}">Take it back</button>`:''}</li>`).join('')}</ul>`:'<p class="empty" style="margin:0">Nothing yet. Use “Sell…” on an item on your Gear page or in Party loot.</p>'}</div>
+    ${rolls?`<div class="sdecks rdecks">${opt('main')}${opt('back')}</div>`:`<p class="sub" style="margin:0">The party is in ${esc(placeName(S,hereOf(S)))}, so there’s no road to travel and no road roll. He’s back in about ${dayTxt(pS.days)}.</p>`}
     ${toNest&&toShop?`<p class="sub" style="margin:0">${pS.order[0]==='odranard'?'He stops at the Nest first, so Orsolo’s things are dropped off before the long road.':'He goes to the shop first, since it’s on the way, then drops Orsolo’s things at the Nest.'}</p>`:''}
     ${can?(SCONF?`<div class="sendbox"><span>Send Wick ${where} with ${pack.length?pack.length+' item'+(pack.length===1?'':'s'):'nothing to sell'}? ${S.inSession?'He’ll be back right away.':`He should be back about ${esc(whenTxt(eta))}.`} Once he leaves, nothing can be taken back.</span>${toShop?`<div class="routes" style="width:100%"><button class="route${SPAY==='carry'?' on':''}" data-act="s-pay" data-v="carry" aria-pressed="${SPAY==='carry'}"><b>Bring the coin home</b><span>Gold weighs 1 lb per 50 coins, so he can carry up to 5,000 gp. Steven holds anything over that for the next run.</span><span class="sub">If the road goes badly, the coin can be taken.</span></button><button class="route${SPAY==='bank'?' on':''}" data-act="s-pay" data-v="bank" aria-pressed="${SPAY==='bank'}"><b>Bank it in Vaelmar</b><span>Steven deposits what sold in the Vaelmar bank, and Wick brings home a receipt.</span><span class="sub">Safe on the road, but it lands in the bank, not Party loot.</span></button></div>`:''}<button class="btn primary" data-act="s-go">Send him</button><button class="btn" data-act="s-cancel">Not yet</button></div>`:`<div class="row"><button class="btn primary" data-act="s-ask">Send Wick</button><span class="sub">Taking something back puts it in Party loot.</span></div>`):''}</section>`}
 const STEVEN_LV=[
-  {m:0,t:'The cousin behind the counter',b:2,f:['Tries to sell everything you send at your asking price, and takes any offer at or above your lowest.','Buys plain gear outright at half its value.','No eye for value yet: the only hint that something went cheap is how fast it sold.']},
-  {m:6,t:'Knows the regulars',b:3,f:['Marks down anything stuck on the shelf by 10% every 3 days, never below your lowest price.']},
+  {m:0,t:'The cousin behind the counter',b:2,f:['Tries to sell everything you send at your asking price, and never lets it go for less than it’s worth.','Puts everyday gear on the shelf at its value if you don’t name a price.','No eye for value yet: the only hint that something went cheap is how fast it sold.']},
+  {m:6,t:'Knows the regulars',b:3,f:['Marks down anything stuck on the shelf by 10% every 3 days, never below what it’s worth.']},
   {m:18,t:'Learning to haggle',b:3,f:['Sometimes notices when something sold too cheap, and says so in Wick’s news.']},
   {m:36,t:'A trader',b:4,f:['Notices cheap sales more often.','Gives a ballpark price for next time.']},
-  {m:60,t:'Merchant of the plaza',b:5,f:['Won’t let anything go for under 70% of what it’s worth, even if your lowest price allows it.','Collectors turn up on a 19 or 20 instead of only a 20.']}];
+  {m:60,t:'Merchant of the plaza',b:5,f:['Collectors turn up on a 19 or 20 instead of only a 20.']}];
 const stevenMarks=S=>(+((S.steven||{}).marks)||0)+(+S.stevenAdj||0);
 function stevenCard(S){const mk=stevenMarks(S);let lv=0;STEVEN_LV.forEach((L,i)=>{if(mk>=L.m)lv=i});const L=STEVEN_LV[lv],N=STEVEN_LV[lv+1];
   const pct=N?Math.round(100*(mk-L.m)/(N.m-L.m)):100;const feats=STEVEN_LV.slice(0,lv+1).flatMap(x=>x.f);const heatPen=Math.floor((+S.heat||0)/3);
@@ -1654,7 +1791,7 @@ function stevenTable(){return `<details class="panel stevt"><summary class="lbl"
     <div class="tablewrap"><table class="ledger"><thead><tr><th>Level</th><th>Marks</th><th>Title</th><th>Market bonus</th><th>What changes</th></tr></thead><tbody>${STEVEN_LV.map((L,i)=>`<tr><td class="n">${i}</td><td class="n">${L.m}</td><td>${esc(L.t)}</td><td class="n">${sgn(L.b)}</td><td>${L.f.map(esc).join(' ')}</td></tr>`).join('')}</tbody></table></div>
     <p class="sub" style="margin:6px 0 0">About one level a month if the shop is busy. A quiet shop gets him to level 4 in under a year.</p></details>`}
 function sellingGuide(){return `<details class="panel"><summary class="lbl">How selling works</summary><div class="stack" style="gap:6px;margin-top:8px">
-  <p style="margin:0"><b>At the shop.</b> Every day an item sits on Steven’s shelf, he rolls to find a buyer. The closer your asking price is to what the item is really worth, the easier that is; ask too much and it can sit for days. If a buyer comes close, Steven takes the offer as long as it’s at or above your lowest price. A lucky day brings a collector who pays more. Plain gear (armor, weapons, tools) he simply buys at half its value.</p>
+  <p style="margin:0"><b>At the shop.</b> Every day an item sits on Steven’s shelf, he rolls to find a buyer. The closer your asking price is to what the item is really worth, the easier that is; ask too much and it can sit for days. If a buyer comes close, they haggle somewhere between what it’s worth and your price, and Steven never goes below what it’s worth. A lucky day brings a collector who pays more. Everyday gear (armor, weapons, tools) goes on the shelf like anything else.</p>
   <p style="margin:0"><b>Hot items</b> (Covenant goods, things taken from the Guild) add 1 heat when Steven sells them.</p>
   <p style="margin:0"><b>Through Orsolo.</b> He sells at the item’s value, sometimes 15% more, with no heat. He keeps 15% for the Nest, and if his loyalty is low he may quietly keep more. His money comes in with the House books when the DM settles a session.</p>
   <p style="margin:0"><b>What you learn, and when.</b> Wick reports what sold, what’s still on the shelf and any offers Steven turned down when he gets back. You can change prices while he’s home; he carries the new price on his next run.</p></div></details>`}
@@ -1665,22 +1802,40 @@ function heatPanel(S){const heat=+S.heat||0,can=!!ME&&ME!=='pin',st=D.stash||{};
   return `<section class="panel stack" style="gap:8px"><div class="row"><span class="lbl" style="flex:1">Cooling the heat</span>${ib('heat')}</div>
     <p style="margin:0"><b>Lie low.</b> ${heat?(S.trip?'The clock starts again when Wick is back.':`Heat drops by 1 every ${step} days nobody sends Wick. ${nextDrop?`Next drop about ${esc(whenTxt(nextDrop.toISOString()))}.`:''}`):'Heat is at 0. The roads are as quiet as they get.'}</p>
     ${heat&&caps.length?`<p style="margin:0"><b>Send a House captain</b> to pay off the right people: ${fmt(cost)} gp at the current heat. They roll a d20 plus their loyalty; on ${10+heat} or more, heat drops by 2. Otherwise it drops by 1 and they think less of you for sending them (respect −1).</p>
-      <div class="caps">${caps.map(p=>`<button class="capc${QUIET&&QUIET.c===p.id?' on':''}" data-act="q-pick" data-v="${esc(p.id)}"${can?'':' disabled'}><b>${esc(p.name.replace(/\s*“.*”\s*/,' '))}</b><span class="sub">${esc((p.div||'').split('·')[0])}</span><span>Loyalty ${+p.loyalty||0} · respect ${+p.respect||0}</span><span>Rolls <b class="n">d20 ${sgn(+p.loyalty||0)}</b> vs DC <b class="n">${10+heat}</b></span></button>`).join('')}</div>
+      <button class="sdeck capdeck${QOPEN?' on':''}" data-act="q-open" aria-expanded="${QOPEN}">${RART.seal}<span class="sd-t"><b>Send a House captain</b><span class="sub">${fmt(cost)} gp to pay off the right people. Heat −2 if it works, −1 if it doesn’t.</span><span class="sd-n">${caps.length} captains · ${QOPEN?'click to close':'click to choose'}</span></span><span class="fan" aria-hidden="true">${caps.slice(0,4).map((p,j,a)=>`<span class="fc" style="--rc:${QCOL[p.id]||'#8a5a2b'};--k:${j-(a.length-1)/2}"><b>${esc(first(p.name))}</b></span>`).join('')}</span></button>
+      ${QOPEN?`<div class="capspread">${caps.map((p,j)=>{const lo=+p.loyalty||0,dc=10+heat,need=Math.max(2,Math.min(20,dc-lo)),pct=Math.round((21-need)/20*100);return `<button class="ccard${QUIET&&QUIET.c===p.id?' on':''}" style="--rc:${QCOL[p.id]||'#8a5a2b'};--j:${j}" data-act="q-pick" data-v="${esc(p.id)}"${can?'':' disabled'} aria-pressed="${!!(QUIET&&QUIET.c===p.id)}"><span class="cc-top">${esc((p.div||'').split('·')[0].trim()||'Captain')}</span><b class="cc-n">${esc(p.name.replace(/\s*“.*”\s*/,' '))}</b><span class="cc-f">${esc(QFLAV[p.id]||'Knows who to pay, and how much is enough.')}</span><span class="cc-roll">${HICO.d20}<span>d20 <b>${sgn(lo)}</b> vs DC <b>${dc}</b></span></span><span class="cc-need">Needs <b>${need}+</b> on the die · ${pct}%</span><span class="cc-lr">Loyalty ${lo} · respect ${+p.respect||0}</span></button>`}).join('')}</div>`:''}
       ${pick&&can?`<div class="sendbox"><span>Send <b>${esc(pick.name)}</b> with ${fmt(cost)} gp from</span><button class="btn primary" data-act="q-go" data-src="party"${(+st.gold||0)<cost?' disabled':''}>Party loot (${fmt(st.gold)} gp)</button><button class="btn primary" data-act="q-go" data-src="bank"${(+st.bank||0)<cost?' disabled':''}>the bank (${fmt(st.bank)} gp)</button><button class="btn" data-act="q-cancel">Cancel</button></div>`:''}`:''}
     ${(S.heatLog||[]).length?`<ul class="jl" style="margin:0">${S.heatLog.slice(0,4).map(h=>`<li><span class="sub">${esc(h.when)}</span> ${esc(h.text)}</li>`).join('')}</ul>`:''}</section>`}
+/* Steven's shelf: what's waiting, what sold, and the coin it brought home */
+function shelfPanel(S){const cg=S.cargo||[],can=!!ME&&ME!=='pin';
+  const shelf=cg.filter(x=>x.status==='atshop'),nest=cg.filter(x=>x.status==='atnest'),sold=cg.filter(x=>x.status==='sold'||x.status==='nestsold'),lost=cg.filter(x=>x.status==='lost');
+  const total=sold.reduce((t,x)=>t+(+x.sold||0),0);const coins=total>0?Math.min(15,Math.max(1,Math.ceil(Math.sqrt(total)/1.3))):0;
+  const tag=(x,j)=>{const rc=LRC[rarKey(x.entry||x)]||'#7a705e',sw=((j*37)%7-3)*1.2;const price=x.price!=null&&x.price!==x.ask?x.price:(x.ask??x.value);
+    return `<div class="stag" style="--rc:${rc};--sw:${sw}deg;--j:${j}"><span class="stag-str" aria-hidden="true"></span><div class="stag-c"><span class="stag-p">${price!=null?fmt(price)+' gp':'no price'}</span><span class="stag-n">${iico(x.entry||x)}<b>${esc(x.name)}</b>${(+x.qty||1)>1?' ×'+x.qty:''}</span>${x.hot?'<span class="badge warn">hot</span>':''}<span class="sub">from ${esc(first(x.from||''))}${x.shelfDays?` · ${x.shelfDays} day${x.shelfDays===1?'':'s'} on the shelf`:''}</span>${x.price!=null&&x.price!==x.ask?`<span class="sub">marked down from ${fmt(x.ask)}</span>`:''}${x.value!=null&&(x.ask??x.value)>x.value?`<span class="sub">never under ${fmt(x.value)}</span>`:''}
+      ${REPRICE===x.id?repriceForm(x):can&&!S.trip&&x.dest!=='nest'?`<button class="btn sm" data-act="rp-open" data-id="${esc(x.id)}">Change price</button>`:''}</div></div>`};
+  const tray=`<svg class="tray" viewBox="0 0 200 92" aria-hidden="true"><defs><linearGradient id="tyW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a2b"/><stop offset="1" stop-color="#5a3a1a"/></linearGradient><radialGradient id="tyC" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffe9a0"/><stop offset=".6" stop-color="#e0b44a"/><stop offset="1" stop-color="#9a7420"/></radialGradient></defs>
+    <path d="M14 46h172l-14 34H28z" fill="url(#tyW)" stroke="#3e2610" stroke-width="2" stroke-linejoin="round"/><path d="M20 50h160" stroke="#b07a40" stroke-width="2" opacity=".6"/>
+    ${Array.from({length:coins},(_,k)=>{const col=k%5,row=Math.floor(k/5);const x=50+col*26+(row%2)*13,y=46-row*7;return `<ellipse cx="${x}" cy="${y}" rx="13" ry="5" fill="url(#tyC)" stroke="#7a5a10" stroke-width="1"/><ellipse cx="${x}" cy="${y-1}" rx="7" ry="2.4" fill="none" stroke="#9a7420" stroke-width=".8"/>`}).join('')}</svg>`;
+  return `<section class="panel stack shelfp" style="gap:10px"><div class="row"><span class="lbl" style="flex:1">Steven’s shelf and the till</span>${ib('shelf')}</div>
+    <div class="shelfwrap"><div class="shelf"><div class="shelf-items">${shelf.length?shelf.map(tag).join(''):'<p class="empty" style="margin:0 0 6px">Nothing on the shelf. Send something with Wick.</p>'}</div><div class="plank" aria-hidden="true"></div>
+      ${nest.length||lost.length?`<p class="sub" style="margin:8px 0 0">${nest.length?`With Orsolo at the Nest: <b>${esc(nest.map(x=>x.name).join(', '))}</b>. His money comes in with the House books.`:''}${lost.length?` Lost on the road: ${esc(lost.map(x=>x.name).join(', '))}.`:''}</p>`:''}</div>
+    <div class="till">${tray}<div class="till-t"><b class="n">${fmt(total)} gp</b><span class="sub">brought home from ${sold.length} sale${sold.length===1?'':'s'}</span></div>
+      ${sold.length?`<ul class="receipt">${sold.map(x=>`<li><span>${esc(x.name)}${x.soldAt?` <span class="sub">${esc(x.soldAt)}</span>`:''}</span><b class="n">${fmt(x.sold)}</b></li>`).join('')}</ul>`:'<p class="sub" style="margin:0">Nothing sold yet.</p>'}
+      <p class="sub" style="margin:0">New sales wait in Steven’s till until Wick’s next run to Vaelmar.</p></div></div>
+    ${shelf.length?'<p class="sub" style="margin:0">Steven rolls for a buyer every day and never sells under what something is worth. A new price goes with Wick on his next run.</p>':''}
+    ${ME==='dm'&&cg.length?`<details class="dmbox"><summary class="lbl">DM only · the full ledger</summary><div class="tablewrap"><table class="ledger"><thead><tr><th>Item</th><th>Where it is</th><th>Asking</th><th>Value</th><th>Sold for</th><th></th></tr></thead><tbody>${cg.map(x=>`<tr><td><b>${esc(x.name)}</b><div class="rar">from ${esc(x.from||'')}, sent ${esc(x.sentAt||'')}</div></td><td>${esc(CG[x.status]||x.status)}</td><td class="n">${x.dest==='nest'?'Orsolo':x.ask!=null?fmt(x.ask):'—'}</td><td class="n">${x.value!=null?fmt(x.value):'<span class="warn">not set</span>'}</td><td class="n">${x.status==='sold'?fmt(x.sold):'—'}</td><td>${cargoDmBtns(x)}</td></tr>`).join('')}</tbody></table></div></details>`:''}</section>`}
 function shop(){const S=D.shop||{},r=S.runner||{};const cg=S.cargo||[];const X=dmx('shop');
   const heat=+S.heat||0,loy=Math.max(0,Math.min(6,+r.loyalty||0));const ups=ME==='dm'&&X.upgrades?X.upgrades:(S.upgrades||[]);
   const lastUp=(S.upkeepLog||[])[0];const runs=S.runs||[];const can=!!ME&&ME!=='pin';
   const status=S.trip?(tripState(S.trip).phase==='late'?'Overdue':S.trip.phase==='missing'?'Missing':'On a run'):(RS[r.status]||'With the party');
   const shelf=cg.filter(x=>x.status==='atshop'),nest=cg.filter(x=>x.status==='atnest');
   return `<div class="stack"><div class="row" style="align-items:flex-start"><div style="flex:1"><h2 style="font-size:1.6rem">${esc(S.name||'The shop')}</h2><div class="sub">${esc(S.sub||'')}</div></div>${guideBtn('shop')}</div>
-  <div class="strip"><div class="st"><span class="lbl">Run by</span><b style="font:700 1rem var(--f-body)">${esc(S.keeper||'')}</b></div><div class="st"><span class="lbl">${tip('Upkeep','Paid at Start session, from Party loot or the Vaelmar bank. Each paid session earns Steven 2 marks.')}</span><b>${fmt(S.upkeep)} gp</b><small>Paid at the start of each session${lastUp?`, last on ${esc(lastUp.when)} ${lastUp.source==='bank'?'by bank receipt':'from Party loot'}`:''}</small></div><div class="st"><span class="lbl">Wick is</span><b style="font:700 1rem var(--f-body)">${esc(status)}</b></div>
-    <div class="st"><span class="lbl">${tip('Heat','How hard people are watching the roads, 0 to 10. Each point adds 1 to the run DC; every 3 points take 1 off Steven’s market bonus.')}</span><b>${heat} / 10</b><small>How hard people are watching the roads</small></div><div class="st"><span class="lbl">${tip('Run DC','Wick rolls a d20 each run; under this number means trouble on the road. 3 + heat, 2 less on the back roads.')}</span><b>${runDC(S,'main')+1} <small style="display:inline">main</small> · ${runDC(S,'back')+1} <small style="display:inline">back</small></b><small>Wick needs this or better on a d20</small></div></div>
-  <div class="heat">${Array.from({length:10},(_,i)=>`<span class="${i<heat?'on':''}"></span>`).join('')}</div>
+  <div class="treas shoptop sub"><span>${HICO.store}<b>${esc((S.keeper||'').replace(/\s*\(.*\)\s*$/,''))}</b> runs the counter</span><span>${LICO.coin}<b>${fmt(S.upkeep)} gp</b> ${tip('upkeep a session',`Paid at Start session, from Party loot or the Vaelmar bank. Each paid session earns Steven 2 marks.${lastUp?` Last paid ${lastUp.when} ${lastUp.source==='bank'?'by bank receipt':'from Party loot'}.`:''}`)}</span><span>${HICO.cart}Wick is <b>${esc(status.toLowerCase())}</b></span>
+    <span>${HICO.flame}${tip('Heat','How hard people are watching the roads, 0 to 10. Each point adds 1 to the run DC; every 3 points take 1 off Steven’s market bonus.')} <b>${heat}</b>${flames(heat)}</span><span>${HICO.d20}${tip('Run DC','Wick rolls a d20 each run; under this number means trouble on the road. 3 + heat, 2 less on the back roads.')} <b>${runDC(S,'main')+1}</b> main · <b>${runDC(S,'back')+1}</b> back</span></div>
   ${ME==='dm'?dmShopPanel():''}
   ${runPanel(S)}
   ${mapPanel(S)}
-  ${shelf.length||nest.length?`<section class="panel stack" style="gap:6px"><div class="row"><span class="lbl" style="flex:1">Waiting to sell</span>${ib('shelf')}</div><ul class="packl">${shelf.map(x=>`<li><span style="flex:1"><b>${esc(x.name)}</b>${x.hot?' <span class="badge warn">hot</span>':''} <span class="sub">on Steven’s shelf${x.shelfDays?` for ${x.shelfDays} day${x.shelfDays===1?'':'s'}`:''} as of Wick’s last visit · ${x.price!=null&&x.price!==x.ask?`marked down to ${fmt(x.price)} gp, `:''}${destTxt(x)}</span>${REPRICE===x.id?repriceForm(x):''}</span>${can&&!S.trip&&REPRICE!==x.id?`<button class="btn sm" data-act="rp-open" data-id="${esc(x.id)}">Change price</button>`:''}</li>`).join('')}${nest.map(x=>`<li><span style="flex:1"><b>${esc(x.name)}</b>${x.hot?' <span class="badge warn">hot</span>':''} <span class="sub">with Orsolo at the Nest · his money comes in with the House books</span></span></li>`).join('')}</ul>${shelf.length?'<p class="sub" style="margin:0">A new price goes with Wick on his next run to the shop.</p>':''}</section>`:''}
+  ${shelfPanel(S)}
   ${heatPanel(S)}
   ${stevenCard(S)}
   <section class="panel stack" style="gap:6px"><span class="lbl">The runner</span><h3 style="font-size:1.4rem">${esc(r.name||'')}</h3><span class="sub">${esc(r.who||'')}</span>${r.desc?`<p style="margin:0">${esc(r.desc)}</p>`:''}
@@ -1691,8 +1846,6 @@ function shop(){const S=D.shop||{},r=S.runner||{};const cg=S.cargo||[];const X=d
   ${runs.length?`<div class="stack" style="gap:8px">${runs.map(x=>`<article class="panel runc"><div class="row"><b style="flex:1">${esc(x.when||'')} · ${x.legs==='nest'?'The Nest':(x.legs==='both'?'The Nest, then the ':'')+(x.route==='back'?'back roads':'main road')}</b>${x.late?'<span class="badge warn">a day late</span>':''}${x.sold!=null?`<b class="n">${x.sold?'+'+fmt(x.sold)+' gp'+(x.banked?' to the bank':''):'no sales'}</b>`:''}</div>
       ${(x.news||[]).length?`<ul class="jl">${x.news.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:x.outcome?`<p style="margin:0">${esc(x.outcome)}</p>`:''}
       <p class="sub" style="margin:0">${[x.out?'Took: '+x.out:'Took nothing to sell',x.soldItems?'Sold: '+x.soldItems:'',x.nest?'Left with Orsolo: '+x.nest:'',x.lostItems?'Lost: '+x.lostItems:'',x.shelf?'Still on the shelf: '+x.shelf:'',x.pay?'Wick’s pay: '+fmt(x.pay)+' gp':''].filter(Boolean).map(esc).join(' · ')}</p></article>`).join('')}</div>`:'<p class="empty">No runs yet.</p>'}
-  <div class="row"><h3 style="flex:1">The shop ledger</h3>${ib('ledger')}</div>
-  ${cg.length?`<div class="tablewrap"><table class="ledger"><thead><tr><th>Item</th><th>From</th><th>Where it is</th><th>Asking</th><th>Sold for</th>${ME==='dm'?'<th>Value</th><th></th>':''}</tr></thead><tbody>${cg.map(x=>`<tr><td><b>${esc(x.name)}</b>${(+x.qty||1)>1?' ×'+x.qty:''}${x.hot?' <span class="badge warn">hot</span>':''}<div class="rar">sent ${esc(x.sentAt||'')}${x.by?' by '+esc(x.by==='dm'?'the DM':holderName(x.by)):''}</div></td><td>${esc(x.from||'')}</td><td>${esc(CG[x.status]||x.status)}${x.how?`<div class="rar">${esc(x.how)}</div>`:''}${x.status==='atshop'&&x.ask==null?'<div class="rar">needs an asking price</div>':''}</td><td class="n">${x.dest==='nest'?'Orsolo’s call':x.ask!=null?fmt(x.ask)+' gp'+(x.min!=null?`<div class="rar">lowest ${fmt(x.min)}</div>`:''):'—'}</td><td class="n">${x.status==='sold'?fmt(x.sold)+' gp':'—'}</td>${ME==='dm'?`<td class="n">${x.value!=null?fmt(x.value)+' gp':'<span class="warn">not set</span>'}</td><td>${cargoDmBtns(x)}</td>`:''}</tr>`).join('')}</tbody></table></div>`:'<p class="empty">Nothing has been sent to sell yet.</p>'}
   ${ME==='dm'&&X.trouble?`<details class="dmbox"><summary class="lbl">DM only · the run tables</summary><span class="lbl">Trouble on the road (d6)</span><ol class="jl">${X.trouble.map(t=>`<li>${esc(t.t)}</li>`).join('')}</ol><span class="lbl">What he lets slip (d4)</span><ol class="jl">${(X.spill||[]).map(t=>`<li>${esc(t)}</li>`).join('')}</ol><span class="lbl">Rumors (d6)</span><ol class="jl">${(X.rumors||[]).map(t=>`<li>${esc(t)}</li>`).join('')}</ol></details>`:''}
   </div>`}
 
@@ -1825,7 +1978,7 @@ function house(){const H=D.house||{};const ps=H.people||[];const X=dmx('house');
   const wolfId=signetBearer();const name=id=>(ps.find(p=>p.id===id)||{}).name||id;
   const fin=H.fin;let finRow='';
   if(fin){const net=houseBooks(H).net;
-    finRow=`<div class="st"><span class="lbl">The House’s books</span><b class="${net<0?'warn':''}">${net<0?'−':'+'}${fmt(Math.abs(net))} gp</b><small>a session, before Orsolo’s sales</small></div>`}
+    finRow=`<span>${HICO.book}<b class="n${net<0?' warn':''}">${net<0?'−':'+'}${fmt(Math.abs(net))} gp</b> ${tip('a session for the House','What the House’s books come to each session, before Orsolo’s sales. The full books are further down this page.')}</span>`}
   const story=(X.policy||{}).story||[];const delivered=H.delivered||[];
   return `<div class="stack"><div class="row" style="align-items:flex-start"><div style="flex:1"><h2 style="font-size:1.6rem">${esc(H.name||'The House')}</h2><div class="sub">${esc(H.sub||'')}</div></div>${guideBtn('house')}</div>
   <section class="panel stack" style="gap:6px"><div class="row"><span class="lbl" style="flex:1">Standing with the Guild</span><span class="pips">${st.toFixed(1)} of 5</span></div>
@@ -1835,7 +1988,7 @@ function house(){const H=D.house||{};const ps=H.people||[];const X=dmx('house');
     <p class="sub" style="margin:0">Each captain and the Ledgerkeeper score the average of their loyalty and respect, weighted by their influence.</p></section>
   ${ME==='dm'?dmHousePanel():''}
   ${(H.delivered||[]).length?`<section class="stack" style="gap:8px"><h3>Delivered to the party</h3>${H.delivered.map(x=>`<div class="ctr"><b style="font:400 1.1rem var(--f-display)">${esc(x.t)}</b>${x.at?`<span class="rar">Received ${esc(x.at)}</span>`:''}${x.letter?`<details><summary class="lbl">Read the letter</summary><div class="paper">${esc(x.letter)}</div></details>`:''}</div>`).join('')}</section>`:''}
-  <div class="strip">${H.fin?(()=>{const inv=H.fin.involve||'hands',I=INVOLVE[inv]||[inv,''],sk=houseBooks(H).avg;return `<div class="st"><span class="lbl">House policy</span><b style="font:700 1rem var(--f-body)">${esc(I[0])}</b><small>${esc(I[1])} Captains keep about ${sk}% on average.${inv==='hands'&&H.policy&&H.policy.said?` “${esc(H.policy.said)}”`:''}</small></div>`})():''}${finRow}</div>
+  ${H.fin?`<div class="treas housetop sub">${(()=>{const inv=H.fin.involve||'hands',I=INVOLVE[inv]||[inv,''],sk=houseBooks(H).avg;return `<span>${HICO.scroll}${tip('Policy',`${I[1]}${inv==='hands'&&H.policy&&H.policy.said?` “${H.policy.said}”`:''}`)} <b>${esc(I[0])}</b></span><span>${HICO.d20.replace('#3e5f8a','#7a5a20').replace('#22364f','#3e2a10').replace('#a9c2e0','#f0d690')}Captains keep about <b>${sk}%</b></span>`})()}${finRow}</div>`:''}
   <div class="org-top"><span class="lbl">The Seven</span><div class="row" style="gap:6px">${D.party.map(c=>`<span class="pchip${c.id===wolfId?' wolf':''}"${c.id===wolfId?' title="Wears the Silver Wolf Signet"':''}>${c.id===wolfId?'<span aria-hidden="true">◈ </span>':''}${esc(first(c.name))}${c.id===wolfId?'<span class="sr"> (wears the Silver Wolf Signet)</span>':''}</span>`).join('')}</div>${wolfId?'':'<p class="sub" style="margin:0">Nobody is wearing the Silver Wolf Signet right now.</p>'}<p class="sub" style="margin:0">${esc(wolfId&&wolfId===H.wolf?(H.leaderNote||''):wolfId?`${holderName(wolfId)} wears the Wolf now, so the Guild treats that word as the party’s.`:'')}</p></div>
   <div class="row" style="justify-content:flex-end"><button class="btn sm" data-act="pc-all">${PALL?'Collapse everyone':'Show everyone’s loyalty and respect'}</button></div>
   <div class="midrow">${mid.map(card).join('')}</div>
@@ -2033,7 +2186,7 @@ function itemForm(h,e,isNew){const p=isNew?'na':'ie';const ask=isNew?'':((dmx(h)
     <p class="sub" style="margin:0">Value guide: plain gear uses its list price. Magic items: common 100 · uncommon 400 · rare 4,000 · very rare 40,000 · legendary 200,000.</p>
     <label class="field"><span class="lbl">What it does</span><textarea id="${p}-desc" rows="3">${esc(e.desc||'')}</textarea></label>
     <div class="row"><label class="chk"><input type="checkbox" id="${p}-attune"${e.attune?' checked':''}> Requires attunement</label><label class="chk"><input type="checkbox" id="${p}-attuned"${e.attuned?' checked':''}> Attuned</label><label class="chk"><input type="checkbox" id="${p}-active"${e.active!==false?' checked':''}> Worn or in use</label></div>
-    <div class="row"><label class="chk"><input type="checkbox" id="${p}-hot"${e.hot?' checked':''}> Hot (adds heat when Steven sells it)</label><label class="chk"><input type="checkbox" id="${p}-quest"${e.quest?' checked':''}> Quest item (can’t be sold)</label><label class="chk"><input type="checkbox" id="${p}-plain"${e.plain?' checked':''}> Plain gear (Steven buys at half value)</label></div>
+    <div class="row"><label class="chk"><input type="checkbox" id="${p}-hot"${e.hot?' checked':''}> Hot (adds heat when Steven sells it)</label><label class="chk"><input type="checkbox" id="${p}-quest"${e.quest?' checked':''}> Quest item (can’t be sold)</label><label class="chk"><input type="checkbox" id="${p}-plain"${e.plain?' checked':''}> Everyday gear</label></div>
     ${isNew?'':`<label class="field"><span class="lbl">Question for the player (DM only)</span><input type="text" id="${p}-ask" value="${esc(ask)}"></label>`}
     <p class="sub" style="margin:0">Combat effects (the Encounter tab’s reminders) are kept as they are; ask Claude to add or change those.</p>
     <div class="row">${isNew?`<button class="btn primary" data-act="dm-add-save" data-h="${esc(h)}">Add</button><button class="btn" data-act="dm-close">Cancel</button>`
@@ -2057,7 +2210,7 @@ function marketDm(){const M=(DMX&&DMX.market)||{};const it=Object.entries(M.item
   const tryTxt=t=>`${esc(new Date(t.at).toLocaleDateString(undefined,{month:'short',day:'numeric'}))}: d20 ${t.d20}${t.tot!=null?` → ${t.tot}`:''} vs DC ${t.dc}, ${esc(t.res)}${t.sold?` (${fmt(t.sold)} gp)`:t.offer?` (offer ${fmt(t.offer)} gp)`:''}${t.skim?`, skimmed ${fmt(t.skim)} gp`:''}`;
   return `<details class="panel"><summary class="lbl">The market, as it stands (players can’t see this)</summary><div class="stack" style="gap:6px;margin-top:8px">
     <p style="margin:0">Gold waiting at the shop for Wick: <b>${fmt(M.till||0)} gp</b> · Orsolo’s money waiting for Settle session: <b>${fmt((M.nest||{}).pending||0)} gp</b>${M.heatDelta?` · heat to add when Wick reports: +${M.heatDelta}`:''}</p>
-    ${it.length?it.map(([k,v])=>`<div><b>${esc(v.name)}</b> <span class="sub">${v.status==='shelf'?`on the shelf at ${v.price!=null?fmt(v.price):fmt(v.ask??0)} gp (lowest ${fmt(v.min??0)}, value ${v.value!=null?fmt(v.value):'not set'})`:v.status==='nest'?`with Orsolo (value ${v.value!=null?fmt(v.value):'not set: he won’t sell it until it has one'})`:`sold by Orsolo, waiting for Settle session (${fmt(v.net)} gp after his cut)`}</span>${(v.tries||[]).length?`<ul class="jl" style="margin:2px 0 0">${v.tries.slice(-4).map(t=>`<li class="sub">${tryTxt(t)}</li>`).join('')}</ul>`:''}</div>`).join(''):'<p class="sub" style="margin:0">Nothing on the shelf or at the Nest.</p>'}
+    ${it.length?it.map(([k,v])=>`<div><b>${esc(v.name)}</b> <span class="sub">${v.status==='shelf'?`on the shelf at ${v.price!=null?fmt(v.price):fmt(v.ask??0)} gp (value ${v.value!=null?fmt(v.value):'not set'})`:v.status==='nest'?`with Orsolo (value ${v.value!=null?fmt(v.value):'not set: he won’t sell it until it has one'})`:`sold by Orsolo, waiting for Settle session (${fmt(v.net)} gp after his cut)`}</span>${(v.tries||[]).length?`<ul class="jl" style="margin:2px 0 0">${v.tries.slice(-4).map(t=>`<li class="sub">${tryTxt(t)}</li>`).join('')}</ul>`:''}</div>`).join(''):'<p class="sub" style="margin:0">Nothing on the shelf or at the Nest.</p>'}
     <p class="sub" style="margin:0">The shelf rolls once a day, but only gets worked out when Wick leaves or comes back, so this can lag a few days behind.</p></div></details>`}
 function dmShopPanel(){const S=D.shop||{},X=dmx('shop'),r=S.runner||{};const heat=+S.heat||0,tv=travel(S);const T=DMX&&DMX.trip;const H=((DMX&&DMX.trips)||{}).history||[];
   return `<section class="dmbox stack"><span class="lbl">DM tools · the shop</span>
@@ -2837,12 +2990,13 @@ document.addEventListener('click',ev=>{
   else if(a==='use')act('p_update_entry',{holder_id:b.dataset.h,entry_id:b.dataset.e,patch:{left:+b.dataset.v},actor:actor()},'Updated');
   else if(a==='send'){SEND={h:b.dataset.h,e:b.dataset.e};render();const i=document.getElementById('ask-'+b.dataset.e);i&&i.focus()}
   else if(a==='send-cancel'){SEND=null;SELLFX=null;render()}
-  else if(a==='send-go'){if(WHEEL&&WHEEL.sell)SELLFX=((SEND&&SEND.dest)||'shop')==='nest'?'Orsolo':'Steven’s shop';const g=id=>{const x=document.getElementById(id+'-'+b.dataset.e);return x&&x.value!==''?Math.max(0,Math.floor(+x.value)):null};const dest=(SEND&&SEND.dest)||'shop';const v=dest==='shop'?g('ask'):null,mn=dest==='shop'?g('min'):null;SEND=null;act('p_send_to_shop',{from_id:b.dataset.h,entry_id:b.dataset.e,asking:v,actor:actor(),min_price:mn,dest},dest==='nest'?'Wick has it. He’ll drop it with Orsolo on his next run.':'Wick has it. It’s on the shop ledger.')}
+  else if(a==='send-go'){if(WHEEL&&WHEEL.sell)SELLFX=((SEND&&SEND.dest)||'shop')==='nest'?'Orsolo':'Steven’s shop';const g=id=>{const x=document.getElementById(id+'-'+b.dataset.e);return x&&x.value!==''?Math.max(0,Math.floor(+x.value)):null};const dest=(SEND&&SEND.dest)||'shop';const v=dest==='shop'?g('ask'):null,mn=null;SEND=null;act('p_send_to_shop',{from_id:b.dataset.h,entry_id:b.dataset.e,asking:v,actor:actor(),min_price:mn,dest},dest==='nest'?'Wick has it. He’ll drop it with Orsolo on his next run.':'Wick has it. It’s on the shop ledger.')}
   else if(a==='send-dest'){SEND={...SEND,dest:b.dataset.v};render()}
   else if(a==='rp-open'){REPRICE=b.dataset.id;render()}
   else if(a==='rp-cancel'){REPRICE=null;render()}
-  else if(a==='rp-go'){const g=id=>{const x=document.getElementById(id);return x&&x.value!==''?Math.max(0,Math.floor(+x.value)):-1};const id=b.dataset.id;REPRICE=null;act('p_reprice',{cargo_id:id,asking:g('rp-ask'),min_price:g('rp-min'),actor:actor()},'Price changed')}
+  else if(a==='rp-go'){const g=id=>{const x=document.getElementById(id);return x&&x.value!==''?Math.max(0,Math.floor(+x.value)):-1};const id=b.dataset.id;REPRICE=null;act('p_reprice',{cargo_id:id,asking:g('rp-ask'),min_price:-1,actor:actor()},'Price changed')}
   else if(a==='q-pick'){QUIET={c:b.dataset.v};render()}
+  else if(a==='q-open'){QOPEN=!QOPEN;if(!QOPEN)QUIET=null;render()}
   else if(a==='q-cancel'){QUIET=null;render()}
   else if(a==='q-go'){const c=QUIET&&QUIET.c;QUIET=null;(async()=>{if(BUSY||!c)return;BUSY=true;document.body.classList.add('busy');try{const r=await rpc('p_quiet_heat',{captain:c,actor:actor(),source:b.dataset.src});await load();toast(r);render()}catch(e){toast(e.message||'That didn’t save. Try again.',true)}finally{BUSY=false;document.body.classList.remove('busy')}})()}
   else if(a==='addnote'){const t=$('#note-text');if(!t||!t.value.trim())return;const body=t.value.trim();(async()=>{try{await api('/rest/v1/notes',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({session:JSEL,author:ME,body})});await load();toast('Note added');render()}catch(e){toast(e.message,true)}})()}
