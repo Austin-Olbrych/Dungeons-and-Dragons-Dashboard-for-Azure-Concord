@@ -371,15 +371,18 @@ body.gdragging .pindock.empty{display:flex}
 .sd-n{font:700 .74rem var(--f-num,inherit);letter-spacing:.06em;text-transform:uppercase;color:#8a5a2b}.questdeck .sd-n{color:#9c2a2a}
 .fan{position:relative;display:block;height:92px;margin:6px 0 2px;flex:none}
 .sdeck .fan{width:250px;height:96px;margin-right:6px}
-.fc{position:absolute;left:50%;bottom:0;width:104px;height:80px;margin-left:-52px;box-sizing:border-box;padding:7px 8px;border-radius:9px;background:#fffaf0;border:1px solid #d8ccb6;border-top:5px solid var(--rc);color:#2b2418;box-shadow:0 3px 8px rgba(0,0,0,.18);transform:translateX(calc(var(--k)*42px)) rotate(calc(var(--k)*7deg));transform-origin:50% 120%;overflow:hidden;transition:transform .2s ease}
+.fc{position:absolute;left:50%;bottom:0;width:104px;height:80px;margin-left:-52px;box-sizing:border-box;padding:11px 8px 7px;border-radius:9px;background:#fffaf0;border:1px solid #d8ccb6;color:#2b2418;box-shadow:0 3px 8px rgba(0,0,0,.18);transform:translateX(calc(var(--k)*42px)) rotate(calc(var(--k)*7deg));transform-origin:50% 120%;overflow:hidden;transition:transform .2s ease}
 .fc b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font:600 .78rem/1.2 var(--f-body,inherit)}
 .tile:hover .fc,.sdeck:hover .fc{transform:translateX(calc(var(--k)*50px)) translateY(-6px) rotate(calc(var(--k)*10deg))}
 .lootg{grid-auto-rows:auto}
+.lc-face,.fc,.whcard,.mc2{border-top-color:var(--rc)!important}
+.lc-face::before,.fc::before,.whcard::before,.mc2::before{content:'';position:absolute;left:0;right:0;top:0;height:6px;background:var(--rc,var(--bc));pointer-events:none}
+.fc::before{height:5px}.whcard::before{height:7px}
 .lspread{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start;padding:6px 2px 12px}@media (max-width:900px){.lspread{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.lcol{display:flex;flex-direction:column}
+.lstack{display:flex;flex-direction:column}
 .lc{position:relative;display:block;height:176px;padding:0;text-align:left;cursor:pointer;font:inherit;border:0;background:none;color:#2b2418;transform:translateX(var(--dx)) rotate(var(--r));transition:transform .16s ease;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
-.lcol .lc+.lc{margin-top:-118px}
-.lc-face{position:absolute;inset:0;display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:12px;background:#fffaf0;border:1px solid #d8ccb6;border-top:6px solid var(--rc);box-shadow:0 2px 8px rgba(0,0,0,.12);overflow:hidden}
+.lstack .lc+.lc{margin-top:-118px}
+.lc-face{position:absolute;inset:0;display:flex;flex-direction:column;gap:6px;padding:15px 12px 10px;border-radius:12px;background:#fffaf0;border:1px solid #d8ccb6;box-shadow:0 2px 8px rgba(0,0,0,.12);overflow:hidden}
 .lc:hover{transform:translateX(var(--dx)) rotate(var(--r)) translateY(-3px)}.lc:hover .lc-face{box-shadow:0 0 0 2px var(--rc),0 6px 14px rgba(0,0,0,.16)}
 .lc.front{z-index:30;transform:scale(1.04)}.lc.front .lc-face{bottom:auto;min-height:100%;box-shadow:0 0 0 2px var(--rc),0 16px 34px rgba(0,0,0,.3)}.lc.front .tx{display:block}
 .lc-top{display:flex;gap:8px;flex-wrap:wrap;font:700 .68rem/1.2 var(--f-body,inherit);letter-spacing:.06em;text-transform:uppercase;color:#6f6556}.lc-top .warn{color:#a0522d}
@@ -394,7 +397,7 @@ body.gdragging .pindock.empty{display:flex}
 .wheel-bg{position:fixed;inset:0;z-index:90;background:rgba(36,24,18,.6)}
 .wheel{position:fixed;left:50%;top:50%;z-index:91;width:min(94vw,640px);height:min(94vw,640px);transform:translate(-50%,-50%);pointer-events:none}
 .wheel>*{pointer-events:auto}
-.whcard{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(44%,220px);min-height:min(56%,280px);box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-radius:16px;background:#fffaf0;border:1px solid #d8ccb6;border-top:7px solid var(--rc);color:#2b2418;box-shadow:0 0 0 3px var(--rc),0 24px 48px rgba(0,0,0,.4);overflow:hidden}
+.whcard{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(44%,220px);min-height:min(56%,280px);box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:20px 16px 14px;border-radius:16px;background:#fffaf0;border:1px solid #d8ccb6;color:#2b2418;box-shadow:0 0 0 3px var(--rc),0 24px 48px rgba(0,0,0,.4);overflow:hidden}
 .whcard .tx{-webkit-line-clamp:6}
 .wopt{position:absolute;transform:translate(-50%,-50%);width:92px;height:92px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px solid #d8ccb6;background:#fffaf0;color:#2b2418;font:700 .76rem/1.15 var(--f-body,inherit);text-align:center;cursor:pointer;box-shadow:0 10px 24px rgba(0,0,0,.35);animation:wpop .28s cubic-bezier(.2,.9,.3,1.25) backwards}
 .wopt svg{width:24px;height:24px}.wopt:hover{border-color:#f3c45a}.wopt.on{border:3px solid #f3c45a}.w-sell{background:#fdf1dc;color:#8a4a10}
@@ -419,7 +422,7 @@ body.gdragging .pindock.empty{display:flex}
 .fxlayer.out{opacity:0;transition:opacity .3s ease}
 @keyframes fxin{from{opacity:0}}
 .fxstage{position:absolute;left:50%;top:50%;width:800px;height:580px;transform-origin:50% 50%}
-.mc2{position:absolute;width:150px;height:200px;box-sizing:border-box;overflow:hidden;background:#fffaf0;border:1px solid #d8ccb6;border-top:6px solid var(--rc);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;color:#2b2418;box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.mc2{position:absolute;width:150px;height:200px;box-sizing:border-box;overflow:hidden;background:#fffaf0;border:1px solid #d8ccb6;border-radius:14px;padding:17px 12px 12px;display:flex;flex-direction:column;gap:8px;color:#2b2418;box-shadow:0 14px 30px rgba(0,0,0,.35)}
 .mc2 .lc-n b{font:400 1.05rem/1.15 var(--f-display)}
 .slotf2{position:absolute;width:156px;height:206px;box-sizing:border-box;border:3px dashed #f3c45a;border-radius:16px;background:rgba(243,196,90,.1);box-shadow:0 0 24px rgba(243,196,90,.35)}
 .slotf2 span{position:absolute;left:50%;top:-30px;transform:translateX(-50%);white-space:nowrap;background:#2b2418;color:#f3c45a;padding:3px 10px;border-radius:8px;font:700 .75rem var(--f-body,inherit);letter-spacing:.08em;text-transform:uppercase}
@@ -465,6 +468,7 @@ body.gdragging .pindock.empty{display:flex}
 .gbanner2{position:absolute;left:560px;top:180px;padding:10px 18px;border-radius:12px;background:#fffaf0;color:#2b2418;border-bottom:5px solid var(--gc);font:400 1.6rem var(--f-display);box-shadow:0 10px 24px rgba(0,0,0,.3);animation:gban2 1.5s ease-out both}
 @keyframes gban2{0%,30%{opacity:0;transform:translateX(30px)}55%,100%{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.fxlayer{display:none}}
+.figsvg{filter:drop-shadow(0 2px 2px rgba(0,0,0,.12))}.figsvg path,.figsvg rect,.figsvg circle,.figsvg ellipse,.figsvg line{stroke-linejoin:round}
 .kbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px}
 .kbar>span{display:flex;flex-direction:column;gap:3px;min-width:0}.kbar .kdm{flex-direction:row;flex-wrap:wrap;align-items:center;gap:5px}.kbar .kdm>.lbl{width:100%}
 .kac b{font:400 1.35rem/1 var(--f-display);color:var(--accent)}
@@ -472,11 +476,11 @@ body.gdragging .pindock.empty{display:flex}
 .sblk b{font-size:.74rem;letter-spacing:.04em}.sblk i{font-style:normal;font-size:.7rem;color:var(--muted);white-space:nowrap}
 .sblk.s-weak{border-color:var(--good);background:var(--good-bg)}.sblk.s-weak i{color:var(--good);font-weight:600}
 .sblk.s-strong{border-color:var(--bad);background:var(--bad-bg)}.sblk.s-strong i{color:var(--bad);font-weight:600}
+<div style="position:fixed;left:0;right:0;bottom:0;z-index:70;background:#7b3b5c;color:#fff;text-align:center;font:600 13px system-ui;padding:4px">Preview of the Encounter tab. The fight here is a test copy; everything else is the live party data.</div>
 .sblk.s-mixed i{color:var(--ink)}
 .flog{border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:8px}
 .flog-h{display:flex;justify-content:space-between;gap:10px;border:0;background:none;padding:4px 0;cursor:pointer;font:600 .9rem inherit;color:var(--muted);text-align:left}.flog-h:hover{color:var(--ink)}
 .ftile{position:relative}
-<div style="position:fixed;left:0;right:0;bottom:0;z-index:70;background:#7b3b5c;color:#fff;text-align:center;font:600 13px system-ui;padding:4px">Preview of the Encounter tab. The fight here is a test copy; everything else is the live party data.</div>
 .know{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);display:flex;flex-direction:column;gap:8px;min-width:0}
 .acbox{display:flex;flex-direction:column}.acbox b{font:400 1.5rem var(--f-display);color:var(--accent)}
 .btn.good{border-color:var(--good);color:var(--good)}.btn.bad{border-color:var(--bad);color:var(--bad)}
@@ -939,54 +943,61 @@ function dollMap(c){const its=items(c).filter(e=>!e.in&&e.active!==false&&!e.con
 const RESET_T={SR:'short rest',LR:'long rest',dawn:'dawn'};
 
 /* the figure: base body plus whatever is equipped, drawn in place */
+/* the figure's materials, each a lit-to-shadow gradient so the drawing has some depth */
+const FG={};const FGDEFS=(()=>{const C={metal:'#9aa4ae',dark:'#4c535b',leather:'#8b5a2b',wood:'#9a6a3a',gold:'#d4a72c',cloth:'#4d6b94',robe:'#6a4f8a',pink:'#d1569a',band:'#5f84b3'};
+  const mix=(h,t,a)=>{const p=x=>parseInt(h.slice(x,x+2),16),q=x=>parseInt(t.slice(x,x+2),16);return '#'+[1,3,5].map(x=>Math.round(p(x)*(1-a)+q(x)*a).toString(16).padStart(2,'0')).join('')};
+  let d='';for(const [k,v] of Object.entries(C)){FG[k]=`url(#fg-${k})`;d+=`<linearGradient id="fg-${k}" gradientUnits="userSpaceOnUse" x1="30" y1="10" x2="175" y2="290"><stop offset="0" stop-color="${mix(v,'#ffffff',.32)}"/><stop offset=".45" stop-color="${v}"/><stop offset="1" stop-color="${mix(v,'#000000',.38)}"/></linearGradient>`}
+  return d+`<radialGradient id="fg-skin" gradientUnits="userSpaceOnUse" cx="82" cy="70" r="230"><stop offset="0" style="stop-color:color-mix(in srgb,var(--fig-skin) 78%,#fff)"/><stop offset=".45" style="stop-color:var(--fig-skin)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--fig-skin) 74%,#000)"/></radialGradient><radialGradient id="fg-ground" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="rgba(0,0,0,.32)"/><stop offset="1" stop-color="rgba(0,0,0,0)"/></radialGradient>`})();
 const COL={metal:'#9aa4ae',dark:'#4c535b',leather:'#8b5a2b',wood:'#9a6a3a',gold:'#d4a72c',cloth:'#4d6b94',robe:'#6a4f8a',pink:'#d1569a',band:'#5f84b3'};
-function weapGlyph(e,mirror){const n=(e.name||'').toLowerCase();const M=COL.metal,L=COL.leather,W=COL.wood,G=COL.gold,K=COL.dark;let g;
+function weapGlyph(e,mirror){const n=(e.name||'').toLowerCase();const M=FG.metal,L=FG.leather,W=FG.wood,G=FG.gold,K=FG.dark;let g;
   if(/bow\b|shortbow|longbow/.test(n))g=`<path d="M-4 -84 Q-38 -12 -4 60" fill="none" stroke="${W}" stroke-width="4"/><line x1="-4" y1="-84" x2="-4" y2="60" stroke="${K}" stroke-width="1"/>`;
   else if(/crossbow/.test(n))g=`<rect x="-3" y="-50" width="6" height="56" fill="${W}"/><path d="M-26 -40 Q0 -54 26 -40" fill="none" stroke="${K}" stroke-width="3"/>`;
   else if(/whip/.test(n))g=`<rect x="-2.5" y="-8" width="5" height="16" fill="${L}"/><path d="M0 -8 Q34 -40 10 -70 Q-12 -96 22 -114" fill="none" stroke="${L}" stroke-width="3" stroke-linecap="round"/>`;
   else if(/flail|morningstar/.test(n))g=`<rect x="-2.5" y="-44" width="5" height="54" fill="${W}"/><path d="M0 -44 L12 -60 L18 -74" fill="none" stroke="${K}" stroke-width="2" stroke-dasharray="3 2"/><circle cx="20" cy="-82" r="9" fill="${M}" stroke="${K}"/>`;
   else if(/hammer|maul|mace|club/.test(n))g=`<rect x="-2.5" y="-82" width="5" height="94" fill="${W}"/><rect x="-15" y="-90" width="30" height="18" rx="2" fill="${M}" stroke="${K}"/>`;
   else if(/axe/.test(n))g=`<rect x="-2.5" y="-86" width="5" height="98" fill="${W}"/><path d="M2 -84 Q28 -78 26 -50 Q14 -58 2 -56Z" fill="${M}" stroke="${K}"/>${/great/.test(n)?`<path d="M-2 -84 Q-28 -78 -26 -50 Q-14 -58 -2 -56Z" fill="${M}" stroke="${K}"/>`:''}`;
-  else if(/staff|rod\b|wand|stick/.test(n)){const tall=/wand/.test(n)?40:/rod/.test(n)?70:124;g=`<rect x="-3" y="-${tall}" width="6" height="${tall+(/wand|rod/.test(n)?10:46)}" rx="2" fill="${W}"/>${/skull/.test(n)?`<circle cy="-${tall+8}" r="9" fill="#ece6d6" stroke="${K}"/><circle cx="-3" cy="-${tall+9}" r="2" fill="${K}"/><circle cx="3" cy="-${tall+9}" r="2" fill="${K}"/>`:`<circle cy="-${tall+5}" r="6" fill="${/rod/.test(n)?G:COL.cloth}" stroke="${K}"/>`}`}
+  else if(/staff|rod\b|wand|stick/.test(n)){const tall=/wand/.test(n)?40:/rod/.test(n)?70:124;g=`<rect x="-3" y="-${tall}" width="6" height="${tall+(/wand|rod/.test(n)?10:46)}" rx="2" fill="${W}"/>${/skull/.test(n)?`<circle cy="-${tall+8}" r="9" fill="#ece6d6" stroke="${K}"/><circle cx="-3" cy="-${tall+9}" r="2" fill="${K}"/><circle cx="3" cy="-${tall+9}" r="2" fill="${K}"/>`:`<circle cy="-${tall+5}" r="6" fill="${/rod/.test(n)?G:FG.cloth}" stroke="${K}"/>`}`}
   else if(/javelin|spear|trident|pike|lance|glaive|halberd/.test(n))g=`<rect x="-2" y="-112" width="4" height="150" fill="${W}"/>${/trident/.test(n)?`<path d="M-10 -112 L-10 -128 M0 -112 L0 -134 M10 -112 L10 -128 M-10 -112 L10 -112" stroke="${M}" stroke-width="3" fill="none"/>`:`<path d="M-5 -110 L0 -132 L5 -110Z" fill="${M}" stroke="${K}"/>`}`;
   else if(/dagger|knife|tooth|sickle/.test(n))g=`<path d="M-3 -6 L-3 -42 L0 -50 L3 -42 L3 -6Z" fill="${M}" stroke="${K}"/><rect x="-8" y="-8" width="16" height="4" fill="${G}"/><rect x="-2" y="-4" width="4" height="10" fill="${L}"/>`;
   else g=`<path d="M-3.5 -6 L-3.5 -86 L0 -96 L3.5 -86 L3.5 -6Z" fill="${M}" stroke="${K}"/><rect x="-12" y="-9" width="24" height="5" rx="1" fill="${G}"/><rect x="-2.5" y="-4" width="5" height="12" fill="${L}"/><circle cy="10" r="3.5" fill="${G}"/>`;
   return mirror?`<g transform="scale(-1,1)">${g}</g>`:g}
 function figure(c,dm){const {m}=dm;const t=list=>`<title>${esc(list.map(e=>e.name).join(', '))}</title>`;const one=k=>m[k][0];const nm=k=>(one(k)?.name||'').toLowerCase();
-  const S='var(--fig-line)',F='var(--fig-skin)';let o='';
+  const S='var(--fig-line)',F='url(#fg-skin)';let o=`<ellipse cx="100" cy="297" rx="62" ry="9" fill="url(#fg-ground)"/>`;
   const cont=items(c).filter(e=>!e.in&&e.container&&e.active!==false);
-  if(one('cloak'))o+=`<g class="ov">${t(m.cloak)}<path d="M64 80 Q100 68 136 80 L158 262 Q100 274 42 262Z" fill="${/displacement|shadow/.test(nm('cloak'))?'#3c4a66':COL.cloth}" opacity=".95"/></g>`;
+  if(one('cloak'))o+=`<g class="ov">${t(m.cloak)}<path d="M64 80 Q100 68 136 80 L158 262 Q100 274 42 262Z" fill="${/displacement|shadow/.test(nm('cloak'))?'#3c4a66':FG.cloth}" opacity=".95"/></g>`;
   /* base body */
   o+=`<g class="base"><line x1="86" y1="176" x2="81" y2="282" stroke="${S}" stroke-width="22" stroke-linecap="round"/><line x1="114" y1="176" x2="119" y2="282" stroke="${S}" stroke-width="22" stroke-linecap="round"/><line x1="86" y1="176" x2="81" y2="282" stroke="${F}" stroke-width="18" stroke-linecap="round"/><line x1="114" y1="176" x2="119" y2="282" stroke="${F}" stroke-width="18" stroke-linecap="round"/>
     <ellipse cx="76" cy="292" rx="14" ry="7" fill="${F}" stroke="${S}" stroke-width="2"/><ellipse cx="124" cy="292" rx="14" ry="7" fill="${F}" stroke="${S}" stroke-width="2"/>
     <path d="M70 78 Q100 70 130 78 L136 152 L138 186 L62 186 L64 152Z" fill="${F}" stroke="${S}" stroke-width="2"/><rect x="92" y="62" width="16" height="16" fill="${F}" stroke="${S}" stroke-width="2"/><circle cx="100" cy="42" r="22" fill="${F}" stroke="${S}" stroke-width="2"/></g>`;
-  if(one('legs')){const hot=/hotpants|shorts/.test(nm('legs'));o+=`<g class="ov">${t(m.legs)}${hot?`<path d="M62 150 L138 150 L141 200 L106 200 L100 188 L94 200 L59 200Z" fill="${COL.pink}" stroke="${S}"/>`:`<path d="M62 150 L138 150 L134 278 L106 278 L100 190 L94 278 L66 278Z" fill="${/greave|plate/.test(nm('legs'))?COL.metal:COL.leather}" stroke="${S}"/>`}</g>`}
-  if(one('feet'))o+=`<g class="ov">${t(m.feet)}<rect x="70" y="252" width="22" height="38" rx="5" fill="${COL.leather}" stroke="${S}"/><rect x="108" y="252" width="22" height="38" rx="5" fill="${COL.leather}" stroke="${S}"/><ellipse cx="76" cy="293" rx="15" ry="7" fill="${COL.leather}" stroke="${S}"/><ellipse cx="124" cy="293" rx="15" ry="7" fill="${COL.leather}" stroke="${S}"/></g>`;
-  if(one('body')){const n=nm('body');let f=COL.cloth,extra='';
-    if(/robe|vestment/.test(n)){o+=`<g class="ov">${t(m.body)}<path d="M70 78 Q100 70 130 78 L148 274 Q100 284 52 274Z" fill="${COL.robe}" stroke="${S}"/><path d="M66 140 L134 140" stroke="${COL.gold}" stroke-width="5"/></g>`}
-    else{if(/plate/.test(n)){f=COL.metal;extra=[96,112,128,144].map(y=>`<line x1="68" y1="${y}" x2="132" y2="${y}" stroke="${COL.dark}" stroke-width="1.2"/>`).join('')+`<circle cx="70" cy="84" r="11" fill="${COL.metal}" stroke="${COL.dark}"/><circle cx="130" cy="84" r="11" fill="${COL.metal}" stroke="${COL.dark}"/>`}
+  o+=`<g class="fgsh" fill="rgba(40,25,10,.11)" stroke="rgba(40,25,10,.11)" stroke-linecap="round"><line x1="91" y1="180" x2="87" y2="280" stroke-width="7" fill="none"/><line x1="119" y1="180" x2="125" y2="280" stroke-width="7" fill="none"/><path d="M112 75 Q125 76 130 78 L136 152 L138 186 L113 186 Q119 140 112 75Z" stroke="none"/><path d="M112 24 A22 22 0 0 1 100 64 A20 20 0 0 0 112 24Z" stroke="none"/><path d="M92 63 h16 v6 q-8 3 -16 0z" stroke="none" fill="rgba(40,25,10,.16)"/></g>`;
+  if(one('legs')){const hot=/hotpants|shorts/.test(nm('legs'));o+=`<g class="ov">${t(m.legs)}${hot?`<path d="M62 150 L138 150 L141 200 L106 200 L100 188 L94 200 L59 200Z" fill="${FG.pink}" stroke="${S}"/>`:`<path d="M62 150 L138 150 L134 278 L106 278 L100 190 L94 278 L66 278Z" fill="${/greave|plate/.test(nm('legs'))?FG.metal:FG.leather}" stroke="${S}"/>`}</g>`}
+  if(one('feet'))o+=`<g class="ov">${t(m.feet)}<rect x="70" y="252" width="22" height="38" rx="5" fill="${FG.leather}" stroke="${S}"/><rect x="108" y="252" width="22" height="38" rx="5" fill="${FG.leather}" stroke="${S}"/><ellipse cx="76" cy="293" rx="15" ry="7" fill="${FG.leather}" stroke="${S}"/><ellipse cx="124" cy="293" rx="15" ry="7" fill="${FG.leather}" stroke="${S}"/></g>`;
+  if(one('body')){const n=nm('body');let f=FG.cloth,extra='';
+    if(/robe|vestment/.test(n)){o+=`<g class="ov">${t(m.body)}<path d="M70 78 Q100 70 130 78 L148 274 Q100 284 52 274Z" fill="${FG.robe}" stroke="${S}"/><path d="M66 140 L134 140" stroke="${FG.gold}" stroke-width="5"/></g>`}
+    else{if(/plate/.test(n)){f=FG.metal;extra=[96,112,128,144].map(y=>`<line x1="68" y1="${y}" x2="132" y2="${y}" stroke="${FG.dark}" stroke-width="1.2"/>`).join('')+`<circle cx="70" cy="84" r="11" fill="${FG.metal}" stroke="${FG.dark}"/><circle cx="130" cy="84" r="11" fill="${FG.metal}" stroke="${FG.dark}"/>`}
       else if(/mail|scale|chain/.test(n)){f='url(#mailpat)'}
-      else if(/leather|hide|studded/.test(n)){f=COL.leather;if(/studded/.test(n))extra=[90,104,118,132].map(y=>[80,100,120].map(x=>`<circle cx="${x}" cy="${y}" r="1.6" fill="${COL.gold}"/>`).join('')).join('')}
+      else if(/leather|hide|studded/.test(n)){f=FG.leather;if(/studded/.test(n))extra=[90,104,118,132].map(y=>[80,100,120].map(x=>`<circle cx="${x}" cy="${y}" r="1.6" fill="${FG.gold}"/>`).join('')).join('')}
       o+=`<g class="ov">${t(m.body)}<path d="M70 78 Q100 70 130 78 L136 152 L138 172 L62 172 L64 152Z" fill="${f}" stroke="${S}" stroke-width="2"/>${extra}</g>`}}
-  if(one('waist')||cont.length)o+=`<g class="ov">${one('waist')?t(m.waist):''}<rect x="62" y="146" width="76" height="8" fill="${/belt|girdle/.test(nm('waist'))?COL.leather:'#6d4522'}" stroke="${S}"/><rect x="95" y="144" width="10" height="12" rx="1" fill="${COL.gold}"/></g>`;
+  if(one('waist')||cont.length)o+=`<g class="ov">${one('waist')?t(m.waist):''}<rect x="62" y="146" width="76" height="8" fill="${/belt|girdle/.test(nm('waist'))?FG.leather:'#6d4522'}" stroke="${S}"/><rect x="95" y="144" width="10" height="12" rx="1" fill="${FG.gold}"/></g>`;
   cont.slice(0,2).forEach((e,i)=>{const sat=/satchel|bag|pack|haversack|case/.test((e.name||'').toLowerCase());
-    o+=sat&&i===0?`<g class="ov"><title>${esc(e.name)}</title><path d="M130 80 L70 150" stroke="${COL.leather}" stroke-width="5"/><rect x="54" y="148" width="30" height="28" rx="5" fill="${COL.leather}" stroke="${S}"/><path d="M54 154 Q69 166 84 154" fill="#6d4522" stroke="${S}"/></g>`
-      :`<g class="ov"><title>${esc(e.name)}</title><rect x="${i?62:122}" y="152" width="16" height="20" rx="4" fill="#6d4522" stroke="${S}"/><circle cx="${i?70:130}" cy="158" r="1.8" fill="${COL.gold}"/></g>`});
+    o+=sat&&i===0?`<g class="ov"><title>${esc(e.name)}</title><path d="M130 80 L70 150" stroke="${FG.leather}" stroke-width="5"/><rect x="54" y="148" width="30" height="28" rx="5" fill="${FG.leather}" stroke="${S}"/><path d="M54 154 Q69 166 84 154" fill="#6d4522" stroke="${S}"/></g>`
+      :`<g class="ov"><title>${esc(e.name)}</title><rect x="${i?62:122}" y="152" width="16" height="20" rx="4" fill="#6d4522" stroke="${S}"/><circle cx="${i?70:130}" cy="158" r="1.8" fill="${FG.gold}"/></g>`});
   /* arms over the torso */
   o+=`<g class="base"><line x1="70" y1="84" x2="50" y2="166" stroke="${S}" stroke-width="16" stroke-linecap="round"/><line x1="130" y1="84" x2="150" y2="166" stroke="${S}" stroke-width="16" stroke-linecap="round"/><line x1="70" y1="84" x2="50" y2="166" stroke="${F}" stroke-width="12" stroke-linecap="round"/><line x1="130" y1="84" x2="150" y2="166" stroke="${F}" stroke-width="12" stroke-linecap="round"/><circle cx="50" cy="172" r="8" fill="${F}" stroke="${S}" stroke-width="2"/><circle cx="150" cy="172" r="8" fill="${F}" stroke="${S}" stroke-width="2"/></g>`;
-  if(one('neck'))o+=`<g class="ov">${t(m.neck)}<path d="M89 74 Q100 102 111 74" fill="none" stroke="${COL.gold}" stroke-width="2"/><circle cx="100" cy="100" r="5.5" fill="${/periapt|wound|blood/.test(nm('neck'))?'#b8343a':COL.gold}" stroke="${COL.dark}"/></g>`;
-  if(one('cloak'))o+=`<circle cx="100" cy="80" r="4" fill="${COL.gold}" stroke="${COL.dark}"/>`;
-  if(one('head')){const n=nm('head');o+=`<g class="ov">${t(m.head)}${/helm/.test(n)?`<path d="M77 44 Q77 16 100 16 Q123 16 123 44 L123 50 L114 50 L114 38 L86 38 L86 50 L77 50Z" fill="${COL.metal}" stroke="${COL.dark}"/>`:/hat/.test(n)?`<ellipse cx="100" cy="28" rx="36" ry="6" fill="${COL.leather}" stroke="${S}"/><path d="M84 28 Q86 4 100 4 Q114 4 116 28Z" fill="${COL.leather}" stroke="${S}"/>`:/hood/.test(n)?`<path d="M74 54 Q72 14 100 14 Q128 14 126 54 Q118 30 100 28 Q82 30 74 54Z" fill="${COL.cloth}" stroke="${S}"/>`:/goggles/.test(n)?`<circle cx="91" cy="40" r="7" fill="#9fd0e6" stroke="${COL.dark}" stroke-width="2"/><circle cx="109" cy="40" r="7" fill="#9fd0e6" stroke="${COL.dark}" stroke-width="2"/>`:`<path d="M79 34 Q100 26 121 34" fill="none" stroke="${COL.gold}" stroke-width="3"/><circle cx="100" cy="29" r="3" fill="#4fb3c9"/>`}</g>`}
+  o+=`<g class="fgsh" fill="none" stroke="rgba(40,25,10,.12)" stroke-linecap="round"><line x1="135" y1="90" x2="153" y2="162" stroke-width="5"/><line x1="74" y1="92" x2="56" y2="162" stroke-width="4"/></g>`;
+  if(one('neck'))o+=`<g class="ov">${t(m.neck)}<path d="M89 74 Q100 102 111 74" fill="none" stroke="${FG.gold}" stroke-width="2"/><circle cx="100" cy="100" r="5.5" fill="${/periapt|wound|blood/.test(nm('neck'))?'#b8343a':FG.gold}" stroke="${FG.dark}"/></g>`;
+  if(one('cloak'))o+=`<circle cx="100" cy="80" r="4" fill="${FG.gold}" stroke="${FG.dark}"/>`;
+  if(one('head')){const n=nm('head');o+=`<g class="ov">${t(m.head)}${/helm/.test(n)?`<path d="M77 44 Q77 16 100 16 Q123 16 123 44 L123 50 L114 50 L114 38 L86 38 L86 50 L77 50Z" fill="${FG.metal}" stroke="${FG.dark}"/>`:/hat/.test(n)?`<ellipse cx="100" cy="28" rx="36" ry="6" fill="${FG.leather}" stroke="${S}"/><path d="M84 28 Q86 4 100 4 Q114 4 116 28Z" fill="${FG.leather}" stroke="${S}"/>`:/hood/.test(n)?`<path d="M74 54 Q72 14 100 14 Q128 14 126 54 Q118 30 100 28 Q82 30 74 54Z" fill="${FG.cloth}" stroke="${S}"/>`:/goggles/.test(n)?`<circle cx="91" cy="40" r="7" fill="#9fd0e6" stroke="${FG.dark}" stroke-width="2"/><circle cx="109" cy="40" r="7" fill="#9fd0e6" stroke="${FG.dark}" stroke-width="2"/>`:`<path d="M79 34 Q100 26 121 34" fill="none" stroke="${FG.gold}" stroke-width="3"/><circle cx="100" cy="29" r="3" fill="#4fb3c9"/>`}</g>`}
   const wr=[[50,152,-14],[150,152,14],[50,142,-14],[150,142,14]];
   m.hands.forEach((e,i)=>{const [x,y,r]=wr[i]||wr[0];const n=(e.name||'').toLowerCase();
-    o+=/\bband\b|bracelet/.test(n)?`<g class="ov"><title>${esc(e.name)}</title><rect x="${x-9}" y="${y-3.5}" width="18" height="7" rx="2" transform="rotate(${r} ${x} ${y})" fill="${COL.band}" stroke="${COL.gold}" stroke-width="1.2"/></g>`
-      :/bracer/.test(n)?`<g class="ov"><title>${esc(e.name)}</title><rect x="${x-9}" y="${y-10}" width="18" height="18" rx="3" transform="rotate(${r} ${x} ${y})" fill="${COL.leather}" stroke="${S}"/></g>`
-      :`<g class="ov"><title>${esc(e.name)}</title><circle cx="50" cy="172" r="9" fill="${/gauntlet/.test(n)?COL.metal:COL.leather}" stroke="${S}"/><circle cx="150" cy="172" r="9" fill="${/gauntlet/.test(n)?COL.metal:COL.leather}" stroke="${S}"/></g>`});
+    o+=/\bband\b|bracelet/.test(n)?`<g class="ov"><title>${esc(e.name)}</title><rect x="${x-9}" y="${y-3.5}" width="18" height="7" rx="2" transform="rotate(${r} ${x} ${y})" fill="${FG.band}" stroke="${FG.gold}" stroke-width="1.2"/></g>`
+      :/bracer/.test(n)?`<g class="ov"><title>${esc(e.name)}</title><rect x="${x-9}" y="${y-10}" width="18" height="18" rx="3" transform="rotate(${r} ${x} ${y})" fill="${FG.leather}" stroke="${S}"/></g>`
+      :`<g class="ov"><title>${esc(e.name)}</title><circle cx="50" cy="172" r="9" fill="${/gauntlet/.test(n)?FG.metal:FG.leather}" stroke="${S}"/><circle cx="150" cy="172" r="9" fill="${/gauntlet/.test(n)?FG.metal:FG.leather}" stroke="${S}"/></g>`});
   const rp=[[44,178],[150,181],[56,180],[156,177]];
-  m.rings.forEach((e,i)=>{const [x,y]=rp[i];o+=`<g class="ov"><title>${esc(e.name)}</title><circle cx="${x}" cy="${y}" r="3.6" fill="none" stroke="${COL.gold}" stroke-width="2"/><circle cx="${x}" cy="${y-3}" r="1.8" fill="${/protection/.test((e.name||'').toLowerCase())?'#4fb3c9':/mind/.test((e.name||'').toLowerCase())?'#9a6ad1':'#c94f4f'}"/></g>`});
+  m.rings.forEach((e,i)=>{const [x,y]=rp[i];o+=`<g class="ov"><title>${esc(e.name)}</title><circle cx="${x}" cy="${y}" r="3.6" fill="none" stroke="${FG.gold}" stroke-width="2"/><circle cx="${x}" cy="${y-3}" r="1.8" fill="${/protection/.test((e.name||'').toLowerCase())?'#4fb3c9':/mind/.test((e.name||'').toLowerCase())?'#9a6ad1':'#c94f4f'}"/></g>`});
   if(one('weap'))o+=`<g class="ov" transform="translate(50 172)">${t(m.weap)}${weapGlyph(one('weap'))}</g>`;
-  if(one('off'))o+=`<g class="ov" transform="translate(150 ${/shield/.test(nm('off'))?160:172})">${t(m.off)}${/shield/.test(nm('off'))?`<path d="M-24 -36 L24 -36 L24 0 Q24 28 0 40 Q-24 28 -24 0Z" fill="${COL.wood}" stroke="${COL.metal}" stroke-width="4"/><circle cy="-2" r="6" fill="${COL.metal}" stroke="${COL.dark}"/>`:weapGlyph(one('off'),true)}</g>`;
-  return `<svg class="figsvg" viewBox="-10 -40 220 350" role="img" aria-label="${esc(first(c.name))} wearing their equipped gear"><defs><pattern id="mailpat" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#7d8790"/><circle cx="3" cy="3" r="2" fill="none" stroke="#c3cad1" stroke-width=".9"/></pattern></defs>${o}</svg>`}
+  if(one('off'))o+=`<g class="ov" transform="translate(150 ${/shield/.test(nm('off'))?160:172})">${t(m.off)}${/shield/.test(nm('off'))?`<path d="M-24 -36 L24 -36 L24 0 Q24 28 0 40 Q-24 28 -24 0Z" fill="${FG.wood}" stroke="${FG.metal}" stroke-width="4"/><circle cy="-2" r="6" fill="${FG.metal}" stroke="${FG.dark}"/>`:weapGlyph(one('off'),true)}</g>`;
+  return `<svg class="figsvg" viewBox="-10 -40 220 350" role="img" aria-label="${esc(first(c.name))} wearing their equipped gear"><defs>${FGDEFS}<pattern id="mailpat" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#7d8790"/><circle cx="3" cy="3" r="2" fill="none" stroke="#c3cad1" stroke-width=".9"/></pattern></defs>${o}<g class="fghl" fill="none" stroke="rgba(255,255,255,.28)" stroke-linecap="round"><path d="M86 30 Q90 24 98 23" stroke-width="4"/><path d="M74 92 Q70 118 72 146" stroke-width="5"/></g></svg>`}
 
 const lbN=v=>(Math.round(v*100)/100).toLocaleString('en-US');
 const lbTxt=e=>e.weight==null||e.weight===''?'':(+e.weight===0?'weighs next to nothing':(+e.qty||1)>1?`${lbN(+e.weight)} lb each`:`${lbN(+e.weight)} lb`);
@@ -1239,7 +1250,7 @@ function lcard(c,e,j,o){o=o||{};const rk=rarKey(e),rc=LRC[rk],front=ISEL===e.id&
     <span class="tx">${esc(e.desc||fx[0]||'')}</span>${twinkles(rk)}</span></button>`}
 function spread(pairs,o){if(!pairs.length)return'<p class="empty" style="padding:10px">Nothing here.</p>';const NC=4,cols=Array.from({length:NC},()=>[]);pairs.forEach(([c,e],j)=>cols[j%NC].push(lcard(c,e,j,o)));
   const key=o&&o.key||((LOPEN||'')+'|'+IFILT),deal=!LDEALT.has(key);if(deal)setTimeout(()=>{LDEALT.add(key);document.querySelectorAll('.lspread.deal').forEach(x=>x.classList.remove('deal'))},500+Math.min(pairs.length,16)*45);
-  return `<div class="lspread${deal?' deal':''}">${cols.filter(x=>x.length).map(x=>`<div class="lcol">${x.join('')}</div>`).join('')}</div>`}
+  return `<div class="lspread${deal?' deal':''}">${cols.filter(x=>x.length).map(x=>`<div class="lstack">${x.join('')}</div>`).join('')}</div>`}
 let ISELH=null,LDEALT=new Set();
 function loot(){const hs=[...D.party,...(D.stash?[D.stash]:[])];const on=hs.reduce((s,c)=>s+(+c.gold||0),0),jars=hs.reduce((s,c)=>s+(+c.jars||0),0);
   const Q=questItems(),S=D.stash;
