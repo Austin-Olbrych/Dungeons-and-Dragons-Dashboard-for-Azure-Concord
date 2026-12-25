@@ -469,6 +469,16 @@ body.gdragging .pindock.empty{display:flex}
 @keyframes gban2{0%,30%{opacity:0;transform:translateX(30px)}55%,100%{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.fxlayer{display:none}}
 .figsvg{filter:drop-shadow(0 2px 2px rgba(0,0,0,.12))}.figsvg path,.figsvg rect,.figsvg circle,.figsvg ellipse,.figsvg line{stroke-linejoin:round}
+.act-h{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:0;text-align:left;cursor:pointer;font:inherit;color:inherit}.act-h b{font:400 1.2rem var(--f-display)}
+.act-h .chev{color:var(--muted);transition:transform .2s ease}.act-h[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.act-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--cc);margin-right:2px}
+.act-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.act-list li{display:grid;grid-template-columns:86px 190px 1fr auto;gap:4px 12px;align-items:baseline;padding:8px 4px;border-top:1px solid var(--line)}
+.act-k{font:700 .68rem var(--f-body,inherit);letter-spacing:.06em;text-transform:uppercase;color:var(--kc)}
+.act-who{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}.act-c{font-weight:700;color:var(--cc);white-space:nowrap}
+<div style="position:fixed;left:0;right:0;bottom:0;z-index:70;background:#7b3b5c;color:#fff;text-align:center;font:600 13px system-ui;padding:4px">Preview of the Encounter tab. The fight here is a test copy; everything else is the live party data.</div>
+.act-t{min-width:0}.act-m{white-space:nowrap}
+@media (max-width:700px){.act-list li{grid-template-columns:1fr auto}.act-t{grid-column:1/-1}.act-m{grid-column:1/-1}}
 .kbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 10px}
 .kbar>span{display:flex;flex-direction:column;gap:3px;min-width:0}.kbar .kdm{flex-direction:row;flex-wrap:wrap;align-items:center;gap:5px}.kbar .kdm>.lbl{width:100%}
 .kac b{font:400 1.35rem/1 var(--f-display);color:var(--accent)}
@@ -476,7 +486,6 @@ body.gdragging .pindock.empty{display:flex}
 .sblk b{font-size:.74rem;letter-spacing:.04em}.sblk i{font-style:normal;font-size:.7rem;color:var(--muted);white-space:nowrap}
 .sblk.s-weak{border-color:var(--good);background:var(--good-bg)}.sblk.s-weak i{color:var(--good);font-weight:600}
 .sblk.s-strong{border-color:var(--bad);background:var(--bad-bg)}.sblk.s-strong i{color:var(--bad);font-weight:600}
-<div style="position:fixed;left:0;right:0;bottom:0;z-index:70;background:#7b3b5c;color:#fff;text-align:center;font:600 13px system-ui;padding:4px">Preview of the Encounter tab. The fight here is a test copy; everything else is the live party data.</div>
 .sblk.s-mixed i{color:var(--ink)}
 .flog{border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:8px}
 .flog-h{display:flex;justify-content:space-between;gap:10px;border:0;background:none;padding:4px 0;cursor:pointer;font:600 .9rem inherit;color:var(--muted);text-align:left}.flog-h:hover{color:var(--ink)}
@@ -1182,7 +1191,7 @@ async function load(){
   const [docs,notes,act,ho]=await Promise.all([
     api('/rest/v1/docs?select=id,kind,data,updated_at'),
     api('/rest/v1/notes?select=id,session,author,body,created_at&order=created_at.asc'),
-    api('/rest/v1/activity?select=actor,action,detail,created_at&order=id.desc&limit=40'),
+    api('/rest/v1/activity?select=actor,action,detail,created_at&order=id.desc&limit=150'),
     api('/rest/v1/handouts?select=id,session,title,kind,caption,sort,w,h&order=session,sort,created_at').catch(()=>null)]);
   HO=ho||[];
   const of=k=>docs.filter(d=>d.kind===k);
@@ -1290,11 +1299,43 @@ function loot(){const hs=[...D.party,...(D.stash?[D.stash]:[])];const on=hs.redu
   <h3>Companions</h3><div class="pick lootc">${COMPANIONS.map(x=>`<div class="tile comp" style="cursor:default"><span class="top"><span class="nm">${esc(x.name)}</span><span class="ac">AC ${x.ac}</span></span><span class="sub">${esc(x.cls)}</span>${/^Bellamy/.test(x.name)?`<span>${esc(x.role)}${belBadge()}</span>`:/Elira/.test(x.name)?`<span>${x.role?esc(x.role)+' ':''}${eliraBadge()}</span>${eliraCtl()}`:x.role?`<span>${esc(x.role)}</span>`:''}<a class="sub" href="${esc(x.ddb)}" target="_blank" rel="noopener">D&amp;D Beyond sheet</a></div>`).join('')}</div>
   ${activityHTML()}</div>`}
 const ACT_L={move:'moved',send_to_shop:'sent to the shop',update_item:'updated',update_sheet:'updated their sheet',dm_put:'DM edit'};
-const LEDGER_I={move:'<path d="M3 8h9M9 4l4 4-4 4"/>',send_to_shop:'<path d="M2 4h2l2 7h7l1.5-5H5M7 14a1 1 0 1 0 0-.1M12 14a1 1 0 1 0 0-.1"/>',handout_reveal:'<path d="M4 2h7l2 2v10H4zM6 6h5M6 9h5M6 12h3"/>',update_sheet:'<path d="M11 2l3 3-8 8H3v-3z"/>'};
-function activityHTML(){const a=(D.activity||[]).filter(x=>x.action!=='dm_put').slice(0,15);if(!a.length)return'';
-  return `<section class="stack" style="gap:8px"><h3>Recent changes</h3><div class="ledger">${a.map(x=>{const d=x.detail||{};const who=x.actor==='dm'?'DM':holderName(x.actor||'');
-    const what=x.action==='handout_reveal'?`Shared a handout: ${d.title||''}`:x.action==='move'?`${d.item||'An item'}: ${holderName(d.from)} → ${holderName(d.to)}`:x.action==='send_to_shop'?`${d.item||'An item'} sent to the shop${d.asking!=null?', asking '+fmt(d.asking)+' gp':''}`:x.action==='update_sheet'?`${holderName(d.holder)}: ${Object.entries(d.change||{}).map(([k,v])=>k+' '+v).join(', ')}`:x.action==='update_item'?`${d.item||d.name||'An item'} updated${d.holder?' ('+holderName(d.holder)+')':''}`:ACT_L[x.action]||x.action;
-    return `<div class="lg-c lg-${esc(x.action)}"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${LEDGER_I[x.action]||LEDGER_I.update_sheet}</svg><span class="lg-w">${esc(what)}</span><span class="rar">${esc(who)} · ${esc(new Date(x.created_at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></div>`}).join('')}</div></section>`}
+let ACTF='all',ACTOPEN=false,ACTN=25;
+/* who a change touched, and what it changed, in plain words */
+function actInfo(x){const d=x.detail||{},A=x.action,who=x.actor==='dm'?'DM':x.actor==='system'?'':holderName(x.actor||'');
+  const itemName=(h,id)=>{for(const c of [h==='stash'?D.stash:D.party.find(p=>p.id===h),...D.party,D.stash].filter(Boolean)){const e=items(c).find(e=>e.id===id);if(e)return e.name}return'An item'};
+  const bagName=(h,id)=>{const c=h==='stash'?D.stash:D.party.find(p=>p.id===h);const e=c&&items(c).find(e=>e.id===id);return e?e.name:'a bag'};
+  let hs=[],t='',k='other';
+  if(A==='move'){hs=[d.from,d.to];k='move';t=`${d.item||'An item'} went from ${holderName(d.from)} to ${holderName(d.to)}`}
+  else if(A==='send_to_shop'){hs=[d.from];k='sell';t=`${d.item||'An item'} sent with Wick to ${d.dest==='nest'?'Orsolo':'Steven’s shop'}${d.asking!=null?`, asking ${fmt(d.asking)} gp`:''}`}
+  else if(A==='update_item'){hs=[d.holder];k='gear';const n=itemName(d.holder,d.item),ch=d.change||{},bits=[];
+    if('slot' in ch)bits.push(ch.slot&&ch.slot!=='pack'?`equipped to ${(SLOT_L[ch.slot]||ch.slot).toLowerCase()}`:'unequipped');
+    if('in' in ch&&(ch.in||!('slot' in ch)))bits.push(ch.in?`put in ${bagName(d.holder,ch.in)}`:'taken out of its bag');
+    if('active' in ch&&!('slot' in ch))bits.push(ch.active?'turned on':'put away');
+    if('attuned' in ch)bits.push(ch.attuned?'attuned':'unattuned');
+    if('qty' in ch)bits.push(`quantity now ${ch.qty}`);
+    for(const [key,v] of Object.entries(ch))if(!['slot','in','active','attuned','qty'].includes(key))bits.push(`${key} changed`);
+    t=`${n}: ${bits.join(', ')||'updated'}`}
+  else if(A==='update_sheet'){hs=[d.holder];k='sheet';const ch=d.change||{};
+    t=Object.entries(ch).map(([key,v])=>key==='gold'?`gold set to ${fmt(v)} gp`:key==='jars'?`ash jars set to ${v}`:`${key} set to ${v}`).join(', ')||'sheet updated';t=t.charAt(0).toUpperCase()+t.slice(1)}
+  else if(A==='handout_reveal'){k='handout';t=`Handout shared: ${d.title||''}`}
+  else if(A==='runner_back'){k='wick';t=`Wick came back with ${fmt(+d.sold||0)} gp${d.banked?` (${fmt(d.banked)} banked)`:''}`}
+  else if(A==='runner_missing'){k='wick';t='Wick hasn’t come back'}
+  else if(A==='dispatch'){k='wick';t=`Wick set out${d.route?` by the ${d.route==='back'?'back roads':'main road'}`:''}`}
+  else if(A==='reprice'){k='sell';t=`${d.item||'An item'} repriced to ${fmt(+d.asking||0)} gp`}
+  else if(A==='contract'){k='house';t=`Contract: ${d.title||''}${d.choice?` (${d.choice})`:''}`}
+  else if(A==='quiet_heat'){k='house';t=`Heat: ${holderName(d.captain)||'a captain'} paid people off${d.ok===false?', it didn’t take':''}`}
+  else if(A==='unpack'){k='gear';t=`${d.item||'An item'} unpacked`}
+  else if(A==='skip'){k='other';t=`Time skipped ${d.hours} hours`}
+  else t=ACT_L[A]||A;
+  return {hs:hs.filter(Boolean),t,k,who}}
+const ACT_K={move:['Moved','#2d5d93'],sell:['Sold','#a85a14'],gear:['Gear','#2e7a4e'],sheet:['Sheet','#6b3fa0'],handout:['Handout','#8f2433'],wick:['Wick','#7a5233'],house:['The House','#5f5546'],other:['Other','#7a705e']};
+function activityHTML(){const a=(D.activity||[]).filter(x=>x.action!=='dm_put').map(x=>({x,...actInfo(x)}));if(!a.length)return'';
+  const hs=[...D.party.map(c=>c.id),'stash'],count=id=>a.filter(r=>r.hs.includes(id)).length;
+  const shown=ACTF==='all'?a:a.filter(r=>r.hs.includes(ACTF)),list=shown.slice(0,ACTN);
+  return `<section class="panel stack actlog" style="gap:10px"><button class="act-h" data-act="act-open" aria-expanded="${ACTOPEN}"><span class="chev">▸</span><b>Recent changes</b><span class="sub">${a.length} logged · who got what, and what changed</span></button>
+    ${ACTOPEN?`<div class="row" style="gap:6px"><button class="chip" data-act="act-f" data-v="all" aria-pressed="${ACTF==='all'}">Everyone <span class="rar">${a.length}</span></button>${hs.filter(id=>count(id)).map(id=>`<button class="chip" data-act="act-f" data-v="${esc(id)}" aria-pressed="${ACTF===id}" style="--cc:${id==='stash'?'#8a5a2b':crestCol(id)}"><span class="act-dot"></span>${esc(id==='stash'?'Party loot':first(holderName(id)))} <span class="rar">${count(id)}</span></button>`).join('')}</div>
+    ${list.length?`<ol class="act-list">${list.map(r=>{const K=ACT_K[r.k]||ACT_K.other;return `<li style="--kc:${K[1]}"><span class="act-k">${K[0]}</span><span class="act-who">${r.hs.length?r.hs.map(id=>`<span class="act-c" style="--cc:${id==='stash'?'#8a5a2b':crestCol(id)}">${esc(id==='stash'?'Party loot':first(holderName(id)))}</span>`).join('<span class="sub">→</span>'):'<span class="sub">The party</span>'}</span><span class="act-t">${esc(r.t)}</span><span class="rar act-m">${r.who?'by '+esc(r.who)+' · ':''}${esc(new Date(r.x.created_at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</span></li>`}).join('')}</ol>`:'<p class="empty" style="padding:8px">No changes logged for them yet.</p>'}
+    ${shown.length>ACTN?`<button class="btn sm" data-act="act-more" style="align-self:flex-start">Show more (${shown.length-ACTN} older)</button>`:''}`:''}</section>`}
 
 /* ---------- inventory decks on the Gear tab ---------- */
 let INVD='eq';
@@ -2810,6 +2851,9 @@ document.addEventListener('click',ev=>{
   else if(a.startsWith('fl-'))flClick(a,b);
   else if(a.startsWith('rn-'))rnClick(a,b);
   else if(a.startsWith('w-'))wheelClick(a,b);
+  else if(a==='act-open'){ACTOPEN=!ACTOPEN;render()}
+  else if(a==='act-f'){ACTF=b.dataset.v;ACTN=25;render()}
+  else if(a==='act-more'){ACTN+=25;render()}
   else if(a==='inv-d'){INVD=INVD===b.dataset.v?null:b.dataset.v;ISEL=null;ISELH=null;LDEALT.delete('inv|'+(viewed()||{}).id+'|'+INVD);render()}
   else if(a==='gd-lock'||a==='gc-pin'||a==='gc-front'||a==='pd-side'||a==='pd-clear')gcClick(a,b);
   else if(a==='pc-tog'){const id=b.dataset.id;if(PALL){PALL=false;PEXP=new Set((D.house.people||[]).map(p=>p.id))}PEXP.has(id)?PEXP.delete(id):PEXP.add(id);render()}
