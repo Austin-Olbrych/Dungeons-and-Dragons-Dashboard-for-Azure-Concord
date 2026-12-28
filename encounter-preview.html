@@ -908,6 +908,44 @@ header.top .btn{min-height:24px;padding:1px 10px;font-size:.74rem}
 /* cream cards stay cream: light colors inside them whatever the page or device theme */
 .wsell-card,.whcard,.stag-c,.ccard,.sdeck,.lc-face,.fc,.mc2,.flycard{color-scheme:light;--bg:#fffaf0;--surface:#fffdf7;--surface2:#f4eedf;--ink:#2b2418;--muted:#6a6356;--line:#d8ccb6;--good:#2e7a4e;--good-bg:#dcebdf;--bad:#a63e2e;--bad-bg:#f1dcd6;--info:#2d5d93;--info-bg:#dde6f1}
 .wsell-card{color:#2b2418}
+
+/* ---------- the tabletop ---------- */
+#tt{position:fixed;left:0;right:0;bottom:0;top:70px;z-index:4;background:#2a3320;overflow:hidden;font-family:var(--f-body);color:#f4ecd8}
+#tt[hidden]{display:none}
+body.tt-on .foot,body.tt-on #pindock{display:none}
+#tt .tt-cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#tt .tt-cv:active{cursor:grabbing}
+#tt .tt-load{position:absolute;inset:0;display:grid;place-items:center;font:600 1.1rem var(--f-body);color:#e9dfc4}
+#tt .tt-ui{position:absolute;inset:0;pointer-events:none}
+#tt .tt-ui>*{pointer-events:auto}
+#tt .tt-top{position:absolute;left:12px;right:12px;top:10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;pointer-events:none}
+#tt .tt-top>*{pointer-events:auto}
+#tt .tt-title{display:flex;flex-direction:column;background:rgba(20,16,12,.72);padding:7px 14px;border-radius:12px;backdrop-filter:blur(4px)}
+#tt .tt-title b{font:400 1.35rem var(--f-display);color:#fff}#tt .tt-title span{font-size:.82rem;color:#d8ccb0}
+#tt .tt-tools{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start}
+#tt .btn{color-scheme:light;--surface:#fffdf7;--ink:#2b2418;--line:#d8ccb6;--bg:#fffaf0}
+#tt .tt-side{position:absolute;right:12px;top:70px;width:300px;max-height:calc(100% - 110px);overflow:auto;display:flex;flex-direction:column;gap:10px}
+#tt .tt-side>*{background:rgba(255,250,240,.95);color:#2b2418;border-radius:14px;padding:10px 12px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+#tt .tt-side>.btn{padding:8px 14px;background:var(--accent);color:#fff;border:0}
+#tt .tt-circ{border-left:5px solid #b8423a;display:flex;flex-direction:column;gap:3px;font-size:.86rem}
+#tt .tt-circ b{font:400 1.08rem var(--f-display)}
+#tt .tt-circ.on{border-left-color:#d4a83a;background:linear-gradient(135deg,#fff6dc,#fffaf0)}
+#tt .tt-sel{display:flex;flex-direction:column;gap:3px;font-size:.88rem}
+#tt .tt-sel b{font:400 1.2rem var(--f-display)}
+#tt .tt-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+#tt .sub{color:#6a6356;font-size:.8rem}
+#tt .tt-bad{color:#a63e2e;font-weight:700}#tt .tt-good{color:#2e7a4e;font-weight:700}
+#tt .tt-dm summary{cursor:pointer;font-weight:700;font-size:.9rem}
+#tt .tt-foes{list-style:none;margin:6px 0;padding:0;display:flex;flex-direction:column;gap:3px}
+#tt .tt-foes li{display:flex;justify-content:space-between;gap:8px;align-items:center}
+#tt .tt-fn{background:none;border:0;font:600 .9rem var(--f-body);color:#7a2a2a;cursor:pointer;padding:0;text-align:left}
+#tt .tt-off{display:flex;flex-direction:column;gap:6px}
+#tt .tt-err{position:absolute;left:50%;top:80px;transform:translateX(-50%);background:#a63e2e;color:#fff;padding:8px 14px;border-radius:10px;font-weight:600}
+#tt .tt-help{position:absolute;left:12px;bottom:10px;background:rgba(20,16,12,.6);color:#e9dfc4!important;padding:4px 10px;border-radius:8px}
+#tt .tt-tip{position:absolute;z-index:3;width:240px;background:rgba(20,16,12,.88);color:#f4ecd8;border-radius:10px;padding:7px 10px;font-size:.82rem;line-height:1.3;pointer-events:none;display:flex;flex-direction:column;gap:2px}
+#tt .tt-tip b{font-size:.92rem}#tt .tt-tip .tt-ft{color:#ffe08a;font-weight:700}
+#tt.tv .tt-side>*:not(.tt-circ),#tt.tv .tt-tools .btn:not([data-tt=tv]),#tt.tv .tt-help{display:none}
+@media (max-width:760px){#tt .tt-help{display:none}#tt .tt-side{top:auto;bottom:44px;right:8px;left:8px;width:auto;max-height:42%}#tt .tt-title span{display:none}}
 </style>
 </head>
 <body>
@@ -922,7 +960,7 @@ header.top .btn{min-height:24px;padding:1px 10px;font-size:.74rem}
 <div class="wrap foot" id="foot"></div>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <div id="hview" role="dialog" aria-modal="true" aria-label="Handout" hidden></div>
-<script>window.FIGHT_DOC="fight-test";</script><script>
+<script>window.FIGHT_DOC="fight-test";window.BOARD_DOC="board-test";</script><script>
 (function(){
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2976,8 +3014,9 @@ function render(){renderTabs();const app=$('#app');if(!D)return;applyPage(tab())
   const t=tab();const chips=ME==='dm'?`<div class="row" style="margin-bottom:12px">${D.party.map(c=>`<button class="btn${c.id===viewed().id?' on':''}" data-act="view" data-id="${esc(c.id)}">${esc(first(c.name))}</button>`).join('')}</div>`:'';
   const chips2=ME==='dm'&&(t==='sheet'||t==='encounter')?chips:'';
   if(t==='journal'&&ME==='dm'&&!HODM&&PIN)hoDmLoad().then(()=>{if(tab()==='journal')render()});
-  app.classList.toggle('wide',t==='encounter');app.innerHTML=t==='sheet'?chips2+sheet(viewed()):t==='encounter'?chips2+encounterTab(viewed()):t==='party'||t==='loot'?loot():t==='shop'?shop():t==='house'?house():journal();
-  if((t==='sheet'||t==='encounter')&&viewed())app.insertAdjacentHTML('beforeend',pinDock(viewed()));
+  const board=t==='encounter'&&!!window.BOARD_DOC;ttShow(board);
+  app.classList.toggle('wide',t==='encounter');app.innerHTML=board?'':t==='sheet'?chips2+sheet(viewed()):t==='encounter'?chips2+encounterTab(viewed()):t==='party'||t==='loot'?loot():t==='shop'?shop():t==='house'?house():journal();
+  if((t==='sheet'||t==='encounter')&&viewed()&&!board)app.insertAdjacentHTML('beforeend',pinDock(viewed()));
   if(SLOTASK)app.insertAdjacentHTML('beforeend',slotAsk());
   {let L=document.getElementById('wlayer');if(!L){L=document.createElement('div');L.id='wlayer';document.body.appendChild(L)}L.innerHTML=WHEEL?wheelHTML():''}
   if(t==='sheet')gGlow(GSEL);
@@ -3077,6 +3116,13 @@ async function refresh(force){if(!D||BUSY)return;try{
 let LASTREF=0;setInterval(()=>{if(document.visibilityState!=='visible')return;if(tab()==='encounter'||Date.now()-LASTREF>=20000){LASTREF=Date.now();refresh(false)}},5000);
 load().then(async()=>{$('#foot').textContent='Live from the party ledger. It refreshes on its own every few seconds.';const T=D.shop&&D.shop.trip;if((T&&T.phase==='out'&&Date.now()>=+new Date(T.returnAt))||(!T&&(+(D.shop||{}).heat||0)>0)){if(T)LASTTICK=Date.now();else LASTCOOL=Date.now();try{await rpc('p_tick',{});await load()}catch(e){}}SIG=sig();render()})
   .catch(e=>{$('#app').innerHTML='<div class="panel"><h2>The ledger didn’t load</h2><p>'+esc(e.message)+'</p><p class="sub">Refresh the page. If the free database has paused after a quiet week, the DM can wake it from the Supabase dashboard.</p></div>'});
+/* ---------- the tabletop (preview only for now): tabletop.js draws the 3D board ---------- */
+window.TT_HOST={api,rpc,me:()=>ME,pin:()=>PIN,party:()=>(D&&D.party)||[],items,first,crestCol,toast:(m,b)=>toast(m,b)};
+let TTLOAD=null;
+function ttShow(on){if(!on){window.Tabletop&&window.Tabletop.hide();return}
+  if(window.Tabletop){window.Tabletop.show();return}
+  if(!TTLOAD){TTLOAD=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='tabletop.js?v=1';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+  TTLOAD.then(()=>{if(tab()==='encounter')window.Tabletop.show()}).catch(()=>toast('Could not load the tabletop.',true))}
 })();
 </script>
 </body>
