@@ -470,7 +470,7 @@ function rollWeaponDamage(a){const w=a.w,pc=pcOf(a.who)&&!foeOf(a.who)?pcOf(a.wh
   if(marks(a.who).has('reduced')||marks(a.who).has('enfeebled')){const s=K.rollValues([{t:'d'+(marks(a.who).has('enfeebled')?8:4),n:1}])[0].v;d.parts[0].v=Math.max(0,d.parts[0].v-s);d.minus=s}
   return d}
 function resultHTML(a){const r=a.res;if(!r)return '';
-  if(a.type==='attack'){const t=a.tg[0];const d=r.dmg;const res=d?applyDef(t,d.parts,!!(a.w.magic||a.w.trueStrike||a.w.monk)):null;
+  if(a.type==='attack'){const t=a.tg[0];const d=r.dmg;const res=d?applyDef(t,d.parts,false):null;
     return `<b>${r.hit?(r.crit?'CRITICAL HIT':'HIT'):'MISS'}</b><span>${r.typed?'d20 '+r.kept:'Rolled '+r.kept}${r.mode?` (${r.mode==='adv'?'advantage':'disadvantage'}: ${r.vals.map(v=>v.v).join(', ')})`:''} ${sg(r.total-r.kept)} = <b>${r.total}</b>${K.isDM()||!isFoe(t)?` vs AC ${r.ac}`:''}</span>
       ${d?`<div class="tx-dmg">${res.lines.map((l,i)=>`<label>${esc(cap(l.t))} <input class="tx-num" data-dp="${i}" value="${l.raw}">${l.why?`<em>${esc(l.why)} → ${l.v}</em>`:''}</label>`).join('')}<span>Total <b>${res.total}</b>${d.graze?' (Graze)':''}${d.minus?` (−${d.minus} weakened)`:''}</span></div>`:''}
       ${r.hit?riderNotes(a):''}
@@ -486,7 +486,7 @@ function riderNotes(a){const rd=a.riders||{},w=a.w,t=a.tg[0];const L=[];const pc
 async function applyAttack(){const a=act0,r=a.res,t=a.tg[0],w=a.w,pc=pcOf(a.who)&&!foeOf(a.who)?pcOf(a.who):null,rd=a.riders||{};const cnt=atkCount();
   const hp=[],add=[],del=[],pos=[];let txt=`${nameOf(a.who)} ${r.hit?(r.crit?'crits':'hits'):'misses'} ${nameOf(t)} with ${w.name}`;
   if(r.dmg){const inputs=[...K.el.querySelectorAll('[data-dp]')];inputs.forEach(inp=>{const i=+inp.dataset.dp;if(r.dmg.parts[i])r.dmg.parts[i].v=Math.max(0,+inp.value||0)});
-    const res=applyDef(t,r.dmg.parts,!!(w.magic||w.trueStrike||w.monk));hp.push({id:t,dmg:res.total});txt+=` for ${res.total} ${res.lines.map(l=>l.t).join('/')}`;
+    const res=applyDef(t,r.dmg.parts,false);hp.push({id:t,dmg:res.total});txt+=` for ${res.total} ${res.lines.map(l=>l.t).join('/')}`;
     if(rd.wolftooth&&r.hit){const sv=saveRoll(t,'con',17);if(sv.ok){const pi=r.dmg.parts.findIndex(p=>p.t==='poison');if(pi>=0){const cut=Math.floor(applyDef(t,[r.dmg.parts[pi]]).total/2);hp[0].dmg-=cut;txt+=` (poison halved)`}}}}
   const dcW=pc?8+R.profOf(pc)+R.abMod(pc,w.ability||'str'):10;const sv=(ab,dc)=>saveRoll(t,ab,dc);const fxr=[];
   if(r.hit){

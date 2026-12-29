@@ -3240,7 +3240,7 @@ window.TT_HOST={api,rpc,me:()=>ME,pin:()=>PIN,party:()=>(D&&D.party)||[],items,f
 let TTLOAD=null;
 function ttShow(on){if(!on){window.Tabletop&&window.Tabletop.hide();return}
   if(window.Tabletop){window.Tabletop.show();return}
-  if(!TTLOAD){const ld=u=>new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=u;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});TTLOAD=ld('tt-rules.js?v=2').then(()=>ld('tabletop.js?v=7')).then(()=>ld('tt-combat.js?v=2'))}
+  if(!TTLOAD){const ld=u=>new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=u;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});TTLOAD=ld('tt-rules.js?v=2').then(()=>ld('tabletop.js?v=7')).then(()=>ld('tt-combat.js?v=3'))}
   TTLOAD.then(()=>{if(tab()==='encounter')window.Tabletop.show()}).catch(()=>toast('Could not load the tabletop.',true))}
 })();
 </script>
