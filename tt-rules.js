@@ -225,7 +225,8 @@ function build(c,o){const k=o.kind,b=k?BASE[k]:null;const props=(o.props||'')+' 
     mastery:MASTERY[mastery]?mastery:'',held:!!o.held,off:!!o.off,entry:o.entry||null,src:o.src||'site'}}
 // unarmed strike (monks use Martial Arts)
 function unarmedOf(c){const k=classOf(c),lv=levelOf(c),prof=profOf(c);if(k==='monk'){const die=lv>=17?'1d12':lv>=11?'1d10':lv>=5?'1d8':'1d6';const am=Math.max(abMod(c,'str'),abMod(c,'dex'));
-  const dieUse=(String(c.atkNote||'').match(/^(\d+d\d+)/)||[])[1]||die;return {key:'unarmed',name:'Unarmed Strike',kind:'unarmed',dice:dieUse,type:'bludgeoning',hit:am+prof,dmgBonus:am,reach:5,held:true,mastery:'',unarmed:1,monk:1}}
+  const dieUse=die; // 2024 Martial Arts table by monk level; the sheet's attack note is out of date
+  return {key:'unarmed',name:'Unarmed Strike',kind:'unarmed',dice:dieUse,type:'bludgeoning',hit:am+prof,dmgBonus:am,reach:5,held:true,mastery:'',unarmed:1,monk:1}}
   const am=abMod(c,'str');return {key:'unarmed',name:'Unarmed Strike',kind:'unarmed',dice:'',type:'bludgeoning',hit:am+prof,dmgBonus:1+am,reach:5,held:true,unarmed:1}}
 function attacksPerAction(c){const W={two:2,three:3,four:4};const n=String(c.atkNote||'').match(/(two|three|four) attacks/i);if(n&&classOf(c)!=='monk')return W[n[1].toLowerCase()];const k=classOf(c),lv=levelOf(c);if(k==='fighter')return lv>=20?4:lv>=11?3:lv>=5?2:1;if(['barbarian','monk','paladin','ranger'].includes(k)&&lv>=5)return 2;return 1}
 // things on the sheet that change attacks: looked up by name so the site stays the source of truth

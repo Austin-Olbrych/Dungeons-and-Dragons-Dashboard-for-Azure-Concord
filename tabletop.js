@@ -402,7 +402,7 @@ function deselect(){sel=null;reach=null;overlay=clearObj(overlay);pathObj=clearO
 function preview(cell){const box=el&&el.querySelector('.tt-sel .tt-prev');if(!box)return;if(!cell||!sel||!(B.pcs||{})[sel]){box.innerHTML='';return}
   const now=circleState(),then=circleState(sel,cell);box.innerHTML=now.on&&!then.on?'<span class="tt-bad">This move breaks the Unbroken Circle.</span>':!now.on&&then.on?'<span class="tt-good">This move restores the Unbroken Circle.</span>':''}
 function hoverInfo(c,ev){if(!tipEl)return;const t=MAP.cell(c.x,c.z),T2=TER[t];const id=Object.entries(occupied()).find(([k])=>k===key(c.x,c.z));
-  tipEl.innerHTML=`<b>${T2.n}</b>${T2.tip?`<span>${T2.tip}</span>`:T2.cost>5?`<span>Difficult terrain, ${T2.cost} ft per square.</span>`:''}${reach&&reach.best[key(c.x,c.z)]!==undefined?`<span class="tt-ft">${reach.best[key(c.x,c.z)]} ft to get here</span>`:''}`;tipEl.hidden=false;posTip(ev)}
+  tipEl.innerHTML=`<b>${T2.n}</b>${T2.tip?`<span>${T2.tip}</span>`:T2.cost>5?`<span>Difficult terrain, ${T2.cost} ft per square.</span>`:''}${reach&&reach.best[key(c.x,c.z)]!==undefined?`<span class="tt-ft">${reach.best[key(c.x,c.z)]} ft to get here</span>`:''}${window.TTX&&TTX.tipExtra?TTX.tipExtra(c):''}`;tipEl.hidden=false;posTip(ev)}
 function posTip(){}
 
 /* ---------------- the panels ---------------- */
@@ -457,7 +457,7 @@ function panel(){if(!el)return;const P=el.querySelector('.tt-ui');if(!P)return;i
   // the dice tray
   const trayC=trayOpen&&!tv?trayHTML():'';
   P.classList.toggle('tray-on',!!trayC);P.innerHTML=`${strip}<div class="tt-banner"></div>${turnBar}${window.TTX?window.TTX.over():''}${trayC}<div class="tt-title"><b>${esc(MAP.name)}</b><span>${esc(MAP.sub)}</span></div><div class="tt-top"><span></span>
-    <div class="tt-tools"><button class="btn sm${mode==='measure'?' on':''}" data-tt="measure" title="Click two squares">Measure</button><button class="btn sm${gridOn?' on':''}" data-tt="grid">Grid</button><button class="btn sm" data-tt="top">Top view</button><button class="btn sm" data-tt="reset">Reset view</button>${me&&(B.pcs||{})[me]?'<button class="btn sm" data-tt="me">Find me</button>':''}${window.TTX?TTX.tools():''}<button class="btn sm${trayOpen?' on':''}" data-tt="tray">Dice</button><button class="btn sm${tv?' on':''}" data-tt="tv" title="Full screen with nothing hidden on show">TV view</button></div></div>
+    <div class="tt-tools"><button class="btn sm${mode==='measure'?' on':''}" data-tt="measure" title="Click two squares">Measure (M)</button><button class="btn sm${gridOn?' on':''}" data-tt="grid">Grid (G)</button><button class="btn sm" data-tt="top">Top view (T)</button><button class="btn sm" data-tt="reset">Reset view (R)</button>${me&&(B.pcs||{})[me]?'<button class="btn sm" data-tt="me">Find me (F)</button>':''}${window.TTX?TTX.tools():''}<button class="btn sm${trayOpen?' on':''}" data-tt="tray">Dice (X)</button><button class="btn sm${tv?' on':''}" data-tt="tv" title="Full screen with nothing hidden on show">TV view</button></div></div>
     ${err?`<div class="tt-err">${esc(err)}</div>`:''}
     <div class="tt-side">${initCard}${swapCard}${window.TTX?window.TTX.side():''}${circ}${dmC}${me&&!(B.pcs||{})[me]?`<button class="btn primary" data-tt="placeme">Put ${esc(name(me))} on the table</button>`:''}
       ${off.length&&isDM()&&!tv?`<div class="tt-off"><span class="sub">Not on the table: ${esc(off.map(c=>name(c.id)).join(', '))}</span><button class="btn sm" data-tt="placeall">Place the party at the west road</button></div>`:''}
