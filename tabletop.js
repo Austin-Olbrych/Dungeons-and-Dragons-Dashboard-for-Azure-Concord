@@ -268,7 +268,7 @@ function finishRoll(r,o){const ds=r.dice,mod=r.mod||0;
   const kept=!d20s.length?0:r.adv==='adv'?Math.max(...d20s):r.adv==='dis'?Math.min(...d20s):d20s[0];r.total=kept+rest+mod;
   if(r.kind==='hit'){r.vs=o.vs??null;r.crit=kept===20;r.ok=kept===20?true:kept===1?false:(r.vs!=null?r.total>=r.vs:null)}
   else if(r.kind==='save'){r.vs=o.vs??null;r.ok=r.vs!=null?r.total>=r.vs:null}}
-function typedShow(r){clearOld();const tx=rollText(r);H().toast(`${tx.main}: ${tx.sub} (real dice)`);const p=(r.whoId&&posOf(r.whoId))||{x:cam3.tx,z:cam3.tz};const g=new T.Group();const lab=labelSprite(tx.main,tx.col,{t:tx.sub,c:'#ffe08a'});lab.position.set(p.x+.5,1.9,p.z+.5);g.add(lab);root.add(g);rolling.push({roll:r,sim:{frames:[[]],hits:[],ups:[]},grp:g,meshes:[],t:0,fi:0,hitI:0,shown:true,end:0})}
+function typedShow(r){clearOld();const st=rollStages(r),tx=st[0];const p=(r.whoId&&posOf(r.whoId))||{x:cam3.tx,z:cam3.tz};const g=new T.Group();const lab=onTop(labelSprite(tx.main,tx.col,{t:tx.sub+' (real dice)',c:'#ffe08a'}));lab.position.set(p.x+.5,2.6,p.z+.5);g.add(lab);root.add(g);rolling.push({roll:r,sim:{frames:[[]],hits:[],ups:[]},grp:g,meshes:[],t:0,fi:0,hitI:0,shown:true,end:0,lab,stage2:st[1]||null})}
 const nameOf=id=>{const c=(H().party()||[]).find(x=>x.id===id);return c?(H().first?H().first(c.name):c.name):(allFoes()[id]||{}).name||id};
 async function pullHidden(){try{const g=await H().rpc('dm_get',{pin:H().pin()});HID=(g&&g.docs&&g.docs[BID()+'-dm'])||{foes:{}}}catch(e){}}
 async function send(fn,args,ok){busy=true;try{const r=await H().rpc(fn,args);if(typeof r==='string'&&r!=='ok')throw new Error(r);busy=false;await poll(true);if(ok)H().toast(ok)}catch(e){busy=false;H().toast(e.message||String(e),true);await poll(true)}}
@@ -630,17 +630,25 @@ function stepDice(dt){for(let k=rolling.length-1;k>=0;k--){const R=rolling[k];R.
     R.meshes.forEach((m,i)=>{const f=fr[i];if(f){m.position.set(f[0],f[1],f[2]);m.quaternion.set(f[3],f[4],f[5],f[6])}});
     while(R.hitI<R.sim.hits.length&&R.sim.hits[R.hitI][0]<=fi){const [,id,nx,nz]=R.sim.hits[R.hitI++];const m=minis[id];if(m){m.wob={t:0,ax:nx,az:nz}}}
     if(fi>=R.sim.frames.length-1&&!R.shown&&(R.roll.dice||[]).some(d=>d.nm)){R.shown=true;R.end=R.t;R.roll.dice.forEach((d,i)=>{const m=R.meshes[i];const l=labelSprite(`${d.nm} ${d.v+(d.mod||0)}`,d.col||'#b8423a');l.position.set(m.position.x,m.position.y+.7,m.position.z);R.grp.add(l)});R.onDone&&R.onDone()}
-    if(fi>=R.sim.frames.length-1&&!R.shown){R.shown=true;R.end=R.t;const r=R.roll,tx=rollText(r);const lab=labelSprite(tx.main,tx.col,{t:tx.sub,c:'#ffe08a'});
-      const c=R.meshes.reduce((a,m)=>a.add(m.position),new T.Vector3()).multiplyScalar(1/R.meshes.length);lab.position.set(c.x,c.y+.9,c.z);lab.scale.multiplyScalar(1.1);R.grp.add(lab);R.onDone&&R.onDone()}
-    if(R.end!=null&&R.t-R.end>4.5){root.remove(R.grp);rolling.splice(k,1)}dirty=true}
+    if(fi>=R.sim.frames.length-1&&!R.shown){R.shown=true;R.end=R.t;const r=R.roll,st=rollStages(r),tx=st[0];R.stage2=st[1]||null;const lab=onTop(labelSprite(tx.main,tx.col,{t:tx.sub,c:'#ffe08a'}));R.lab=lab;
+      const c=R.meshes.reduce((a,m)=>a.add(m.position),new T.Vector3()).multiplyScalar(1/R.meshes.length);lab.position.set(c.x,c.y+1.6,c.z);lab.scale.multiplyScalar(1.15);R.grp.add(lab);R.onDone&&R.onDone()}
+    if(R.stage2&&R.end!=null&&R.t-R.end>1.8){const t2=R.stage2;R.stage2=null;const l2=onTop(labelSprite(t2.main,t2.col,{t:t2.sub,c:'#ffe08a'}));l2.position.copy(R.lab.position);l2.scale.copy(R.lab.scale);R.grp.remove(R.lab);R.grp.add(l2);R.lab=l2}
+    if(R.end!=null&&R.t-R.end>6.5){root.remove(R.grp);rolling.splice(k,1)}dirty=true}
   Object.values(minis).forEach(m=>{if(!m.wob)return;m.wob.t+=dt;const a=Math.exp(-m.wob.t*5)*Math.sin(m.wob.t*28)*.18;m.g.children[0].rotation.set(-m.wob.az*a,0,m.wob.ax*a);if(m.wob.t>1.2){m.g.children[0].rotation.set(0,0,0);m.wob=null}dirty=true})}
 const DTYPES=['slashing','piercing','bludgeoning','fire','cold','lightning','thunder','acid','poison','necrotic','radiant','force','psychic'];
+// two stages: the arithmetic first, then the verdict a moment later
+function rollStages(r){const ds=r.dice||[];const d20s=ds.filter(d=>d.t==='d20').map(d=>d.v);const kept=r.adv==='adv'?Math.max(...d20s):r.adv==='dis'?Math.min(...d20s):d20s[0];
+  const m=+r.mod||0,ms=m?` ${m>0?'+':'−'} ${Math.abs(m)}`:'';const advTxt=r.adv&&d20s.length>1?` (${r.adv==='adv'?'adv':'dis'}: ${d20s.join(', ')})`:'';const who=r.who||'';
+  if(r.kind==='hit'||r.kind==='save'){const a={main:`${kept}${ms} = ${r.total}`,col:'#ffe08a',sub:`${who}${r.kind==='hit'?' to hit'+(r.target?' '+r.target:''):' '+(r.why||'save')}${advTxt}`};return [a,rollText(r)]}
+  if(r.kind==='dmg'){const dice=ds.map(d=>d.v).join(' + ');const tot=r.total;const a={main:`${dice}${ms} = ${tot}`,col:'#ffe08a',sub:`${who}: damage dice${r.target?' → '+r.target:''}`};return [a,rollText(r)]}
+  return [rollText(r)]}
+function onTop(l){l.renderOrder=999;l.material.depthTest=false;l.material.depthWrite=false;return l}
 function rollText(r){const ds=r.dice||[],mod=r.mod?` ${r.mod>0?'+':'−'} ${Math.abs(r.mod)}`:'';const why=r.why?` · ${r.why}`:'';
   const d20s=ds.filter(d=>d.t==='d20').map(d=>d.v);const kept=r.adv==='adv'?Math.max(...d20s):r.adv==='dis'?Math.min(...d20s):d20s[0];
   const advTxt=r.adv&&d20s.length>1?` (${r.adv==='adv'?'advantage':'disadvantage'}: ${d20s.join(', ')})`:'';
   if(r.kind==='hit'){const showAC=isDM()&&!tv;return {main:r.crit?'CRITICAL HIT':r.ok?'HIT':'MISS',col:r.ok?'#3aa55a':'#c8402e',sub:`${r.who}: ${r.total} to hit${showAC&&r.vs?` vs AC ${r.vs}`:''}${r.target?' on '+r.target:''}${advTxt}`}}
   if(r.kind==='save')return {main:r.ok?'SAVED':'FAILED',col:r.ok?'#3aa55a':'#c8402e',sub:`${r.who}: ${r.total} vs DC ${r.vs}${why}${advTxt}`};
-  if(r.kind==='dmg'){const parts=(r.parts||[]).filter(p=>p.v).map(p=>`${p.v} ${p.t}`).join(' · ');return {main:`${r.total} damage${r.crit?' (crit)':''}`,col:'#e0703a',sub:`${r.who}${parts?': '+parts:''}${r.target?' → '+r.target:''}`}}
+  if(r.kind==='dmg'){const parts=(r.parts||[]).filter(p=>p.v).map(p=>`${p.v} ${p.t}`).join(' + ');return {main:`${r.final!=null?r.final:r.total} damage${r.crit?' (crit)':''}`,col:'#e0703a',sub:`${parts||r.who}${r.final!=null&&r.final!==r.total?` (after ${r.why2||'resistance'})`:''}${r.target?' → '+r.target:''}`}}
   return {main:`${r.total}`,col:r.col||'#ffe08a',sub:`${r.who}: ${r.kind==='init'?'initiative ':''}${d20s.length&&r.adv?kept:ds.map(d=>d.v).join(' + ')}${mod}${why}${advTxt}`}}
 function rollValues(spec){const out=[];spec.forEach(({t,n})=>{for(let i=0;i<n;i++){const a=new Uint32Array(1);crypto.getRandomValues(a);out.push({t,v:1+(a[0]%DIE[t].n)})}});return out}
 
@@ -681,7 +689,7 @@ async function boot(){if(ready||booting)return;booting=true;
   const R2=rng(5);for(let i=0;i<90;i++){const a=R2()*Math.PI*2,rad=19+R2()*10;const x=W/2+Math.cos(a)*rad*1.25,z=D/2+Math.sin(a)*rad;if(x>-1&&x<W+1&&z>-1&&z<D+1)continue;root.add(tree(Math.floor(x),Math.floor(z),R2))}
   cv.addEventListener('pointerdown',onDown);cv.addEventListener('pointermove',onMove);cv.addEventListener('pointerup',onUp);cv.addEventListener('wheel',onWheel,{passive:false});cv.addEventListener('contextmenu',e=>e.preventDefault());
   cv.addEventListener('pointerleave',()=>{if(tipEl)tipEl.hidden=true});
-  window.addEventListener('resize',resize);document.addEventListener('keydown',e=>{if(!visible)return;if(e.key==='Escape'){if(window.TTX&&window.TTX.esc())return;deselect();if(mode==='measure'){mode='move';measObj=clearObj(measObj);panel()}}});
+  window.addEventListener('resize',resize);document.addEventListener('keydown',e=>{if(!visible)return;if(window.TTX&&TTX.key&&TTX.key(e))return;if(e.key==='Escape'){if(window.TTX&&window.TTX.esc())return;deselect();if(mode==='measure'){mode='move';measObj=clearObj(measObj);panel()}}});
   document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&tv){tv=false;el.classList.remove('tv');syncMinis();panel()}setTimeout(resize,100)});
   ready=true;booting=false;resize();placeCam();await poll(true);panel();raf=requestAnimationFrame(loop)}
 function mount(){if(el)return;el=document.createElement('div');el.id='tt';el.innerHTML='<div class="tt-ui"></div><div class="tt-tip" hidden></div><div class="tt-load">Setting up the table…</div>';document.body.appendChild(el);
