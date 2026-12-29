@@ -1073,6 +1073,19 @@ body.tt-on .foot,body.tt-on #pindock{display:none}
 #tt .tx-starters summary{cursor:pointer;font-size:.8rem;font-weight:700;margin:4px 0}#tt .tx-starters{display:flex;flex-wrap:wrap;gap:4px}
 #tt .tx-chk2{display:flex;gap:6px;align-items:center;font-size:.8rem}#tt .tx-mh{font:400 1rem var(--f-display)}
 #tt .tx-mb select{max-width:150px}#tt .tx-mb input[type=color]{width:34px;height:26px;border:0;padding:0;background:none}
+
+/* tabletop: live players filled in with their color, the rest as shadows */
+#tt .tt-ochip.live{background:var(--oc);color:#fff;border-left-color:rgba(0,0,0,.25);text-shadow:0 1px 2px rgba(0,0,0,.45)}
+#tt .tt-ochip.live b::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#7dff9a;margin-right:5px;box-shadow:0 0 6px #7dff9a;vertical-align:middle;animation:txlive 1.8s ease-in-out infinite}
+@keyframes txlive{50%{opacity:.35}}
+#tt .tt-ochip.away{background:rgba(40,34,28,.55);color:rgba(255,255,255,.7);border-left-style:dashed;box-shadow:none;filter:grayscale(.6)}
+#tt .tt-ochip.away i{background:rgba(0,0,0,.35)}
+#tt .tx-party{max-width:calc(100% - 760px)}
+/* every box on the map is light, whatever the site theme */
+#tt input:not([type=checkbox]):not([type=color]):not([type=range]),#tt select,#tt textarea{background:#fff;color:#2b2418;color-scheme:light}
+#tt input::placeholder,#tt textarea::placeholder{color:#9a8a70}
+#tt .tx-grp{width:100%;margin-top:4px;font-weight:700;color:#8a6a40}
+#tt .tx-acts .btn:disabled{opacity:.4;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -3249,7 +3262,7 @@ window.TT_HOST={api,rpc,me:()=>ME,pin:()=>PIN,party:()=>(D&&D.party)||[],items,f
 let TTLOAD=null;
 function ttShow(on){if(!on){window.Tabletop&&window.Tabletop.hide();return}
   if(window.Tabletop){window.Tabletop.show();return}
-  if(!TTLOAD){const ld=u=>new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=u;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});TTLOAD=ld('tt-rules.js?v=2').then(()=>ld('tabletop.js?v=8')).then(()=>ld('tt-combat.js?v=6'))}
+  if(!TTLOAD){const ld=u=>new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=u;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});TTLOAD=ld('tt-rules.js?v=2').then(()=>ld('tabletop.js?v=9')).then(()=>ld('tt-combat.js?v=7'))}
   TTLOAD.then(()=>{if(tab()==='encounter')window.Tabletop.show()}).catch(()=>toast('Could not load the tabletop.',true))}
 })();
 </script>

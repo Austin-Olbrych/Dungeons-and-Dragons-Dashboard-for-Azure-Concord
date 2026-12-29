@@ -246,8 +246,8 @@ function circleState(overrideId,overridePos){const party=(H().party()||[]),wear=
 const allFoes=()=>Object.assign({},B.foes||{},isDM()&&!tv?Object.fromEntries(Object.entries(HID.foes||{}).map(([k,v])=>[k,{...v,hidden:true}])):{});
 const isDM=()=>H().me()==='dm'&&!!H().pin();
 const myId=()=>{const m=H().me();return m&&m!=='dm'&&m!=='pin'?m:null};
-const canMove=id=>isDM()||id===myId();
-const canWalk=id=>isDM()||(id===myId()&&(!inCombat()||curId()===id));
+const canMove=id=>isDM()||(id===myId()&&!CB());
+const canWalk=id=>isDM()||(id===myId()&&(!CB()||(inCombat()&&curId()===id)));
 async function poll(force){if(!visible||busy)return;try{const r=await H().api(`/rest/v1/docs?id=eq.${encodeURIComponent(BID())}&select=data`);const d=r&&r[0]&&r[0].data;if(!d){err='The table isn’t set up yet: run fix-23 in Supabase.';panel();return}
     if(force||d.rev!==lastRev){const was=curId();lastRev=d.rev;B=d;if(isDM())await pullHidden();syncMinis();seeRoll();if(window.TTX)window.TTX.sync(was);panel();const now=curId();if(now&&now!==was&&now===myId())banner('Your turn')}}catch(e){}}
 let lastRollN=null;const thrown=new Set();
@@ -285,14 +285,16 @@ const pOp=(op,a,ok)=>isDM()?send('dm_board',{pin:H().pin(),bid:BID(),op,a:a||{}}
 const dm=(op,a,ok)=>send('dm_board',{pin:H().pin(),bid:BID(),op,a:a||{}},ok);
 
 /* ---------------- syncing minis with the data ---------------- */
+function pcHpSub(c){if(!CB())return null;const mx=+c.hpMax||+c.hp||1,hp=+c.hp||0,t=+(((B.pcs||{})[c.id]||{}).thp)||0;return {t:`${hp}/${mx} HP${t?' +'+t:''}`,c:hp<=0?'#ff8a7a':hp<=mx/4?'#ffb07a':'#9be7a8'}}
 function syncMinis(){if(!ready)return;const want={};const party=H().party()||[];
   party.forEach(c=>{const p=(B.pcs||{})[c.id];if(p)want[c.id]={kind:'pc',p,c}});
   Object.entries(allFoes()).forEach(([id,f])=>want[id]={kind:'foe',p:f,f});
   Object.keys(minis).forEach(id=>{if(!want[id]){root.remove(minis[id].g);delete minis[id];if(sel===id)deselect()}});
   Object.entries(want).forEach(([id,w])=>{let m=minis[id];const sig=w.kind==='foe'?[w.f.kind,w.f.size,w.f.col,w.f.name,!!w.f.hidden,hpWord(w.f)].join('|'):'pc';
     if(m&&m.sig!==sig){root.remove(m.g);delete minis[id];m=null}
+    if(m&&w.kind==='pc'){const hs=pcHpSub(w.c);const ls=hs?hs.t:'';if(m.labSig!==ls){const old=m.g.userData.lab;const lab=labelSprite(H().first?H().first(w.c.name):w.c.name,(H().crestCol&&H().crestCol(w.c.id))||'#fff',hs,{tag:true});lab.position.copy(old.position);m.g.remove(old);m.g.add(lab);m.g.userData.lab=lab;m.labSig=ls;dirty=true}}
     if(!m){const g=w.kind==='pc'?figure(w.c):monster(w.f);const big=w.kind==='foe'?SZ(w.f.size):1;g.position.set(w.p.x+big/2,0,w.p.z+big/2);g.rotation.y=w.p.face||0;
-      const lab=w.kind==='pc'?labelSprite(H().first?H().first(w.c.name):w.c.name,(H().crestCol&&H().crestCol(w.c.id))||'#fff',null,{tag:true}):labelSprite(w.f.name+(w.f.hidden?' (hidden)':''),'#b8423a',hpWord(w.f)?{t:hpWord(w.f),c:w.f.hp<=0?'#ff8a7a':'#ffd774'}:null,{tag:true});
+      const lab=w.kind==='pc'?labelSprite(H().first?H().first(w.c.name):w.c.name,(H().crestCol&&H().crestCol(w.c.id))||'#fff',pcHpSub(w.c),{tag:true}):labelSprite(w.f.name+(w.f.hidden?' (hidden)':''),'#b8423a',hpWord(w.f)?{t:hpWord(w.f),c:w.f.hp<=0?'#ff8a7a':'#ffd774'}:null,{tag:true});
       lab.position.set(0,.1,.62*big);g.add(lab);g.userData.lab=lab;
       if(w.f&&w.f.hidden)g.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.45}});
       g.userData.id=id;g.userData.kind=w.kind;g.userData.big=big;root.add(g);m=minis[id]={g,sig,big,p:{...w.p}}}
@@ -430,14 +432,14 @@ function panel(){if(!el)return;const P=el.querySelector('.tt-ui');if(!P)return;i
       ${isDM()&&fo&&!tv?`<div class="tt-row">${fo.hidden?`<button class="btn sm primary" data-tt="reveal" data-id="${esc(sel)}">Reveal</button>`:`<button class="btn sm" data-tt="hide" data-id="${esc(sel)}">Hide</button>`}<button class="btn sm" data-tt="hp" data-d="-5" data-id="${esc(sel)}">−5 HP</button><button class="btn sm" data-tt="hp" data-d="-1" data-id="${esc(sel)}">−1</button><button class="btn sm" data-tt="hp" data-d="1" data-id="${esc(sel)}">+1</button><button class="btn sm" data-tt="del" data-id="${esc(sel)}">Remove</button></div>`:''}</div>`}
   const C=CB(),cur=curId(),mine=myId();
   const order=C&&C.order?C.order.filter(o=>(B.pcs||{})[o.id]||f[o.id]):[];
-  const strip=C?`<div class="tt-order">${C.phase==='init'?'<span class="tt-ord-h">Roll initiative</span>':`<span class="tt-ord-h">Round ${C.round||1}</span>`}${order.map(o=>{const pc=o.kind==='pc',col=pc?(H().crestCol&&H().crestCol(o.id))||'#888':'#b8423a';return `<span class="tt-ochip${o.id===cur?' on':''}${o.id===mine?' me':''}" style="--oc:${col}"><b>${esc(nameOf(o.id))}</b><i>${o.init}</i>${isDM()&&!tv?`<button class="tt-ox" data-tt="initdel" data-id="${esc(o.id)}" title="Take out of the order">×</button>`:''}</span>`}).join('')}
+  const strip=!C&&window.TTX&&TTX.partyStrip?TTX.partyStrip():C?`<div class="tt-order">${C.phase==='init'?'<span class="tt-ord-h">Roll initiative</span>':`<span class="tt-ord-h">Round ${C.round||1}</span>`}${order.map(o=>{const pc=o.kind==='pc',col=pc?(H().crestCol&&H().crestCol(o.id))||'#888':'#b8423a';return `<span class="tt-ochip${o.id===cur?' on':''}${o.id===mine?' me':''}${pc&&window.TTX&&TTX.isLive?(TTX.isLive(o.id)?' live':' away'):''}" style="--oc:${col}" title="${pc&&window.TTX&&TTX.isLive?(TTX.isLive(o.id)?'Watching the map':'Not on the map: the DM moves and rolls for them'):''}"><b>${esc(nameOf(o.id))}</b><i>${o.init}</i>${isDM()&&!tv?`<button class="tt-ox" data-tt="initdel" data-id="${esc(o.id)}" title="Take out of the order">×</button>`:''}</span>`}).join('')}
       ${C.phase==='init'?(()=>{const miss=party.filter(c=>(B.pcs||{})[c.id]&&!order.some(o=>o.id===c.id));return miss.length?`<span class="tt-ord-w">Waiting: ${esc(miss.map(c=>name(c.id)).join(', '))}</span>`:''})():''}</div>`:'';
   // your initiative, rolled here or typed from a real die
   const needInit=C&&mine&&(B.pcs||{})[mine]&&!(C.order||[]).some(o=>o.id===mine)&&!tv;const meC=party.find(c=>c.id===mine)||{};
   const notes=needInit?initNotes(meC):[],adv=needInit&&hasAdvInit(meC);
   const initCard=needInit?`<div class="tt-init"><b>Roll initiative</b><span>Your bonus is ${sg(+meC.init||0)}${adv?', with advantage':''}.</span>${notes.length?`<ul class="tt-notes">${notes.map(n=>`<li><b>${esc(n.from)}</b> ${esc(n.t)}</li>`).join('')}</ul>`:''}<div class="tt-row"><button class="btn primary" data-tt="initroll">${adv?'Roll 2d20, keep the higher':'Roll the d20'}</button></div>
       <div class="tt-row"><label class="tt-in">Rolled a real die? <input type="number" min="1" max="20" id="tt-d20" placeholder="${adv?'higher d20':'d20'}"></label><button class="btn sm" data-tt="inittype">Use it</button></div></div>`:'';
-  const swapCard=C&&mine&&(C.order||[]).some(o=>o.id===mine)&&canSwap(meC)&&!tv?`<div class="tt-swap"><b>Alert</b><span class="sub">Swap initiative with a willing ally.</span><div class="tt-row"><select id="tt-swapw">${order.filter(o=>o.kind==='pc'&&o.id!==mine).map(o=>`<option value="${esc(o.id)}">${esc(nameOf(o.id))} (${o.init})</option>`).join('')}</select><button class="btn sm" data-tt="swap">Swap</button></div></div>`:'';
+  const swapCard=C&&C.phase==='init'&&mine&&(C.order||[]).some(o=>o.id===mine)&&canSwap(meC)&&!tv?`<div class="tt-swap"><b>Alert</b><span class="sub">Swap initiative with a willing ally.</span><div class="tt-row"><select id="tt-swapw">${order.filter(o=>o.kind==='pc'&&o.id!==mine).map(o=>`<option value="${esc(o.id)}">${esc(nameOf(o.id))} (${o.init})</option>`).join('')}</select><button class="btn sm" data-tt="swap">Swap</button></div></div>`:'';
   // the turn bar: yours on your turn, the DM's for whoever is up
   let turnBar='';if(inCombat()&&cur&&(cur===mine||isDM())&&!tv){const c=C.cur,cap=baseSpeed(cur)*(c.dash?2:1),used=c.move||0,pct=cap?Math.min(100,used/cap*100):100,react=(C.react||{})[cur];
     const pip=(k,l,on)=>`<button class="tt-pip${on?' used':''}" data-tt="use" data-v="${k}" data-on="${!on}" title="${on?'Used':'Click to mark used'}">${l}</button>`;
@@ -693,6 +695,6 @@ window.Tabletop={
   _cam(o){Object.assign(cam3,o);placeCam()},
   _k:{get T(){return T},get root(){return root},get scene(){return scene},get cam(){return cam},get cv(){return cv},get el(){return el},get B(){return B},get HID(){return HID},get MAP(){return MAP},get sel(){return sel},get tv(){return tv},get ready(){return ready},
     minis,TER,W,D,H,BID,cam3,monster,figure,SZ,posOf,allFoes,isDM,myId,nameOf,isPC,curId,inCombat,CB,send,pOp,pMove,labelSprite,rollAndSend,rollValues,finishRoll,rollText,throwDice,panel,cellAt,miniAt,occupied,canStand,reachFrom,reachFly,pathTo,dist,key,baseSpeed,leftFt,animateTo,
-    dirty(){dirty=true},banner,esc,sg,select,deselect,ndc,ray,poll,speedOf,clearObj,syncMinis,hpWord,placeCam,setLocal(id,p){const local=(B.pcs||{})[id]?B.pcs:(B.foes||{})[id]?B.foes:HID.foes;if(local&&local[id])local[id]={...local[id],...p};const m=minis[id];if(m)m.p={...m.p,...p}}}
+    dirty(){dirty=true},get visible(){return visible},banner,esc,sg,select,deselect,ndc,ray,poll,speedOf,clearObj,syncMinis,hpWord,placeCam,setLocal(id,p){const local=(B.pcs||{})[id]?B.pcs:(B.foes||{})[id]?B.foes:HID.foes;if(local&&local[id])local[id]={...local[id],...p};const m=minis[id];if(m)m.p={...m.p,...p}}}
 };
 })();
