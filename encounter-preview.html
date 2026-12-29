@@ -1108,6 +1108,7 @@ body.tt-on .foot,body.tt-on #pindock{display:none}
 #tt .tx-tr{font-style:italic;color:#4a3a24}
 #tt .tx-loot{margin:4px 0;padding-left:16px;display:flex;flex-direction:column;gap:4px}#tt .tx-loot li em{font-style:normal;font-size:.74rem;color:#8a7a60;margin:0 4px}#tt .tx-loot li span{display:block;font-size:.76rem;color:#6a5a40}
 #tt .tx-lootrow{flex-wrap:wrap;border:1px dashed #d8ccb6;border-radius:8px;padding:4px}
+#tt .tx-uses{display:flex;flex-wrap:wrap;gap:4px}#tt .tx-use{font-size:.72rem;background:#f1e9d8;border-radius:999px;padding:1px 8px;color:#5a4a30}#tt .tx-use b{font-family:var(--f-num)}#tt .tx-use.out{opacity:.5;text-decoration:line-through}
 </style>
 </head>
 <body>
@@ -3284,7 +3285,7 @@ window.TT_HOST={api,rpc,me:()=>ME,pin:()=>PIN,party:()=>(D&&D.party)||[],items,f
 let TTLOAD=null;
 function ttShow(on){if(!on){window.Tabletop&&window.Tabletop.hide();return}
   if(window.Tabletop){window.Tabletop.show();return}
-  if(!TTLOAD){const ld=u=>new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=u;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});TTLOAD=ld('tt-rules.js?v=2').then(()=>ld('tabletop.js?v=10')).then(()=>ld('tt-combat.js?v=8'))}
+  if(!TTLOAD){const ld=u=>new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=u;sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});TTLOAD=ld('tt-rules.js?v=2').then(()=>ld('tabletop.js?v=10')).then(()=>ld('tt-combat.js?v=9'))}
   TTLOAD.then(()=>{if(tab()==='encounter')window.Tabletop.show()}).catch(()=>toast('Could not load the tabletop.',true))}
 })();
 </script>

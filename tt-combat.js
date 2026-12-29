@@ -96,6 +96,17 @@ function advFor(att,tgt,o={}){const adv=[],dis=[];const ca=conds(att),ma=marks(a
   return {adv,dis,mode:adv.length&&!dis.length?'adv':dis.length&&!adv.length?'dis':''}}
 const autoCrit=(tgt,dist)=>{const c=conds(tgt);return dist<=5&&(c.has('paralyzed')||c.has('unconscious'))};
 
+/* ======================= limited uses ======================= */
+// the same counters the gear tab ticks: entry.left of entry.uses
+const useEntry=(pc,re)=>pc&&(pc.entries||[]).find(e=>re.test(e.name||'')&&+e.uses>0);
+const usesLeft=(pc,re)=>{const e=useEntry(pc,re);return e?(e.left==null?+e.uses:+e.left):null};
+async function spendUse(pc,re,n=1,label){const e=useEntry(pc,re);if(!e)return true;const left=e.left==null?+e.uses:+e.left;if(left<n){H().toast(`${label||e.name}: none left (${left}/${e.uses}).`,true);return false}
+  e.left=left-n;try{await H().rpc('p_update_entry',{holder_id:pc.id,entry_id:e.id,patch:{left:e.left},actor:K.isDM()?'dm':K.myId()})}catch(x){}return true}
+async function setUse(pc,re,v){const e=useEntry(pc,re);if(!e)return;e.left=Math.max(0,Math.min(+e.uses,v));try{await H().rpc('p_update_entry',{holder_id:pc.id,entry_id:e.id,patch:{left:e.left},actor:K.isDM()?'dm':K.myId()})}catch(x){}}
+function usesHTML(pc){const L=(pc.entries||[]).filter(e=>+e.uses>0&&(e.kind!=='item'||e.active!==false)&&!/Twin King/i.test(e.name)).map(e=>{const left=e.left==null?+e.uses:+e.left;return `<span class="tx-use${left?'':' out'}" title="${esc(e.name)}: ${left} of ${e.uses} left${e.reset?' (back on a '+(e.reset==='SR'?'short or long rest':e.reset==='LR'?'long rest':e.reset)+')':''}">${esc(e.name.replace(/\s*\(.*\)/,''))} <b>${left}/${e.uses}</b></span>`});
+  return L.length?`<div class="tx-uses">${L.join('')}</div>`:''}
+const monkDC=pc=>8+R.profOf(pc)+Math.max(R.abMod(pc,'str'),R.abMod(pc,'dex'));
+const gsDC=pc=>R.classOf(pc)==='monk'?monkDC(pc):8+R.profOf(pc)+R.abMod(pc,'str');
 /* ======================= movement ======================= */
 function speed(id,raw){const c=conds(id),m=marks(id);if(['grappled','restrained','paralyzed','petrified','stunned','unconscious'].some(k=>c.has(k))||m.has('speed0')||m.has('lethargic'))return 0;
   let v=raw;const pc=pcOf(id);if(pc&&!foeOf(id)){const ec=R.entry(pc,/Twin King/i);}
@@ -157,7 +168,7 @@ function side(){if(K.tv||!K.ready)return '';const a=actor();let html='';
   if(a){const pc=pcOf(a)&&!foeOf(a)?pcOf(a):null,f=foeOf(a),tk=tokOf(a);const yours=canControl(a);const turn=myTurn(a);
     const others=K.isDM()?[]:Object.entries(fxAll()).filter(([,x])=>x.kind==='tok'&&x.owner===K.myId()&&x.creature).map(([k])=>k);
     html+=`<div class="tx-card"><div class="tx-head"><b>${esc(nameOf(a))}</b>${(K.isDM()||others.length)?`<select data-tt="x-who" class="tx-who">${(K.isDM()?Object.keys(K.minis).concat(Object.entries(fxAll()).filter(([,x])=>x.kind==='tok'&&x.creature).map(([k])=>k)):[K.myId(),...others]).filter((v,i,ar)=>ar.indexOf(v)===i&&exists(v)).map(id=>`<option value="${esc(id)}"${id===a?' selected':''}>${esc(nameOf(id))}</option>`).join('')}</select>`:''}</div>
-      ${hpLine(a)}${badgeList(a,yours)}${deathSaves(a)}
+      ${hpLine(a)}${pc?usesHTML(pc):''}${badgeList(a,yours)}${deathSaves(a)}
       ${incap(a)?`<span class="sub">${esc(nameOf(a))} can’t act (${esc([...conds(a)].filter(k=>['incapacitated','paralyzed','petrified','stunned','unconscious'].includes(k)).map(k=>R.COND[k].n).join(', '))}).</span>`:''}
       ${initPhase()&&!K.isDM()?`<span class="sub">Initiative is being rolled. Actions and movement start when the DM begins round 1.${(pc&&R.has(pc,/^Alert/i))?' You can swap initiative with an ally now (Alert).':''}</span>`:!turn?`<span class="sub">Not ${a===K.myId()?'your':'their'} turn: reactions only (More).</span>`:''}
       ${sectionsHTML(a)}${menu?menuHTML(a):''}</div>`}
@@ -180,7 +191,7 @@ function weaponList(a){const pc=pcOf(a);if(pc&&!foeOf(a)){const ws=R.weaponsOf(p
   const t=tokOf(a);if(t&&t.atks)return t.atks.filter(x=>!x.save).map((x,i)=>({key:'t'+i,name:x.n,dice:x.dmg,type:x.type,hit:x.hit,dmgBonus:0,reach:x.range?0:(x.reach||5),range:x.range||null,ranged:!!x.range,mon:x,held:true}));return []}
 function attackMenu(a){const ws=weaponList(a);const pc=pcOf(a)&&!foeOf(a)?pcOf(a):null;const mOk=pc&&(['fighter','barbarian','paladin','ranger','rogue'].includes(R.classOf(pc))||R.has(pc,/Weapon mastery|masteries/i));
   const row=w=>`<button class="tx-w${w.held?'':' dim'}" data-tt="x-atk" data-v="${esc(w.key)}"><b>${esc(w.name)}</b><span>${w.save?`${AB[w.save]} save DC ${w.dc}`:sg(w.hit)+' to hit'} · ${esc(w.dice?(w.dice+(w.dmgBonus?sg(w.dmgBonus):'')):(w.dmgBonus||1))} ${esc(w.type)}${w.reach>5?` · reach ${w.reach} ft`:''}${w.range?` · ${w.range[0]}/${w.range[1]} ft`:''}${w.mastery&&mOk?' · '+cap(w.mastery):''}</span>${w.held?'':'<em>not in hand</em>'}</button>`;
-  const special=[];if(pc&&!foeOf(a)){special.push(`<button class="tx-w" data-tt="x-grapple"><b>Grapple</b><span>Unarmed: ${AB.str}/${AB.dex} save DC ${8+R.profOf(pc)+R.abMod(pc,'str')} or Grappled</span></button>`,`<button class="tx-w" data-tt="x-shove"><b>Shove</b><span>Unarmed: save DC ${8+R.profOf(pc)+R.abMod(pc,'str')} or pushed 5 ft / Prone</span></button>`);
+  const special=[];if(pc&&!foeOf(a)){special.push(`<button class="tx-w" data-tt="x-grapple"><b>Grapple</b><span>Unarmed: ${AB.str}/${AB.dex} save DC ${gsDC(pc)} or Grappled</span></button>`,`<button class="tx-w" data-tt="x-shove"><b>Shove</b><span>Unarmed: save DC ${gsDC(pc)} or pushed 5 ft / Prone</span></button>`);
     if(false)special.push(`<span class="sub tx-grp">Monk</span><button class="tx-w" data-tt="x-atk" data-v="martial"><b>Martial Arts strike</b><span>Bonus action: one unarmed strike (Stunning Strike and Punch and Grab can ride on it).</span></button>`,`<button class="tx-w" data-tt="x-atk" data-v="flurry"><b>Flurry of Blows</b><span>Bonus action, 1 Focus: ${R.levelOf(pc)>=10?3:2} unarmed strikes. Each hit can Addle, Push 15 ft or Topple; Stunning Strike and Punch and Grab too.</span></button>`)}
   if(foeOf(a)||tokOf(a)){const m=foeOf(a)?R.monOf(foeOf(a)):tokOf(a);(m.atks||[]).forEach((x,i)=>{if(x.save)special.push(`<button class="tx-w" data-tt="x-mspell" data-v="${i}"><b>${esc(x.n)}</b><span>${AB[x.save]} save DC ${x.dc} · ${esc(x.dmg)} ${esc(x.type)}</span></button>`)})}
   if(K.isDM()&&foeOf(a))special.push(`<div class="tx-custom"><b>Custom attack</b><div class="tt-row"><input class="tx-num" id="tx-ca-hit" placeholder="+hit"><input class="tx-mid" id="tx-ca-dmg" placeholder="2d6+3"><select id="tx-ca-t">${DT.map(t=>`<option>${t}</option>`).join('')}</select><button class="btn sm" data-tt="x-catk">Use</button></div></div>`);
@@ -206,8 +217,9 @@ function moreMenu(a){const pc=pcOf(a)&&!foeOf(a)?pcOf(a):null;const b=[];
     feat(/Second Wind/i,'secondwind','Second Wind','Bonus action: heal 1d10 + fighter level.');
     feat(/Action Surge/i,'surge','Action Surge','One more action this turn.');
     feat(/Adrenaline Rush/i,'adrenaline','Adrenaline Rush','Bonus action: Dash and temp HP equal to your proficiency bonus.');
-    feat(/Patient Defense/i,'patient','Patient Defense','Bonus action: Disengage. With 1 Focus, Dodge too and 2d8 temp HP.');
-    feat(/Step of the Wind/i,'wind','Step of the Wind','Bonus action: Dash (with 1 Focus, Disengage too; jump distance doubles).');
+    feat(/Patient Defense/i,'patient','Patient Defense','Bonus action: Disengage.');feat(/Patient Defense/i,'patientf','Patient Defense + Focus','1 Focus: Disengage and Dodge'+(ents.some(e=>/Patient Defense \(Heightened\)/i.test(e.name))?', plus temp HP (two Martial Arts dice)':'')+'.');
+    feat(/Step of the Wind/i,'wind','Step of the Wind','Bonus action: Dash.');feat(/Step of the Wind/i,'windf','Step of the Wind + Focus','1 Focus: Disengage and Dash, jump distance doubles'+(ents.some(e=>/Step of the Wind \(Heightened\)/i.test(e.name))?'; carry a willing ally within 5 ft along':'')+'.');
+    if(pc&&usesLeft(pc,/Uncanny Metabolism/i)>0&&K.CB())feat(/Uncanny Metabolism/i,'uncanny','Uncanny Metabolism','On initiative: regain all Focus and heal a Martial Arts die + level.');
     feat(/Wholeness of Body/i,'wholeness','Wholeness of Body','Bonus action: heal 1d8 + WIS modifier.');
     feat(/Bardic Inspiration/i,'inspire','Bardic Inspiration','Bonus action: an ally within 60 ft gains your inspiration die.');
     feat(/Innate Sorcery/i,'innate','Innate Sorcery','Bonus action: 1 minute of spell save DC +1 and Advantage on spell attacks.');
@@ -232,7 +244,7 @@ function moreMenu(a){const pc=pcOf(a)&&!foeOf(a)?pcOf(a):null;const b=[];
   const list=off?b.filter(x=>REACT.some(k=>x.includes(`data-v="${k}"`))):b;
   return `<div class="tx-menu">${off?'<span class="sub">Off your turn: reactions only.</span>':''}${list.join('')}</div>`}
 let moreItems=[];
-const CAT={dodge:'A',disengage:'A',help:'A',escape:'A',breath:'A',cinder:'A',exhale:'A',repulse:'R',opp:'R',genius:'R',cutting:'R',deflect:'R',parry:'R',
+const CAT={dodge:'A',windf:'B',patientf:'B',disengage:'A',help:'A',escape:'A',breath:'A',cinder:'A',exhale:'A',repulse:'R',opp:'R',genius:'R',cutting:'R',deflect:'R',parry:'R',
   secondwind:'B',adrenaline:'B',patient:'B',wind:'B',wholeness:'B',inspire:'B',innate:'B',dflight:'B',protector:'B',tokmove:'M',stand:'M'};
 function turnState(a){const C=K.CB();const dm=K.isDM();if(!C)return {free:1};if(C.phase==='init')return {init:1,dm};const cur=C.cur&&C.cur.id===a?C.cur:null;const cnt=atkCount();
   const attacking=cur&&cur.action&&cnt.n>0&&cnt.n<atkMax(a);return {mine:!!cur,dm,usedA:!!(cur&&cur.action),attacking,usedB:!!(cur&&cur.bonus),usedR:!!((C.react||{})[a]),left:cur?K.leftFt(a):null}}
@@ -249,7 +261,8 @@ function sectionsHTML(a){const pc=pcOf(a)&&!foeOf(a)?pcOf(a):null;const ts=turnS
   if(K.inCombat()&&ts.mine&&!ts.usedA)A.push(`<button class="tx-chip" data-tt="x-dash"${can('A')?'':' disabled'} title="Double your movement this turn">Dash</button>`);
   items.filter(x=>CAT[x.k]==='A').forEach(x=>A.push(chip(x.k,x.l,x.t,'A')));
   const Bn=[];if(hasB)Bn.push(`<button class="tx-chip big${menu==='castB'?' on':''}" data-tt="x-menu" data-v="castB"${can('B')?'':' disabled'}>✦ Cast</button>`);
-  if(isMonk){Bn.push(chip('x-bonusatk','Martial Arts strike','One unarmed strike.','B','data-v="martial"'),chip('x-bonusatk','Flurry of Blows','1 Focus: unarmed strikes with Addle, Push or Topple.','B','data-v="flurry"'))}
+  if(isMonk){const fl=usesLeft(pc,/^Focus Points/i);const n3=R.levelOf(pc)>=10?3:2;Bn.push(chip('x-bonusatk','Martial Arts strike','One unarmed strike: damage, grapple or shove.','B','data-v="martial"'),chip('x-bonusatk',`Flurry of Blows ×${n3}`,`1 Focus: ${n3} unarmed strikes. Each can damage, grapple or shove, and each hit can Addle, Push or Topple.`,'B','data-v="flurry"'+(fl===0?' disabled':'')));
+    const fleet=R.has(pc,/Fleet Step/i)||/Fleet Step/i.test(JSON.stringify((pc.dnd||{}).acts||[]));const cnt=atkCount();if(fleet&&ts.usedB&&cnt.bonusBy&&cnt.bonusBy!=='wind'&&!cnt.once.fleet)Bn.push(`<button class="tx-chip big" data-tt="x-more" data-v="fleet" title="Fleet Step: Step of the Wind right after another bonus action">Step of the Wind (Fleet Step)</button>`)}
   items.filter(x=>CAT[x.k]==='B').forEach(x=>Bn.push(chip(x.k,x.l,x.t,'B')));
   const Rn=items.filter(x=>CAT[x.k]==='R').map(x=>chip(x.k,x.l,x.t,'R'));
   const M=[];if(ts.left!=null)M.push(`<span class="tx-ft">${ts.left} ft left</span>`);items.filter(x=>CAT[x.k]==='M').forEach(x=>M.push(chip(x.k,x.l,x.t,'M')));
@@ -289,6 +302,14 @@ function prompts(){const out=[];const cur=K.curId(),rd=round();
       if(f.start&&inside&&done!==rd+'s')out.push({k,type:'zone',on:cur,f,phase:'s',text:`${nameOf(cur)} starts the turn in ${f.n}: ${AB[f.start.save]} save DC ${f.dc}.${f.start.note?' '+f.start.note:''}`,ab:f.start.save,dc:f.dc});
       if(f.end&&(inside||nearWall(f,cur))&&done!==rd+'e')out.push({k,type:'zone',on:cur,f,phase:'e',text:`End of turn near ${f.n}: ${f.end.dmg.map(d=>d.join(' ')).join(' + ')}${f.end.save?`, ${AB[f.end.save]} save DC ${f.dc} for half`:''}.`,ab:f.end.save,dc:f.dc,dmg:f.end.dmg})}});
   Object.keys(K.minis).forEach(id=>{const p=posOf(id);if(!p||!p.fly||!canControl(ownerOf(id))||(K.isDM()&&!isFoe(id)&&!incap(id)))return;const c=conds(id);if(incap(id)||c.has('prone'))out.push({k:'fall-'+id,type:'fall',on:id,f:{},text:`${nameOf(id)} falls out of the air: 1d6 bludgeoning and lands Prone.`})});
+  // reactions to a hit you just took: Deflect Attacks (monks), Parry (Battle Master)
+  Object.entries(fxAll()).forEach(([k,f])=>{if(f.kind!=='hit'||!canControl(ownerOf(f.on))||(K.isDM()&&!isFoe(f.on)&&f.on!==K.curId()&&false))return;const pc=pcOf(f.on);if(!pc)return;const used=((K.CB()||{}).react||{})[f.on];
+    const phys=(f.types||[]).some(t=>PHYS.includes(t));const lv=R.levelOf(pc),dx=R.abMod(pc,'dex');
+    if(!used&&phys&&R.has(pc,/Deflect Attack/i))out.push({k,type:'deflect',on:f.on,f,text:`${nameOf(f.src)} hit ${nameOf(f.on)} for ${f.dmg} (${f.label}). Deflect Attacks: reduce it by 1d10 + ${dx+lv}?`,red:['1d10',dx+lv]});
+    else if(!used&&R.has(pc,/Superiority Dice/i)&&usesLeft(pc,/Superiority Dice/i)>0)out.push({k,type:'deflect',on:f.on,f,text:`${nameOf(f.src)} hit ${nameOf(f.on)} for ${f.dmg}. Parry: spend a superiority die to reduce it by 1d10 + ${Math.max(R.abMod(pc,'str'),dx)}?`,red:['1d10',Math.max(R.abMod(pc,'str'),dx)],sup:1});
+    else if(K.CB()&&round()>f.r0)out.push({k,type:'expire',f,silent:1,text:''})});
+  // Self-Restoration: charmed, frightened and poisoned fall off at the end of the monk's turn
+  const curC=K.curId();if(curC&&canControl(ownerOf(curC))){const pc=pcOf(curC);if(pc&&R.has(pc,/Self-Restoration/i))fxOn(curC).filter(([,f])=>['charmed','frightened','poisoned'].includes(f.k)).forEach(([k,f])=>out.push({k,type:'selfres',on:curC,f,text:`Self-Restoration: ${R.COND[f.k].n} ends on ${nameOf(curC)} at the end of the turn.`}))}
   // effects that run out: at the start of the caster's turn once the rounds are up
   Object.entries(fxAll()).forEach(([k,f])=>{if(!K.inCombat()||!f.dur||f.r0==null)return;const src=f.src&&exists(f.src)?f.src:f.on;if(rd>=f.r0+f.dur&&cur===src&&canControl(ownerOf(src)))out.push({k,type:'expire',f,text:`${f.spell||f.n||R.MARK[f.k]?.n||R.COND[f.k]?.n||'An effect'} on ${nameOf(f.on||src)} runs out.`})});
   // short markers clear at the start of the creature's own turn
@@ -298,12 +319,22 @@ function promptsHTML(){const P=prompts().filter(p=>!p.silent);if(!P.length&&!opp
   return `<div class="tx-prompts">${oppsHTML()}${P.map((p,i)=>`<div class="tx-prompt"><span>${esc(p.text)}</span><div class="tt-row">${
     p.type==='conc'||p.type==='rs'||p.type==='zone'&&p.ab?`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">Roll ${AB[p.ab||'con']} save</button><input class="tx-num" id="tx-pr-${i}" placeholder="total">`
     :p.type==='fall'?`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">Roll 1d6</button><input class="tx-num" id="tx-pr-${i}" placeholder="d6">`
+    :p.type==='deflect'?`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">${p.sup?'Parry':'Deflect'}</button><button class="btn sm" data-tt="x-prskip" data-i="${i}">No</button>`
+    :p.type==='selfres'?`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">End it</button>`
     :p.type==='blink'?`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">Roll d20</button><input class="tx-num" id="tx-pr-${i}" placeholder="d20">`
     :p.type==='expire'?`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">OK</button>`
     :`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">${p.dmg?'Roll damage':'Apply'}</button>${p.dmg?`<input class="tx-num" id="tx-pr-${i}" placeholder="total">`:''}${p.optional?`<button class="btn sm" data-tt="x-prskip" data-i="${i}">Skip</button>`:''}`}</div></div>`).join('')}</div>`}
 async function resolvePrompt(i,skip){const p=prompts().filter(p=>!p.silent)[i];if(!p)return;const typed=+((K.el.querySelector('#tx-pr-'+i)||{}).value||0);const f=p.f;const rd=round();
   const markDone=(ph)=>{const nf={...f,id:p.k};if(f.kind==='zone'){nf.done={...(f.done||{}),[p.on]:rd+ph}}else nf.done=rd+ph;return nf};
+  if(skip&&p.type==='deflect'){await act({who:ownerOf(p.on),fx:{del:[p.k]},noundo:true});return}
   if(skip){await act({who:ownerOf(p.on||f.src),fx:{add:[markDone(p.phase)]},noundo:true});return}
+  if(p.type==='deflect'){const pc=pcOf(p.on);if(p.sup&&!(await spendUse(pc,/Superiority Dice/i,1)))return;const v=K.rollValues([{t:'d10',n:1}])[0].v+p.red[1];const back=Math.min(v,f.dmg);
+    const add=[];const left=f.dmg-back;let txt=`${nameOf(p.on)} ${p.sup?'parries':'deflects'}: −${back} (rolled ${v})`;
+    if(!p.sup&&left<=0&&R.has(pc,/Deflect Attack/i)&&exists(f.src)&&usesLeft(pc,/^Focus Points/i)>0&&confirm(`Deflected it all. Spend 1 Focus to redirect it at ${nameOf(f.src)}? (DEX save DC ${monkDC(pc)})`)){
+      await spendUse(pc,/^Focus Points/i,1);const die=(String(pc.atkNote||'').match(/^1(d\d+)/)||[])[1]||'d8';const sv=saveRoll(f.src,'dex',monkDC(pc));if(!sv.ok){const dmg=K.rollValues([{t:die,n:2}]).reduce((a2,x)=>a2+x.v,0)+R.abMod(pc,'dex');const res=applyDef(f.src,[{t:'force',v:dmg}]);
+        await act({who:p.on,label:`${txt}, and redirects it into ${nameOf(f.src)} for ${res.total} force`,hp:[{id:p.on,heal:back},{id:f.src,dmg:res.total}],fx:{del:[p.k],add:concChecks([{id:f.src,dmg:res.total}])},use:['reaction'],anim:[{k:'bolt',from:center(p.on),to:[center(f.src)],col:'#9ad8ff'},{k:'hurt',to:[center(f.src)],n:res.total,delay:.4}]});return}txt+=`; ${nameOf(f.src)} dodges the redirect`}
+    await act({who:p.on,label:txt,hp:[{id:p.on,heal:back}],fx:{del:[p.k]},use:['reaction'],anim:[{k:'healn',to:[center(p.on)],n:back}]});return}
+  if(p.type==='selfres'){await act({who:p.on,label:`Self-Restoration: ${nameOf(p.on)} shakes off ${R.COND[f.k].n}`,fx:{del:[p.k]}});return}
   if(p.type==='fall'){const v=typed||K.rollValues([{t:'d6',n:1}])[0].v;const pc=pcOf(p.on);let dmg=v;let txt=`${nameOf(p.on)} falls and takes ${v} bludgeoning`;if(pc&&R.has(pc,/Slow Fall/i)&&!incap(p.on)){dmg=Math.max(0,v-5*R.levelOf(pc));txt+=` (Slow Fall: ${dmg})`}
     const pp=posOf(p.on);const res=applyDef(p.on,[{t:'bludgeoning',v:dmg}]);await act({who:ownerOf(p.on),label:txt,hp:res.total?[{id:p.on,dmg:res.total}]:[],pos:[{id:p.on,x:pp.x,z:pp.z,face:pp.face||0,fly:false}],fx:{add:(conds(p.on).has('prone')?[]:[{id:'p'+rid(),kind:'cond',on:p.on,k:'prone',src:'fall'}]).concat(concChecks([{id:p.on,dmg:res.total}]))},anim:[{k:'hurt',to:[center(p.on)],n:res.total}]});return}
   if(p.type==='expire'){const g=f.grp;const del=[p.k];const add=[];if(f.kind==='conc'||(g&&f.c)){const e=endGroupFx(g);del.push(...e.del);add.push(...e.add)}
@@ -419,13 +450,17 @@ function confirmHTML(a){
       ${ad.adv.length||ad.dis.length?`<span class="sub">${ad.adv.length?'Advantage: '+esc(ad.adv.join(', ')):''}${ad.adv.length&&ad.dis.length?' · ':''}${ad.dis.length?'Disadvantage: '+esc(ad.dis.join(', ')):''}</span>`:''}
       ${autoCrit(t,dist)?'<span class="sub">A hit from within 5 ft is a critical hit.</span>':''}${marks(t).has('sanctuary')?`<span class="tx-walk" style="background:#fff4c0;color:#6a5a10">Sanctuary: ${esc(nameOf(a.who))} makes a WIS save first (DC ${(Object.values(fxAll()).find(f=>f.on===t&&f.k==='sanctuary')||{}).dc||13}). On a fail, pick another target.</span>`:''}
       ${K.inCombat()&&K.curId()===a.who&&!a.opp?(a.flurry?`<span class="sub">${a.flurry==='ma'?'Martial Arts strike':'Flurry strike '+((cnt.flurry||0)+1)+' of '+flurryMax(a.who,a.flurry)} (Bonus Action).</span>`:`<span class="sub">Attack ${cnt.n+1} of ${atkMax(a.who)} this turn${cnt.n>=atkMax(a.who)?' (that’s past your attacks: Action Surge?)':''}.</span>`):''}${a.opp?'<span class="sub">Opportunity attack: uses your Reaction.</span>':''}
-      <div class="tx-seg">${[['','Normal'],['adv','Advantage'],['dis','Disadvantage']].map(([k,l])=>`<button class="${(a.adv||'')===k?'on':''}" data-tt="x-adv" data-v="${k}">${l}</button>`).join('')}</div>
+      ${a.w.unarmed&&pc?`<div class="tx-seg">${[['dmg','Damage'],['grapple','Grapple'],['shove','Shove']].map(([k,l])=>`<button class="${(a.umode||'dmg')===k?'on':''}" data-tt="x-umode" data-v="${k}">${l}</button>`).join('')}</div>
+        ${(a.umode||'dmg')==='dmg'&&R.has(pc,/Empowered Strikes/i)?`<div class="tx-seg">${['bludgeoning','force'].map(k=>`<button class="${(a.utype||'bludgeoning')===k?'on':''}" data-tt="x-utype" data-v="${k}">${cap(k)}</button>`).join('')}</div>`:''}
+        ${a.umode==='shove'?`<div class="tx-seg"><button class="${a.opt!=='prone'?'on':''}" data-tt="x-opt" data-v="push">Push 5 ft</button><button class="${a.opt==='prone'?'on':''}" data-tt="x-opt" data-v="prone">Knock Prone</button></div>`:''}
+        ${a.umode&&a.umode!=='dmg'?`<span class="sub">${esc(nameOf(t))} makes a STR or DEX save against DC ${gsDC(pc)} instead of an attack roll.</span>`:''}`:''}
+      ${a.umode&&a.umode!=='dmg'?'':`<div class="tx-seg">${[['','Normal'],['adv','Advantage'],['dis','Disadvantage']].map(([k,l])=>`<button class="${(a.adv||'')===k?'on':''}" data-tt="x-adv" data-v="${k}">${l}</button>`).join('')}</div>`}
       ${ri.length?`<div class="tx-riders">${ri.map(r=>`<label title="${esc(r.d||'')}"><input type="checkbox" data-tt="x-rider" data-v="${r.k}"${a.riders&&a.riders[r.k]?' checked':''}${r.dis?' disabled':''}> ${esc(r.l)}</label>`).join('')}</div>`:''}
       ${a.ridersOpt?'':''}
-      <div class="tt-row"><button class="btn primary" data-tt="x-roll">Roll to hit</button><input class="tx-mid" id="tx-typed" placeholder="${a.adv?'both d20s: 14, 6':'your d20'}"><button class="btn sm" data-tt="x-cancel">Cancel</button></div>`}
+      <div class="tt-row"><button class="btn primary" data-tt="x-roll">${a.umode&&a.umode!=='dmg'?'Roll their save':'Roll to hit'}</button><input class="tx-mid" id="tx-typed" placeholder="${a.adv?'both d20s: 14, 6':'your d20'}"><button class="btn sm" data-tt="x-cancel">Cancel</button></div>`}
   if(a.type==='repulse')return `<b>Repulsion Shield → ${esc(nameOf(a.tg[0]))}</b><span>Pushes it up to 15 ft straight away. Uses your Reaction and a charge.</span><div class="tt-row"><button class="btn primary" data-tt="x-roll">Push</button><button class="btn sm" data-tt="x-cancel">Cancel</button></div>`;
   if(a.type==='grapple'||a.type==='shove'){const t=a.tg[0];const pc=pcOf(a.who);const dc=8+R.profOf(pc)+R.abMod(pc,'str');
-    return `<b>${a.type==='grapple'?'Grapple':'Shove'} ${esc(nameOf(t))}</b><span>${esc(nameOf(t))} makes a STR or DEX save (their choice) against DC ${dc}.</span>${a.path?`<span class="tx-walk">Walks ${a.path.cost} ft first.</span>`:''}
+    return `<b>${a.type==='grapple'?'Grapple':'Shove'} ${esc(nameOf(t))}</b><span>${esc(nameOf(t))} makes a STR or DEX save (their choice) against DC ${gsDC(pc)}.</span>${a.path?`<span class="tx-walk">Walks ${a.path.cost} ft first.</span>`:''}
       ${a.type==='shove'?`<div class="tx-seg"><button class="${a.opt!=='prone'?'on':''}" data-tt="x-opt" data-v="push">Push 5 ft</button><button class="${a.opt==='prone'?'on':''}" data-tt="x-opt" data-v="prone">Knock Prone</button></div>`:''}
       <div class="tt-row"><button class="btn primary" data-tt="x-roll">Roll their save</button><input class="tx-num" id="tx-typed" placeholder="total"><button class="btn sm" data-tt="x-cancel">Cancel</button></div>`}
   if(a.type==='spell'){const s=a.sp,pc=pcOf(a.who);const L=a.slot;
@@ -460,8 +495,9 @@ function riders(a){const out=[];const pc=pcOf(a.who)&&!foeOf(a.who)?pcOf(a.who):
   if(R.has(pc,/Great Weapon Fighting/i)&&(w.twoH||w.heavy||w.vers))out.push({k:'gwf',l:'Great Weapon Fighting',d:'1s and 2s on damage dice count as 3.',def:1});
   if(R.has(pc,/Savage Attacker/i))out.push({k:'savage',l:'Savage Attacker',d:'Once per turn: roll the weapon damage twice, keep the higher.',def:!once.savage,dis:!!once.savage});
   if(R.has(pc,/Stunning Strike/i)&&(w.unarmed||w.monk||w.kind))out.push({k:'stun',l:'Stunning Strike (1 Focus)',d:'On a hit: CON save or Stunned until the start of your next turn. On a success: speed halved and the next attack against it has Advantage.',dis:!!once.stun});
-  if(a.flurry&&a.flurry!=='ma'&&R.has(pc,/Open Hand/i)){out.push({k:'addle',l:'Open Hand: Addle',d:'It can’t make opportunity attacks until its next turn.',grp:'oh'},{k:'ohpush',l:'Open Hand: Push 15 ft',d:'STR save or pushed up to 15 ft.',grp:'oh'},{k:'topple',l:'Open Hand: Topple',d:'DEX save or Prone.',grp:'oh'})}
-  if(R.has(pc,/^Grappler/i)&&w.unarmed)out.push({k:'grab',l:'Punch and Grab (Grappler)',d:'Once per turn: the hit also grapples (STR or DEX save against your grapple DC).',dis:!!once.grab});
+  if(a.flurry&&a.flurry!=='ma'&&R.has(pc,/Open Hand/i)&&(a.umode||'dmg')==='dmg'||a.flurry&&a.flurry!=='ma'&&R.has(pc,/Open Hand/i)){out.push({k:'addle',l:'Open Hand: Addle',d:'It can’t make opportunity attacks until its next turn.',grp:'oh'},{k:'ohpush',l:'Open Hand: Push 15 ft',d:'STR save or pushed up to 15 ft.',grp:'oh'},{k:'topple',l:'Open Hand: Topple',d:'DEX save or Prone.',grp:'oh'})}
+  if(R.has(pc,/Stunning Strike/i)&&w.unarmed){const fl=usesLeft(pc,/^Focus Points/i);const o=out.find(x=>x.k==='stun');if(o){o.l=`Stunning Strike (1 Focus${fl!=null?', '+fl+' left':''})`;o.dis=o.dis||fl===0}}
+  if(R.has(pc,/^Grappler/i)&&w.unarmed&&(a.umode||'dmg')==='dmg')out.push({k:'grab',l:'Punch and Grab (Grappler)',d:'Once per turn: the hit also grapples (STR or DEX save against your grapple DC).',dis:!!once.grab});
   if(R.has(pc,/Psychic Blades/i)&&!w.unarmed)out.push({k:'blades',l:'Psychic Blades (Bardic Inspiration)',d:'On a hit: extra psychic damage.',dis:!!once.blades});
   if(R.has(pc,/Superiority Dice/i)){['trip','disarm','goad','maneuver','precision'].forEach(m=>{const L={trip:'Trip Attack',disarm:'Disarming Attack',goad:'Goading Attack',maneuver:'Maneuvering Attack',precision:'Precision Attack'}[m];
     const D={trip:'+1d10 damage; STR save or Prone.',disarm:'+1d10 damage; STR save or drops an item.',goad:'+1d10 damage; WIS save or Disadvantage attacking others.',maneuver:'+1d10 damage; an ally can move half speed without opportunity attacks.',precision:'Add 1d10 to the attack roll.'}[m];
@@ -489,13 +525,15 @@ async function rollAttack(){const a=act0;const t=a.tg[0];const pc=pcOf(a.who)&&!
     await K.pMove(a.who,{x:a.path.x,z:a.path.z,face,fly:a.path.fly,cost:a.path.cost});a.path=null}
   const dist=gapFt(a.who,t);const cnt=atkCount();
   if(a.type==='repulse'){const p=pushCells(a.who,t,3);await act({who:a.who,label:`${nameOf(a.who)}’s Repulsion Shield throws ${nameOf(t)} back${p?' 15 ft':''}`,pos:p?[{id:t,...p}]:[],use:['reaction'],anim:[{k:'burst',to:[center(t)],col:'#80a0d0'}]});act0=null;preview3d();K.panel();return}
-  if(a.type==='grapple'||a.type==='shove'){const dc=8+R.profOf(pc)+R.abMod(pc,'str');const tt=+((K.el.querySelector('#tx-typed')||{}).value||0);
+  const gmode=a.type==='grapple'||a.type==='shove'?a.type:a.w&&a.w.unarmed&&a.umode&&a.umode!=='dmg'?a.umode:null;
+  if(gmode){const dc=gsDC(pc);const tt=+((K.el.querySelector('#tx-typed')||{}).value||0);
     const ab=saveBonus(t,'str')>=saveBonus(t,'dex')?'str':'dex';const r=saveRoll(t,ab,dc,tt);const ok=!r.ok;let fx={add:[]},pos=[];
-    if(ok&&a.type==='grapple')fx.add.push({id:'g'+rid(),kind:'cond',on:t,k:'grappled',src:a.who,dc,label:`Grappled (DC ${dc})`});
-    if(ok&&a.type==='shove'){if(a.opt==='prone')fx.add.push({id:'p'+rid(),kind:'cond',on:t,k:'prone',src:a.who});else{const p=pushCells(a.who,t,1);if(p)pos.push({id:t,...p})}}
-    cnt.n++;const first=cnt.n===1;
-    await act({who:a.who,label:`${nameOf(a.who)} tries to ${a.type} ${nameOf(t)}: ${nameOf(t)} rolls ${r.total} vs DC ${dc}, ${ok?(a.type==='grapple'?'Grappled':a.opt==='prone'?'knocked Prone':'pushed 5 ft'):'resists'}`,fx,pos,use:first&&K.inCombat()?['action']:[],roll:rollRec(t,r,'save',dc,a.type==='grapple'?'Grapple':'Shove'),anim:[{k:'swing',from:center(a.who),to:[center(t)],col:'#d8a040',hit:ok}]});
-    act0=null;preview3d();K.panel();return}
+    if(ok&&gmode==='grapple')fx.add.push({id:'g'+rid(),kind:'cond',on:t,k:'grappled',src:a.who,dc,label:`Grappled (DC ${dc})`});
+    if(ok&&gmode==='shove'){if(a.opt==='prone')fx.add.push({id:'p'+rid(),kind:'cond',on:t,k:'prone',src:a.who});else{const p=pushCells(a.who,t,1);if(p)pos.push({id:t,...p})}}
+    const use=await countStrike(a);if(use===false)return;
+    if(ok&&a.flurry&&a.flurry!=='ma'&&a.riders){const ohr=ohRider(a,t,pc);fx.add.push(...ohr.add);pos.push(...ohr.pos)}
+    const okA=await act({who:a.who,label:`${nameOf(a.who)} tries to ${gmode} ${nameOf(t)}: ${nameOf(t)} rolls ${r.total} vs DC ${dc}, ${ok?(gmode==='grapple'?'Grappled':a.opt==='prone'?'knocked Prone':'pushed 5 ft'):'resists'}`,fx,pos,use,roll:rollRec(t,r,'save',dc,gmode==='grapple'?'Grapple':'Shove'),anim:[{k:'swing',from:center(a.who),to:[center(t)],col:'#d8a040',hit:ok}]});
+    nextStrike(a,okA);return}
   if(marks(t).has('sanctuary')&&!a.sanctOk){const sf=Object.values(fxAll()).find(f=>f.on===t&&f.k==='sanctuary')||{};const sv=saveRoll(a.who,'wis',sf.dc||13);if(!sv.ok){H().toast(`Sanctuary: ${nameOf(a.who)} rolls ${sv.total} and can’t bring themselves to attack ${nameOf(t)}. Pick another target.`,true);act0.step='aim';act0.tg=[];K.panel();return}a.sanctOk=1}
   const mode=a.adv||'';const ac=acOf(t);let bonus=w.hit+exPen(a.who);
   if(a.riders&&a.riders.bm_precision)bonus+=K.rollValues([{t:'d10',n:1}])[0].v;
@@ -507,7 +545,7 @@ async function rollAttack(){const a=act0;const t=a.tg[0];const pc=pcOf(a.who)&&!
   if(hit)a.res.dmg=rollWeaponDamage(a);else if(a.riders&&a.riders.mastery&&w.mastery==='graze'){const m=pc?R.abMod(pc,w.ability||'str'):0;a.res.dmg={parts:[{t:w.type,v:Math.max(0,m)}],dice:[],graze:1}}
   a.step='result';K.panel()}
 function rollWeaponDamage(a){const w=a.w,pc=pcOf(a.who)&&!foeOf(a.who)?pcOf(a.who):null,rd=a.riders||{};const crit=a.res.crit;
-  let list=[];if(w.dice)list.push([w.dice,w.trueStrike?'radiant':w.type]);
+  let list=[];if(w.dice)list.push([w.dice,w.trueStrike?'radiant':w.unarmed&&a.utype?a.utype:w.type]);
   if(w.trueStrike){const lvl=pc?R.levelOf(pc):11;list.push([R.scaleCantrip('1d6',lvl),'radiant'])}
   if(rd.blades){const e=R.entry(pc,/Psychic Blades/i);const m=e&&(e.fx||[]).map(f=>f.v).join(' ').match(/(\d+d\d+)/);list.push([m?m[1]:'3d6','psychic'])}
   if(rd.wolftooth)list.push(['4d6','poison']);
@@ -515,7 +553,7 @@ function rollWeaponDamage(a){const w=a.w,pc=pcOf(a.who)&&!foeOf(a.who)?pcOf(a.wh
   if(w.mon&&w.mon.dmg2)list.push([w.mon.dmg2,w.mon.type2||w.type]);
   if(marks(a.who).has('enlarged'))list.push(['1d4',w.type]);
   const d=rollDamage(list,{crit,gwf:rd.gwf,savage:rd.savage,bonus:w.dmgBonus||0,bonusType:list[0]?list[0][1]:w.type});
-  if(!w.dice&&!list.length)d.parts=[{t:w.type,v:Math.max(1,w.dmgBonus||1)}];
+  if(!w.dice&&!list.length)d.parts=[{t:w.unarmed&&a.utype?a.utype:w.type,v:Math.max(1,w.dmgBonus||1)}];
   if(marks(a.who).has('reduced')||marks(a.who).has('enfeebled')){const s=K.rollValues([{t:'d'+(marks(a.who).has('enfeebled')?8:4),n:1}])[0].v;d.parts[0].v=Math.max(0,d.parts[0].v-s);d.minus=s}
   return d}
 function resultHTML(a){const r=a.res;if(!r)return '';
@@ -543,11 +581,10 @@ async function applyAttack(){const a=act0,r=a.res,t=a.tg[0],w=a.w,pc=pcOf(a.who)
       if(m==='push'&&bigOf(t)<=2){const p=pushCells(a.who,t,2);if(p){pos.push({id:t,...p});fxr.push('pushed 10 ft')}}
       if(m==='sap')add.push({id:'m'+rid(),kind:'mark',on:t,k:'sapped',src:a.who,r0:round(),turnOf:a.who});if(m==='slow')add.push({id:'m'+rid(),kind:'mark',on:t,k:'slowed',src:a.who,r0:round(),v:10,turnOf:a.who});
       if(m==='vex')add.push({id:'m'+rid(),kind:'mark',on:t,k:'vexed',src:a.who,r0:round(),turnOf:a.who})}
+    if(rd.stun&&pc&&!(await spendUse(pc,/^Focus Points/i,1,'Focus Points')))rd.stun=false;
     if(rd.stun){cnt.once.stun=1;const dc=pc&&pc.dc?+pc.dc:15;const s=sv('con',dc);if(!s.ok){add.push({id:'s'+rid(),kind:'cond',on:t,k:'stunned',src:a.who,r0:round(),dur:1,spell:'Stunning Strike'});fxr.push('Stunned')}else{add.push({id:'m'+rid(),kind:'mark',on:t,k:'advnext',src:a.who,r0:round(),turnOf:a.who});fxr.push('resists the stun (speed halved)')}}
-    if(rd.ohpush){const s=sv('str',pc&&pc.dc?+pc.dc:15);if(!s.ok){const p=pushCells(a.who,t,3);if(p){pos.push({id:t,...p});fxr.push('pushed 15 ft')}}}
-    if(rd.topple){const s=sv('dex',pc&&pc.dc?+pc.dc:15);if(!s.ok){add.push({id:'p'+rid(),kind:'cond',on:t,k:'prone',src:a.who});fxr.push('Prone')}}
-    if(rd.grab&&pc){cnt.once.grab=1;const gdc=8+R.profOf(pc)+R.abMod(pc,'str');const ab=saveBonus(t,'str')>=saveBonus(t,'dex')?'str':'dex';const s=sv(ab,gdc);if(!s.ok&&bigOf(t)<=bigOf(a.who)+1){add.push({id:'g'+rid(),kind:'cond',on:t,k:'grappled',src:a.who,dc:gdc,label:`Grappled (DC ${gdc})`});fxr.push('Grappled')}else fxr.push('slips the grab')}
-    if(rd.addle)add.push({id:'m'+rid(),kind:'mark',on:t,k:'disnext',label:'Addled',src:a.who,r0:round(),turnOf:a.who});
+    if(a.flurry&&a.flurry!=='ma'){const ohr=ohRider(a,t,pc);add.push(...ohr.add);pos.push(...ohr.pos);fxr.push(...ohr.txt)}
+    if(rd.grab&&pc){cnt.once.grab=1;const gdc=gsDC(pc);const ab=saveBonus(t,'str')>=saveBonus(t,'dex')?'str':'dex';const s=sv(ab,gdc);if(!s.ok&&bigOf(t)<=bigOf(a.who)+1){add.push({id:'g'+rid(),kind:'cond',on:t,k:'grappled',src:a.who,dc:gdc,label:`Grappled (DC ${gdc})`});fxr.push('Grappled')}else fxr.push('slips the grab')}
     if(rd.bm_trip&&bigOf(t)<=2){const s=sv('str',pc&&pc.dc?+pc.dc:16);if(!s.ok){add.push({id:'p'+rid(),kind:'cond',on:t,k:'prone',src:a.who});fxr.push('tripped Prone')}}
     if(rd.bm_goad){const s=sv('wis',pc&&pc.dc?+pc.dc:16);if(!s.ok){add.push({id:'m'+rid(),kind:'mark',on:t,k:'goaded',src:a.who,r0:round(),turnOf:a.who});fxr.push('Goaded')}}
     if(rd.sentinel)add.push({id:'m'+rid(),kind:'mark',on:t,k:'speed0',src:a.who,r0:round(),turnOf:a.who});
@@ -566,14 +603,24 @@ async function applyAttack(){const a=act0,r=a.res,t=a.tg[0],w=a.w,pc=pcOf(a.who)
   if(marks(t).has('advnext'))fxOn(t).filter(([,f])=>f.k==='advnext').forEach(([k])=>del.push(k));
   if(conds(a.who).has('invisible'))fxOn(a.who).filter(([,f])=>f.k==='invisible').forEach(([k])=>del.push(k));
   if(a.trueStrike||a.spell){}
-  let use=[];if(K.inCombat()){if(a.opp)use=['reaction'];else if(a.flurry){if(cnt.flurry===undefined){use=['bonus']}cnt.flurry=(cnt.flurry||0)+1}else{cnt.n++;if(cnt.n===1)use=['action']}}
+  const use=await countStrike(a);if(use===false)return;
   if(fxr.length)txt+=` (${fxr.join(', ')})`;
   const kind=w.ranged||(!w.reach&&w.range)?(/bow|crossbow/i.test(w.name)?'arrow':'throw'):'swing';
+  if(r.hit&&hp[0]&&hp[0].dmg>0&&pcOf(t)&&!foeOf(t))add.push({id:'h'+rid(),kind:'hit',on:t,src:a.who,dmg:hp[0].dmg,types:r.dmg.parts.map(p=>p.t),r0:round(),label:w.name});
   const ok=await act({who:a.who,label:txt,hp,fx:{add:add.concat(concChecks(hp)),del},pos,use,roll:dmgRoll(r,t,w,a),anim:[{k:kind,from:center(a.who),to:[center(t)],col:a.col||'#d8d8d8',hit:r.hit,n:hp[0]?hp[0].dmg:0,crit:r.crit}]});
-  const nextW=a.w,who=a.who,fl=a.flurry,opp=a.opp;act0=null;preview3d();
-  // straight on to the next attack if there are some left
-  if(ok&&K.inCombat()&&!opp&&(fl?(cnt.flurry<flurryMax(who,fl)):cnt.n<atkMax(who))){startAttack(who,nextW);act0.flurry=fl;act0.title=`${nextW.name}: next attack (${fl?cnt.flurry+1:cnt.n+1} of ${fl?flurryMax(who,fl):atkMax(who)}), or Cancel`}
+  nextStrike(a,ok)}
+async function countStrike(a){const cnt=atkCount();const pc=pcOf(a.who);if(!K.inCombat())return [];if(a.opp)return ['reaction'];
+  if(a.flurry){if(cnt.flurry===undefined){if(a.flurry!=='ma'&&pc&&!(await spendUse(pc,/^Focus Points/i,1,'Focus Points')))return false;cnt.flurry=1;cnt.bonusBy=a.flurry==='ma'?'martial':'flurry';return ['bonus']}cnt.flurry++;return []}
+  cnt.n++;return cnt.n===1?['action']:[]}
+function nextStrike(a,ok){const cnt=atkCount();const nextW=a.w,who=a.who,fl=a.flurry,opp=a.opp;act0=null;preview3d();
+  if(ok&&K.inCombat()&&!opp&&(fl?(cnt.flurry<flurryMax(who,fl)):cnt.n<atkMax(who))){startAttack(who,nextW);act0.flurry=fl;act0.utype=a.utype;act0.title=`${fl==='ma'?'Martial Arts':fl?'Flurry of Blows':nextW.name}: next strike (${fl?cnt.flurry+1:cnt.n+1} of ${fl?flurryMax(who,fl):atkMax(who)}), or Cancel`}
   K.panel()}
+// Open Hand Technique: one of Addle, Push or Topple on a Flurry hit
+function ohRider(a,t,pc){const rd=a.riders||{};const add=[],pos=[],txt=[];const dc=pc?R.spellDC(pc)||monkDC(pc):15;
+  if(rd.addle){add.push({id:'m'+rid(),kind:'mark',on:t,k:'disnext',label:'Addled: no opportunity attacks',src:a.who,r0:round(),turnOf:t});txt.push('Addled')}
+  if(rd.ohpush){const s=saveRoll(t,'str',dc);if(!s.ok){const p=pushCells(a.who,t,3);if(p){pos.push({id:t,...p});txt.push('pushed 15 ft')}}else txt.push('holds its ground')}
+  if(rd.topple){const s=saveRoll(t,'dex',dc);if(!s.ok){add.push({id:'p'+rid(),kind:'cond',on:t,k:'prone',src:a.who});txt.push('Prone')}else txt.push('stays up')}
+  return {add,pos,txt}}
 const flurryMax=(id,a)=>{if(a==='ma')return 1;const pc=pcOf(id);return pc&&R.levelOf(pc)>=10?3:2};
 // push a creature straight away from the attacker, stopping at anything solid
 function pushCells(from,t,n){const a=center(from),b=center(t),p=posOf(t);if(!a||!b||!p)return null;let dx=Math.sign(Math.round(b.x-a.x)),dz=Math.sign(Math.round(b.z-a.z));if(!dx&&!dz)dx=1;
@@ -667,6 +714,8 @@ async function applySpell(){const a=act0,s=a.sp,r=a.res,pc=pcOf(a.who);const L=a
 async function castNow(who,s,L,tg){const pc=pcOf(who);await act({who,label:`${nameOf(who)} casts ${s.n}`,slot:s.l>0&&pc?{lvl:L,d:1}:undefined,use:K.inCombat()?[s.t==='BA'?'bonus':'action']:[],anim:[{k:'buff',to:[center(who)],col:s.col||'#c0a0ff'}]})}
 
 /* ======================= quick actions (More menu) ======================= */
+// Step of the Wind's Dash: the server's own Dash (doubles movement), even after the Action was used
+async function windDash(who){try{if(K.isDM())await H().rpc('dm_board',{pin:H().pin(),bid:K.BID(),op:'use',a:{id:who,what:'dash',on:true}});else await H().rpc('p_board',{bid:K.BID(),actor:K.myId(),op:'use',a:{what:'dash',on:true}})}catch(e){}await K.poll(true)}
 async function more(k,who){const pc=pcOf(who);const rd=round();const mk=(kk,o={})=>({id:'m'+rid(),kind:'mark',on:who,k:kk,src:who,r0:rd,...o});const C=K.inCombat();
   const useE=(re)=>{const e=R.entry(pc,re);return e};
   switch(k){
@@ -680,12 +729,19 @@ async function more(k,who){const pc=pcOf(who);const rd=round();const mk=(kk,o={}
       const r=d20('');const tot=r.kept+ab;const ok=tot>=dc;const del=ok?fxOn(who).filter(([,x])=>(x.k==='grappled'||x.k==='restrained'||x.k==='bleeding')&&x.src===g[1].src).map(([k])=>k):[];
       return act({who,label:`${nameOf(who)} tries to escape: ${tot} vs DC ${dc}, ${ok?'free':'still held'}`,fx:{del},use:C?['action']:[]})}
     case 'opp':{const ws=weaponList(who).filter(w=>w.reach);if(!ws.length)return;startAttack(who,ws[0]);act0.opp=1;act0.title='Opportunity attack: pick the target';return}
-    case 'secondwind':{const lv=R.levelOf(pc);const v=K.rollValues([{t:'d10',n:1}])[0].v+lv;return act({who,label:`${nameOf(who)} uses Second Wind and heals ${v}`,hp:[{id:who,heal:v}],use:C?['bonus']:[],anim:[{k:'healn',to:[center(who)],n:v}]})}
+    case 'secondwind':{atkCount().bonusBy='secondwind';const lv=R.levelOf(pc);const v=K.rollValues([{t:'d10',n:1}])[0].v+lv;return act({who,label:`${nameOf(who)} uses Second Wind and heals ${v}`,hp:[{id:who,heal:v}],use:C?['bonus']:[],anim:[{k:'healn',to:[center(who)],n:v}]})}
     case 'surge':{atkCount().n=0;return act({who,label:`${nameOf(who)} uses Action Surge`,anim:[{k:'buff',to:[center(who)],col:'#ffd040'}]}).then(()=>K.pOp('use',{id:who,what:'action',on:false}))}
     case 'adrenaline':{const pb=R.profOf(pc);return act({who,label:`${nameOf(who)} uses Adrenaline Rush (Dash, ${pb} temp HP)`,hp:[{id:who,thp:pb}]}).then(()=>K.pOp('use',{id:who,what:'dash',on:true}))}
-    case 'patient':{const v=K.rollValues([{t:'d8',n:2}]).reduce((a,x)=>a+x.v,0);return act({who,label:`${nameOf(who)}: Patient Defense (Dodge, Disengage, ${v} temp HP)`,hp:[{id:who,thp:v}],fx:{add:[mk('dodging',{turnOf:who})]},use:C?['bonus']:[]})}
-    case 'wind':return act({who,label:`${nameOf(who)}: Step of the Wind (Dash and Disengage)`,use:C?['bonus']:[]}).then(()=>K.pOp('use',{id:who,what:'dash',on:true}));
-    case 'wholeness':{const v=K.rollValues([{t:'d8',n:1}])[0].v+R.abMod(pc,'wis');return act({who,label:`${nameOf(who)}: Wholeness of Body heals ${v}`,hp:[{id:who,heal:v}],use:C?['bonus']:[],anim:[{k:'healn',to:[center(who)],n:v}]})}
+    case 'patient':atkCount().bonusBy='patient';return act({who,label:`${nameOf(who)}: Patient Defense (Disengage)`,fx:{add:[mk('disengaged',{label:'Disengaged',turnOf:who})]},use:C?['bonus']:[]});
+    case 'patientf':{if(!(await spendUse(pc,/^Focus Points/i,1,'Focus Points')))return;atkCount().bonusBy='patient';const heighten=(pc.entries||[]).some(e=>/Patient Defense \(Heightened\)/i.test(e.name))||/Patient Defense \(Heightened\)/i.test(JSON.stringify((pc.dnd||{}).acts||[]));const die=(String(pc.atkNote||'').match(/^1(d\d+)/)||[])[1]||'d8';
+      const v=heighten?K.rollValues([{t:die,n:2}]).reduce((a,x)=>a+x.v,0):0;return act({who,label:`${nameOf(who)}: Patient Defense with Focus (Disengage and Dodge${v?`, ${v} temp HP`:''})`,hp:v?[{id:who,thp:v}]:[],fx:{add:[mk('dodging',{turnOf:who}),mk('disengaged',{label:'Disengaged',turnOf:who})]},use:C?['bonus']:[],anim:[{k:'buff',to:[center(who)],col:'#3aa5a0'}]})}
+    case 'wind':atkCount().bonusBy='wind';return act({who,label:`${nameOf(who)}: Step of the Wind (Dash)`,use:C?['bonus']:[]}).then(()=>windDash(who));
+    case 'windf':{if(!(await spendUse(pc,/^Focus Points/i,1,'Focus Points')))return;atkCount().bonusBy='wind';return act({who,label:`${nameOf(who)}: Step of the Wind with Focus (Dash, Disengage, double jump)`,fx:{add:[mk('disengaged',{label:'Disengaged',turnOf:who})]},use:C?['bonus']:[]}).then(()=>windDash(who))}
+    case 'fleet':{atkCount().once.fleet=1;const f=confirm('Step of the Wind (Fleet Step). Spend 1 Focus to Disengage too? OK = with Focus, Cancel = Dash only');if(f&&!(await spendUse(pc,/^Focus Points/i,1,'Focus Points')))return;
+      return act({who,label:`${nameOf(who)}: Fleet Step into Step of the Wind (Dash${f?', Disengage':''})`,fx:{add:f?[mk('disengaged',{label:'Disengaged',turnOf:who})]:[]}}).then(()=>windDash(who))}
+    case 'uncanny':{const die=(String(pc.atkNote||'').match(/^1(d\d+)/)||[])[1]||'d8';const v=K.rollValues([{t:die,n:1}])[0].v+R.levelOf(pc);const fe=useEntry(pc,/^Focus Points/i);if(fe)await setUse(pc,/^Focus Points/i,+fe.uses);await spendUse(pc,/Uncanny Metabolism/i,1);
+      return act({who,label:`${nameOf(who)}: Uncanny Metabolism (all Focus back, heals ${v})`,hp:[{id:who,heal:v}],anim:[{k:'healn',to:[center(who)],n:v}]})}
+    case 'wholeness':{if(!(await spendUse(pc,/Wholeness of Body/i,1)))return;atkCount().bonusBy='wholeness';const die=(String(pc.atkNote||'').match(/^1(d\d+)/)||[])[1]||'d8';const v=K.rollValues([{t:die,n:1}])[0].v+R.abMod(pc,'wis');return act({who,label:`${nameOf(who)}: Wholeness of Body heals ${v}`,hp:[{id:who,heal:v}],use:C?['bonus']:[],anim:[{k:'healn',to:[center(who)],n:v}]})}
     case 'inspire':{act0={type:'spell',who,sp:{n:'Bardic Inspiration',l:0,r:60,t:'BA',tg:{n:1,side:'ally'},mark:{k:'inspired',dur:600},anim:'buff',col:'#f0a0d0'},slot:0,title:'Bardic Inspiration: pick an ally',step:'aim',tg:[],tgN:1,col:'#f0a0d0'};K.panel();return}
     case 'innate':return act({who,label:`${nameOf(who)} uses Innate Sorcery`,fx:{add:[mk('innate',{label:'Innate Sorcery',dur:10})]},use:C?['bonus']:[],anim:[{k:'buff',to:[center(who)],col:'#d07aff'}]});
     case 'dflight':return act({who,label:`${nameOf(who)} spreads spectral wings`,fx:{add:[mk('flying',{dur:100})]},use:C?['bonus']:[],anim:[{k:'buff',to:[center(who)],col:'#ffb04a'}]});
@@ -970,6 +1026,8 @@ function ui(a,b,ev){if(!a.startsWith('x-'))return false;const who=actor();
     case 'x-back':if(act0){act0.step='aim';act0.tg=act0.sp&&act0.sp.area?[]:act0.tg;act0.area=null;act0.dest=null;K.panel();preview3d()}break;
     case 'x-untg':if(act0){act0.tg.splice(+b.dataset.i,1);K.panel();preview3d()}break;
     case 'x-go':if(act0&&act0.tg.length){if(act0.sp&&act0.sp.tg&&act0.sp.tg.rep&&act0.tg.length<act0.tgN){const base=[...new Set(act0.tg)];let i=0;while(act0.tg.length<act0.tgN)act0.tg.push(base[i++%base.length])}goConfirm()}break;
+    case 'x-umode':if(act0){act0.umode=b.dataset.v;K.panel()}break;
+    case 'x-utype':if(act0){act0.utype=b.dataset.v;K.panel()}break;
     case 'x-adv':if(act0){act0.adv=b.dataset.v;K.panel()}break;
     case 'x-opt':if(act0){act0.opt=b.dataset.v;K.panel()}break;
     case 'x-rider':if(act0){act0.riders=act0.riders||{};if(['addle','ohpush','topple'].includes(b.dataset.v)&&b.checked)['addle','ohpush','topple'].forEach(k=>act0.riders[k]=false);act0.riders[b.dataset.v]=b.checked;if(b.dataset.v==='firearm'&&!b.checked)act0.riders.firearm=false;K.panel()}return true;
@@ -1044,7 +1102,7 @@ const STARTERS=[
  {name:'Bandit Captain',look:'humanoid',col:'#5a2a2a',size:'M',cr:'2',ac:15,hp:52,hd:'8d8+16',speed:30,scores:{str:15,dex:16,con:14,int:14,wis:11,cha:14},saves:{str:4,dex:5,wis:2},traits:'Multiattack: two attacks. Parry (reaction): +2 AC against one melee attack.',atks:[{n:'Scimitar',kind:'melee',hit:5,dmg:'1d6+3',type:'slashing',reach:5,multi:2},{n:'Pistol',kind:'ranged',hit:5,dmg:'1d10+3',type:'piercing',range:'30/90'}]},
  {name:'Dire Wolf',look:'beast',col:'#4e4840',size:'L',cr:'1',ac:14,hp:22,hd:'3d10+6',speed:50,scores:{str:17,dex:15,con:15,int:3,wis:12,cha:7},traits:'Pack Tactics: Advantage on an attack if an ally is within 5 ft of the target.',atks:[{n:'Bite',kind:'melee',hit:5,dmg:'1d10+3',type:'piercing',reach:5,rider:'prone',note:'If the target is Large or smaller, it has the Prone condition.'}]}];
 let lootFor=null,lootFound=[];
-function invBonus(c){const sk=(c.dnd&&c.dnd.skills)||{};const k=Object.keys(sk).find(x=>/invest/i.test(x));if(k){const v=sk[k];return typeof v==='object'?+(v.mod??v.bonus??v.v??0):+v}return R.abMod(c,'int')}
+function invBonus(c){const sk=(c.dnd&&c.dnd.skills)||{};const k=Object.keys(sk).find(x=>/invest/i.test(x));const p=k?(typeof sk[k]==='object'?+(sk[k].prof??0):+sk[k]||0):0;const half=c.dnd&&c.dnd.half&&!p?Math.floor(R.profOf(c)/2):0;return R.abMod(c,'int')+p*R.profOf(c)+half}
 function lootHTML(){const id=lootFor;const f=foeOf(id);if(!f){lootFor=null;return ''}const me=K.myId();const c=pcOf(me);const found=((B().loot||{})[id]||[]);const tried=((B().searched||{})[id]||{})[me];
   return `<div class="tx-actcard" style="--ac:#8a6a2a"><div class="tt-row" style="justify-content:space-between"><b>${esc(f.name)}</b><button class="btn sm" data-tt="x-lootx">Close</button></div>
     ${K.isDM()?'<span class="sub">Players click a fallen monster to search it. What they find shows here.</span>':`<span>Search the body: Investigation ${sg(c?invBonus(c):0)}${tried!=null?` (you rolled ${tried} last time)`:''}.</span>
