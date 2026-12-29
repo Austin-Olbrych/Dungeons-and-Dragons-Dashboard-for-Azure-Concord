@@ -136,6 +136,9 @@ const SPELLS=[
   S('Speak with Dead',{l:3,r:10,util:1}),S('Water Breathing',{l:3,r:30,util:1}),
   S('Tiny Servant',{l:3,r:5,tok:{n:'Tiny Servant',dur:480,shape:'servant'},anim:'buff',col:'#a08060',util:1}),
   S('Water Walk',{l:3,r:30,tg:{n:10,side:'ally'},mark:{k:'waterwalk',dur:600},anim:'buff',col:'#6ab0d8',note:'They can stand on the river.'}),
+  S('Fog Cloud',{l:1,r:120,c:1,area:{t:'sphere',s:20},zone:{n:'Fog Cloud',dur:600,obscure:1},anim:'cloud',col:'#c8d0d8',util:1,note:'20-ft-radius sphere of fog: heavily obscured.'}),
+  S('Darkness',{l:2,r:60,c:1,area:{t:'sphere',s:15},zone:{n:'Darkness',dur:100,obscure:1},anim:'cloud',col:'#14121e',util:1,note:'Magical darkness, 15-ft radius: darkvision can’t see through it.'}),
+  S('Silence',{l:2,r:120,c:1,area:{t:'sphere',s:20},zone:{n:'Silence',dur:100,silence:1},anim:'cloud',col:'#8aa0c0',util:1,note:'20-ft radius: no sound. Creatures inside are Deafened and immune to thunder damage; no spells with a Verbal component.'}),
   S('Stinking Cloud',{l:3,r:90,c:1,area:{t:'sphere',s:20},zone:{n:'Stinking Cloud',dur:10,obscure:1,start:{save:'con',mark:'poisoned1',note:'Poisoned this turn: no action or Bonus Action.'}},anim:'cloud',col:'#a0c040'}),
   S('Vampiric Touch',{l:3,r:5,c:1,atk:'m',tg:{n:1,side:'foe'},dmg:[['3d6','necrotic']],up:[['1d6','necrotic']],drain:.5,selfMark:{k:'vampiric',dur:10},anim:'touch',col:'#7a2a4a'}),
   // 4th

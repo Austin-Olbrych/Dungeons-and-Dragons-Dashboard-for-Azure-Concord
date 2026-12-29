@@ -57,7 +57,7 @@ function acOf(id){const pc=pcOf(id),m=marks(id);let ac;if(pc&&!foeOf(id)){ac=+pc
   if(pc&&!foeOf(id)&&(pc.entries||[]).some(e=>/Twin King/i.test(e.name)&&e.active!==false)&&circle())ac+=1;
   if(m.has('hasted'))ac+=2;if(m.has('barkskin'))ac=Math.max(ac,17);if(m.has('magearmor')&&pc)ac=Math.max(ac,13+R.abMod(pc,'dex'));return ac}
 // damage the creature shrugs off: from the site's gear and features, or the DM's monster stats
-function defenses(id){const out={res:new Set(),imm:new Set(),vul:new Set(),reduce:0,notes:[]};const pc=pcOf(id);
+function defenses(id){const out={res:new Set(),imm:new Set(),vul:new Set(),reduce:0,notes:[]};const pc=pcOf(id);if(Object.values(fxAll()).some(f=>f.kind==='zone'&&f.silence&&inZone(f,id))){out.imm.add('thunder');out.notes.push('inside Silence')}
   if(pc&&!foeOf(id)){(pc.entries||[]).forEach(e=>{if(e.active===false&&(e.kind||'item')==='item')return;(e.fx||[]).forEach(f=>{
       if(f.w==='damage'&&f.t==='resist'){const txt=(e.name+' '+(e.desc||'')+' '+(f.n||'')).toLowerCase();let found=DT.filter(t=>txt.includes(t));
         if(!found.length&&/chthonic/.test(txt))found=['necrotic'];if(!found.length&&/dwarven resilience/.test(txt))found=['poison'];found.forEach(t=>out.res.add(t));if(found.length)out.notes.push(e.name)}
@@ -93,6 +93,8 @@ function advFor(att,tgt,o={}){const adv=[],dis=[];const ca=conds(att),ma=marks(a
   const f=foeOf(att);if(f&&/pack tactics/i.test(R.monOf(f).traits||'')){const ally=Object.keys(K.minis).some(x=>x!==att&&sideOf(x)===sideOf(att)&&!incap(x)&&gapFt(x,tgt)<=5);if(ally)adv.push('Pack Tactics')}
   const pc=pcOf(att);if(pc&&R.has(pc,/^Grappler/i)){const g=Object.values(fxAll()).some(x=>x.kind==='cond'&&x.k==='grappled'&&x.on===tgt&&x.src===att);if(g)adv.push('Grappler')}
   if(pc&&o.spell&&marks(att).has('innate'))adv.push('Innate Sorcery');
+  if(!ca.has('blinded')&&!ct.has('invisible')&&!sees(att,tgt))dis.push('can’t see the target');
+  if(!ct.has('blinded')&&!ca.has('invisible')&&!sees(tgt,att))adv.push('the target can’t see you');
   return {adv,dis,mode:adv.length&&!dis.length?'adv':dis.length&&!adv.length?'dis':''}}
 const autoCrit=(tgt,dist)=>{const c=conds(tgt);return dist<=5&&(c.has('paralyzed')||c.has('unconscious'))};
 
@@ -203,7 +205,7 @@ function castMenu(a,cat){const pc=pcOf(a);if(!pc)return '';const list=R.spellsOf
   const free=l=>{const tot=R.slotsOf(pc),u=pc.slotUsed||{};for(let i=l;i<=tot.length;i++)if((tot[i-1]||0)-(+u[i]||0)>0)return true;return false};
   return `<div class="tx-menu">${slotPips(pc)}<span class="sub">Spell attack ${sg(R.spellAtk(pc))} · save DC ${R.spellDC(pc)}. Concentration spells end any you’re holding.</span>
     ${lv.map(l=>`<div class="tx-lv"><b>${l?`Level ${l}`:'Cantrips'}</b>${list.filter(x=>x.sheet.l===l).map(x=>{const r=x.rule;const noslot=l>0&&!free(l);
-      return `<button class="tx-sp${r&&r.util?' util':''}${noslot?' dim':''}" data-tt="x-cast" data-v="${esc(x.sheet.n)}" title="${esc(r?(r.note||''):'Not in the rules list yet: it will be logged as cast')}">${esc(x.sheet.n)}${x.sheet.c||(r&&r.c)?'<i>C</i>':''}${r&&r.t==='BA'?'<i>BA</i>':''}</button>`}).join('')}</div>`).join('')}</div>`}
+      const vBlock=silenced(a)&&needsV(x.sheet.n)&&!subtleOK(pc);return `<button class="tx-sp${r&&r.util?' util':''}${noslot||vBlock?' dim':''}" data-tt="x-cast" data-v="${esc(x.sheet.n)}"${vBlock?' disabled':''} title="${esc(vBlock?'Needs a Verbal component: can’t be cast while '+silenced(a)+'.':r?(r.note||''):'Not in the rules list yet: it will be logged as cast')}">${esc(x.sheet.n)}${x.sheet.c||(r&&r.c)?'<i>C</i>':''}${r&&r.t==='BA'?'<i>BA</i>':''}</button>`}).join('')}</div>`).join('')}</div>`}
 function moreMenu(a){const pc=pcOf(a)&&!foeOf(a)?pcOf(a):null;const b=[];
   const btn=(k,l,t)=>{const o=`<button class="tx-w" data-tt="x-more" data-v="${k}"><b>${l}</b><span>${t}</span></button>`;moreItems.push({k,l,t});return o};moreItems=[];
   const tk=tokOf(a);if(tk){b.push(btn('tokmove','Move',`Up to ${tk.fly||tk.speed||30} ft.`));if(tk.shape==='cannon'){b.push(btn('protector','Protector','Allies within 10 ft gain 1d8 + INT temp HP.'));b.push(btn('detonate','Detonate','Action for Rina: 3d8 force to everyone within 20 ft, DEX save for half. The cannon is destroyed.'))}b.push(btn('tokgone','Dismiss','Remove it from the table.'));return `<div class="tx-menu">${b.join('')}</div>`}
@@ -380,8 +382,8 @@ async function resolvePrompt(i,skip){const p=prompts().filter(p=>!p.silent)[i];i
     if(p.dmg){const d=rollDamage(p.dmg);const parts=d.parts.map(x=>({...x,v:r&&r.ok?Math.floor(x.v/2):x.v}));const res=applyDef(p.on,parts);hp.push({id:p.on,dmg:res.total});txt=`${nameOf(p.on)} takes ${res.total} from ${f.n}${r?` (save ${r.total}: ${r.ok?'half':'full'})`:''}`}
     else if(f.start&&f.start.mark){if(!r.ok)add.push({id:'m'+rid(),kind:'cond',on:p.on,k:'poisoned',label:'Poisoned (no action)',r0:round(),dur:1,src:f.src,spell:f.n});txt=`${nameOf(p.on)} ${r.ok?'holds their breath':'is Poisoned and loses their action'} in ${f.n} (${r.total} vs DC ${p.dc})`}
     await act({who:ownerOf(p.on),label:txt,hp,fx:{add:add.concat(concChecks(hp))},roll:r?rollRec(p.on,r,'save',p.dc,f.n):undefined,anim:hp.length?[{k:'hurt',to:[center(p.on)],n:hp[0].dmg}]:[]});return}}
-function saveRoll(id,ab,dc,typed){if(autoFail(id,ab))return {total:0,ok:false,auto:1,vals:[]};const sa=saveAdv(id,ab);const mode=sa.adv.length&&!sa.dis.length?'adv':sa.dis.length&&!sa.adv.length?'dis':'';const b=saveBonus(id,ab);
-  if(typed)return {total:typed,ok:typed>=dc,typed:1,vals:[],mode,bonus:b};const r=d20(mode);const total=r.kept+b+exPen(id);return {total,ok:total>=dc,vals:r.vals,mode,bonus:b,kept:r.kept}}
+function saveRoll(id,ab,dc,typed,extra=0){if(autoFail(id,ab))return {total:0,ok:false,auto:1,vals:[]};const sa=saveAdv(id,ab);const mode=sa.adv.length&&!sa.dis.length?'adv':sa.dis.length&&!sa.adv.length?'dis':'';const b=saveBonus(id,ab);
+  if(typed)return {total:typed+extra,ok:typed+extra>=dc,typed:1,vals:[],mode,bonus:b,cover:extra};const r=d20(mode);const total=r.kept+b+exPen(id)+extra;return {total,ok:total>=dc,vals:r.vals,mode,bonus:b,kept:r.kept,cover:extra}}
 function rollRec(id,r,kind,vs,why){if(!r||r.auto||!r.vals||!r.vals.length)return undefined;return show(r.vals,r.bonus||0,why,{kind,vs,adv:r.mode||'',whoId:id,who:nameOf(id),at:posOf(id)})}
 // throw dice on this screen now and return the roll to send, so other screens replay it (and this one doesn't twice)
 function show(vals,mod,why,o={}){if(!vals||!vals.length)return undefined;try{return K.rollAndSend([],mod||0,why||'',{values:vals.map(v=>({t:v.t,v:v.v,dt:v.dt})),...o,col:o.col||(o.whoId&&pcOf(o.whoId)&&H().crestCol?H().crestCol(o.whoId):'#7a2a2a')})}catch(e){return undefined}}
@@ -394,7 +396,7 @@ function over(){if(lootFor&&!K.tv&&!act0)return lootHTML();if(mbOpen&&K.isDM()&&
   else if(a.step==='confirm')body=confirmHTML(a);
   else if(a.step==='result')body=resultHTML(a);
   return `<div class="tx-actcard" style="--ac:${a.col||'#7a2a2a'}"><div class="tx-ach">${esc(who)}</div>${body}</div>`}
-function aimHint(){const a=act0;if(a.type==='attack')return `Click a target for ${a.w.name}${a.w.reach?` (reach ${a.w.reach} ft)`:''}${a.w.range?` (range ${a.w.range[0]}/${a.w.range[1]} ft)`:''}. Right-click to cancel.`;
+function aimHint(){const a=act0;if(a.type==='place')return 'Click the square corner where the center goes. Right-click to cancel.';if(a.type==='attack')return `Click a target for ${a.w.name}${a.w.reach?` (reach ${a.w.reach} ft)`:''}${a.w.range?` (range ${a.w.range[0]}/${a.w.range[1]} ft)`:''}. Right-click to cancel.`;
   const s=a.sp;if(a.type==='grapple'||a.type==='shove')return 'Click a creature within 5 ft (you’ll walk there first if you can).';
   if(s&&s.tp)return `Click where to appear (up to ${s.tp} ft).`;if(s&&s.tok)return `Click where the ${s.tok.n} appears (within ${s.r||30} ft).`;
   if(s&&s.area){const t=s.area.t;return t==='cone'||t==='line'?`Point the ${s.area.s}-ft ${t} with the mouse, then click.`:t==='wall'?'Move to place the wall, click to set it. It faces away from you.':`Move the ${s.area.s}-ft ${t==='cube'?'cube':'area'}, then click to place it (range ${s.r} ft).`}
@@ -403,6 +405,8 @@ function aimHint(){const a=act0;if(a.type==='attack')return `Click a target for 
 /* ----- starting actions ----- */
 function startAttack(who,w){menu=null;act0={type:'attack',who,w,title:`${w.name}: pick a target`,step:'aim',tg:[],col:'#b8423a'};K.deselect();K.panel()}
 function startSpell(who,name,slot){const pc=pcOf(who);const s=R.spellBy(name);menu=null;
+  const sil=silenced(who);if(sil&&needsV(name)){if(subtleOK(pc)&&usesLeft(pc,/Sorcery Points/i)>0&&confirm(`${nameOf(who)} is ${sil}. Use Subtle Spell (1 Sorcery Point) to cast ${name} without a Verbal component?`)){spendUse(pc,/Sorcery Points/i,1)}
+    else{H().toast(`${nameOf(who)} is ${sil}: ${name} needs a Verbal component and can’t be cast.`,true);return}}
   if(!s){act({who,label:`${nameOf(who)} casts ${name}`,anim:[{k:'buff',to:[center(who)],col:'#c0a0ff'}]});return}
   const base=s.l;const L=slot||base;
   if(s.util&&!s.tok&&!s.mark&&!s.zone){castNow(who,s,L,[],null);return}
@@ -420,12 +424,12 @@ function pickSlot(who,name){const pc=pcOf(who),s=R.spellBy(name);const l=s?s.l:(
   act0={type:'slot',who,name,opts,step:'confirm',col:s.col};K.panel()}
 
 /* ----- targeting from the map ----- */
-function validTarget(id){const a=act0;if(!a||!exists(id))return false;if(a.type==='attack'||a.type==='grapple'||a.type==='shove'||a.type==='repulse')return id!==a.who&&(K.isDM()||sideOf(id)!==sideOf(a.who));
+function validTarget(id){const a=act0;if(!a||!exists(id))return false;if(id!==a.who&&a.who&&(a.type==='attack'||a.type==='spell'&&a.sp&&a.sp.tg&&!a.sp.area)){if(coverOf(a.who,id)==='total')return false;if(a.type==='spell'&&!sees(a.who,id)&&(+(a.sp.r)||0)>5)return false}if(a.type==='attack'||a.type==='grapple'||a.type==='shove'||a.type==='repulse')return id!==a.who&&(K.isDM()||sideOf(id)!==sideOf(a.who));
   const s=a.sp;if(!s||!s.tg)return false;const side=s.tg.side;if(side==='self')return id===a.who;if(side==='ally'&&sideOf(id)!==sideOf(a.who))return false;
   if(side==='foe'&&id===a.who)return false;return true}
 function inRange(a,id){if(a.leapFrom)return id!==a.leapFrom&&!(a.hitIds||[]).includes(id)&&gapFt(a.leapFrom,id)<=30;const d=gapFt(a.who,id);if(a.type==='attack'){if(a.w.ranged||a.w.range&&!a.w.reach)return d<=(a.w.range?a.w.range[1]:600);return true}
   const s=a.sp;if(s){const r=s.r<=5?5:s.r;return d<=r}return d<=5}
-function clickTarget(id){const a=act0;if(!validTarget(id)){H().toast(a.sp&&a.sp.tg&&a.sp.tg.side==='ally'?'Pick someone on your side.':a.type!=='spell'&&sideOf(id)===sideOf(a.who)?'Weapons are for the other side. Spells can still target anyone.':'Not a valid target.',true);return}
+function clickTarget(id){const a=act0;if(!validTarget(id)){if(a&&a.who&&exists(id)&&id!==a.who&&coverOf(a.who,id)==='total'){H().toast(`${nameOf(id)} has total cover from ${nameOf(a.who)}.`,true);return}if(a&&a.type==='spell'&&a.who&&exists(id)&&!sees(a.who,id)){H().toast(`${nameOf(a.who)} can’t see ${nameOf(id)}: this spell needs a target you can see.`,true);return}H().toast(a.sp&&a.sp.tg&&a.sp.tg.side==='ally'?'Pick someone on your side.':a.type!=='spell'&&sideOf(id)===sideOf(a.who)?'Weapons are for the other side. Spells can still target anyone.':'Not a valid target.',true);return}
   if(a.type==='spell'){if(!inRange(a,id)){H().toast(`Out of range (${a.sp.r<=5?'touch':a.sp.r+' ft'}).`,true);return}
     if(!a.sp.tg.rep&&a.tg.includes(id)){a.tg=a.tg.filter(x=>x!==id)}else if(a.tg.length<a.tgN)a.tg.push(id);else H().toast(`That’s all ${a.tgN}. Remove one or Confirm.`,true);
     if(!a.multi&&a.tg.length)goConfirm();else K.panel();return}
@@ -440,13 +444,17 @@ function approach(who,tgt,reachFt){const st=posOf(who);if(!st)return null;const 
   const r=(st.fly?K.reachFly:K.reachFrom)(who,{x:st.x,z:st.z},left,big,isFoe(who));let best=null;
   Object.entries(r.best).forEach(([k,c])=>{const [x,z]=k.split(',').map(Number);if(gapFt(who,tgt,{x,z},null)<=reachFt&&(!best||c<best.c))best={x,z,c,k}});
   if(!best)return null;const pts=K.pathTo(r,best.x,best.z,st);return {x:best.x,z:best.z,cost:best.c,pts,fly:!!st.fly}}
-function placeArea(cell){const a=act0,s=a.sp;if(s.tp){const d=Math.max(Math.abs(cell.x-posOf(a.who).x),Math.abs(cell.z-posOf(a.who).z))*5;if(d>s.tp){H().toast(`Too far (${s.tp} ft).`,true);return}
+async function placeArea(cell){const a=act0,s=a.sp;if(s.tp){const d=Math.max(Math.abs(cell.x-posOf(a.who).x),Math.abs(cell.z-posOf(a.who).z))*5;if(d>s.tp){H().toast(`Too far (${s.tp} ft).`,true);return}
     if(!K.canStand(cell.x,cell.z,bigOf(a.who))||K.occupied(a.who)[K.key(cell.x,cell.z)]){H().toast('Can’t land there.',true);return}a.dest=cell;goConfirm();return}
   if(s.tok){const p=posOf(a.who);if(Math.max(Math.abs(cell.x-p.x),Math.abs(cell.z-p.z))*5>(s.r||30)){H().toast('Out of range.',true);return}a.dest=cell;goConfirm();return}
-  const ar=areaAt(cell);if(!ar)return;if(ar.far){H().toast(`Out of range (${s.r} ft).`,true);return}a.area=ar;a.tg=inside(ar).filter(id=>{if(s.tg&&s.tg.side==='ally')return sideOf(id)===sideOf(a.who);return true});
+  const ar=areaAt(cell);if(!ar)return;
+  if(a.type==='place'){const z=s.zone;let dc=13;if(z.start||z.end){const v=prompt(`Save DC for ${s.n}?`,'13');if(v===null)return;dc=+v||13}
+    const zone={id:'z'+rid(),kind:'zone',n:z.n,spell:s.n,src:null,grp:'g'+rid(),r0:round(),c:0,dc,lvl:s.l||0,shape:{t:'sphere',ox:ar.ox,oz:ar.oz,L:ar.L},dur:z.dur||100,col:s.col,obscure:z.obscure?1:0,silence:z.silence?1:0,start:z.start||null,end:z.end||null};
+    act0=null;preview3d();await act({label:`${s.n} appears on the map`,fx:{add:[zone]},anim:[{k:'buff',to:[{x:ar.ox,z:ar.oz}],col:s.col||'#8aa0c0'}]});K.panel();return}
+  if(ar.far){H().toast(`Out of range (${s.r} ft).`,true);return}a.area=ar;a.tg=inside(ar).filter(id=>{if(s.tg&&s.tg.side==='ally')return sideOf(id)===sideOf(a.who);return true});
   if(s.tg&&s.tg.n&&a.tg.length>s.tg.n)a.tg=a.tg.slice(0,s.tg.n);goConfirm()}
 // the shape of an area for a cursor cell: origin, direction, size in squares
-function areaAt(cell){const a=act0,s=a.sp;let ar=s.area;if(a.breath&&a.opt==='30-ft line')ar={t:'line',s:30,w:5};const c=center(a.who);if(!c||!cell)return null;const L=ar.s/5;
+function areaAt(cell){const a=act0,s=a.sp;let ar=s.area;if(a.type==='place'){if(!cell)return null;return {t:'sphere',ox:Math.round(cell.x+.5),oz:Math.round(cell.z+.5),L:ar.s/5,far:false}}if(a.breath&&a.opt==='30-ft line')ar={t:'line',s:30,w:5};const c=center(a.who);if(!c||!cell)return null;const L=ar.s/5;
   if(ar.t==='cone'||ar.t==='line'){const dx=cell.x+.5-c.x,dz=cell.z+.5-c.z;const ang=Math.atan2(dz,dx);const b=bigOf(a.who)/2;return {t:ar.t,ox:c.x+Math.cos(ang)*b,oz:c.z+Math.sin(ang)*b,ang,L,w:(ar.w||5)/5}}
   if(ar.t==='wall'){const dx=cell.x+.5-c.x,dz=cell.z+.5-c.z;const ang=Math.atan2(dz,dx)+Math.PI/2;const far=Math.hypot(dx,dz)*5>s.r;return {t:'wall',ox:cell.x+.5,oz:cell.z+.5,ang,L,face:Math.atan2(dz,dx),far}}
   let ox=cell.x+.5,oz=cell.z+.5;if(ar.t==='sphere'||ar.t==='cyl'){ox=Math.round(ox);oz=Math.round(oz)}
@@ -457,7 +465,8 @@ function cellIn(ar,x,z){const px=x+.5,pz=z+.5,dx=px-ar.ox,dz=pz-ar.oz;
   if(ar.t==='cone'){const d=Math.hypot(dx,dz);if(d>ar.L+.3||d<.01)return d<.01;const a=Math.atan2(dz,dx)-ar.ang;const aa=Math.abs(Math.atan2(Math.sin(a),Math.cos(a)));return aa<=Math.atan(.5)+.05}
   if(ar.t==='line'||ar.t==='wall'){const ca=Math.cos(ar.ang),sa=Math.sin(ar.ang);const t=dx*ca+dz*sa,n=-dx*sa+dz*ca;if(ar.t==='line')return t>=-.1&&t<=ar.L&&Math.abs(n)<=ar.w/2+.2;return Math.abs(t)<=ar.L/2&&Math.abs(n)<=.55}
   return false}
-function inside(ar){return Object.keys(K.minis).concat(Object.entries(fxAll()).filter(([,f])=>f.kind==='tok'&&f.creature).map(([k])=>k)).filter((id,i,arr)=>arr.indexOf(id)===i&&exists(id)).filter(id=>{const p=posOf(id),b=bigOf(id);if(!p)return false;for(let i=0;i<b;i++)for(let j=0;j<b;j++)if(cellIn(ar,p.x+i,p.z+j))return true;return false})}
+function inside(ar){return insideRaw(ar).filter(id=>!ar||ar.t==='wall'||ar.t==='aura'||ar.t==='cyl'||coverFromPt(ar.ox,ar.oz,id)!=='total')}
+function insideRaw(ar){return Object.keys(K.minis).concat(Object.entries(fxAll()).filter(([,f])=>f.kind==='tok'&&f.creature).map(([k])=>k)).filter((id,i,arr)=>arr.indexOf(id)===i&&exists(id)).filter(id=>{const p=posOf(id),b=bigOf(id);if(!p)return false;for(let i=0;i<b;i++)for(let j=0;j<b;j++)if(cellIn(ar,p.x+i,p.z+j))return true;return false})}
 function inZone(f,id){if(!f.shape)return false;const p=posOf(id),b=bigOf(id);if(!p)return false;const ar=f.follow&&f.src&&center(f.src)?{...f.shape,ox:center(f.src).x,oz:center(f.src).z}:f.shape;for(let i=0;i<b;i++)for(let j=0;j<b;j++)if(cellIn(ar,p.x+i,p.z+j))return true;return false}
 function nearWall(f,id){if(!f.shape||f.shape.t!=='wall')return false;const c=center(id);const ar=f.shape;const dx=c.x-ar.ox,dz=c.z-ar.oz;const ca=Math.cos(ar.ang),sa=Math.sin(ar.ang);const t=dx*ca+dz*sa,n=-dx*sa+dz*ca;
   const side=Math.cos(ar.face)*(-sa)+Math.sin(ar.face)*ca>0?1:-1;return Math.abs(t)<=ar.L/2+.5&&n*side>=0&&Math.abs(n)<=2.2}
@@ -465,6 +474,9 @@ function nearWall(f,id){if(!f.shape||f.shape.t!=='wall')return false;const c=cen
 /* ======================= confirm card ======================= */
 function goConfirm(){act0.step='confirm';act0.res=null;K.panel();preview3d()}
 function confirmHTML(a){
+  if(a.type==='fxpick'){const zs=R.SPELLS.filter(x=>x.zone&&x.area&&(x.area.t==='sphere'||x.area.t==='cube'));const live=Object.entries(fxAll()).filter(([,f])=>f.kind==='zone');
+    return `<b>Place an effect</b><span class="sub">Drop a spell effect on the map without a caster (a monster’s spell, a trap, the weather).</span><div class="tx-menu">${zs.map(x=>`<button class="tx-chip" data-tt="x-fxput" data-v="${esc(x.n)}" title="${esc(x.zone.silence?'No sound: no Verbal spells, thunder immunity, Deafened.':x.zone.obscure?'Heavily obscured: blocks sight.':x.note||'')}">${esc(x.n)}</button>`).join('')}</div>
+      ${live.length?`<b>On the map</b><div class="tx-menu">${live.map(([k,f])=>`<button class="tx-chip" data-tt="x-fxdel" data-v="${k}" title="Remove it">${esc(f.n)}${f.src?' ('+esc(nameOf(f.src))+')':''} ×</button>`).join('')}</div>`:''}<div class="tt-row"><button class="btn sm" data-tt="x-cancel">Close</button></div>`}
   if(a.type==='slot')return `<b>Cast ${esc(a.name)} at which level?</b><div class="tt-row">${a.opts.map(l=>`<button class="btn sm" data-tt="x-slotpick" data-v="${l}">Level ${l}</button>`).join('')}<button class="btn sm" data-tt="x-cancel">Cancel</button></div>`;
   if(a.type==='attack'){const t=a.tg[0];const pc=pcOf(a.who)&&!foeOf(a.who)?pcOf(a.who):null;const dist=a.path?gapFt(a.who,t,{x:a.path.x,z:a.path.z}):gapFt(a.who,t);
     const ad=advFor(a.who,t,{dist,ranged:!!(a.w.ranged||(!a.w.reach&&a.w.range)||(a.w.thrown&&dist>5)),range:a.w.range,weapon:1});a.adv=a.adv??ad.mode;const ac=acOf(t);
@@ -474,7 +486,7 @@ function confirmHTML(a){
       ${a.path?`<span class="tx-walk">Walks ${a.path.cost} ft to get in reach first.</span>`:''}
       ${ad.adv.length||ad.dis.length?`<span class="sub">${ad.adv.length?'Advantage: '+esc(ad.adv.join(', ')):''}${ad.adv.length&&ad.dis.length?' · ':''}${ad.dis.length?'Disadvantage: '+esc(ad.dis.join(', ')):''}</span>`:''}
       ${autoCrit(t,dist)?'<span class="sub">A hit from within 5 ft is a critical hit.</span>':''}${marks(t).has('sanctuary')?`<span class="tx-walk" style="background:#fff4c0;color:#6a5a10">Sanctuary: ${esc(nameOf(a.who))} makes a WIS save first (DC ${(Object.values(fxAll()).find(f=>f.on===t&&f.k==='sanctuary')||{}).dc||13}). On a fail, pick another target.</span>`:''}
-      ${K.inCombat()&&K.curId()===a.who&&!a.opp&&!a.offhand&&!a.bonus?(a.flurry?`<span class="sub">${a.flurry==='ma'?'Martial Arts strike':'Flurry strike '+((cnt.flurry||0)+1)+' of '+flurryMax(a.who,a.flurry)} (Bonus Action).</span>`:`<span class="sub">Attack ${cnt.n+1} of ${atkMax(a.who)} this turn${cnt.n>=atkMax(a.who)?' (that’s past your attacks: Action Surge?)':''}.</span>`):''}${a.opp?`<span class="sub">${a.title&&/Riposte|Sentinel/.test(a.title)?esc(a.title):'Opportunity attack'}: uses your Reaction.</span>`:''}${a.offhand?`<span class="sub">Off-hand attack${a.offhand==='nick'?' (Nick: part of the Attack action)':' (Bonus Action)'}.</span>`:''}
+      ${K.inCombat()&&K.curId()===a.who&&!a.opp&&!a.offhand&&!a.bonus?(a.flurry?`<span class="sub">${a.flurry==='ma'?'Martial Arts strike':'Flurry strike '+((cnt.flurry||0)+1)+' of '+flurryMax(a.who,a.flurry)} (Bonus Action).</span>`:`<span class="sub">Attack ${cnt.n+1} of ${atkMax(a.who)} this turn${cnt.n>=atkMax(a.who)?' (that’s past your attacks: Action Surge?)':''}.</span>`):''}${(()=>{const cv=coverAC(a.who,a.tg[0],{ranged:!!(a.w.ranged||(!a.w.reach&&a.w.range)),from:a.path?{x:a.path.x,z:a.path.z}:null});return cv.why?`<span class="sub">${esc(cv.why)}.</span>`:''})()}${a.opp?`<span class="sub">${a.title&&/Riposte|Sentinel/.test(a.title)?esc(a.title):'Opportunity attack'}: uses your Reaction.</span>`:''}${a.offhand?`<span class="sub">Off-hand attack${a.offhand==='nick'?' (Nick: part of the Attack action)':' (Bonus Action)'}.</span>`:''}
       ${a.w.unarmed&&pc?`<div class="tx-seg">${[['dmg','Damage'],['grapple','Grapple'],['shove','Shove']].map(([k,l])=>`<button class="${(a.umode||'dmg')===k?'on':''}" data-tt="x-umode" data-v="${k}">${l}</button>`).join('')}</div>
         ${(a.umode||'dmg')==='dmg'&&R.has(pc,/Empowered Strikes/i)?`<div class="tx-seg">${['bludgeoning','force'].map(k=>`<button class="${(a.utype||'bludgeoning')===k?'on':''}" data-tt="x-utype" data-v="${k}">${cap(k)}</button>`).join('')}</div>`:''}
         ${a.umode==='shove'?`<div class="tx-seg"><button class="${a.opt!=='prone'?'on':''}" data-tt="x-opt" data-v="push">Push 5 ft</button><button class="${a.opt==='prone'?'on':''}" data-tt="x-opt" data-v="prone">Knock Prone</button></div>`:''}
@@ -562,7 +574,7 @@ async function rollAttack(){const a=act0;const t=a.tg[0];const pc=pcOf(a.who)&&!
     const okA=await act({who:a.who,label:`${nameOf(a.who)} tries to ${gmode} ${nameOf(t)}: ${nameOf(t)} rolls ${r.total} vs DC ${dc}, ${ok?(gmode==='grapple'?'Grappled':a.opt==='prone'?'knocked Prone':'pushed 5 ft'):'resists'}`,fx,pos,use,roll:rollRec(t,r,'save',dc,gmode==='grapple'?'Grapple':'Shove'),anim:[{k:'swing',from:center(a.who),to:[center(t)],col:'#d8a040',hit:ok}]});
     nextStrike(a,okA);return}
   if(marks(t).has('sanctuary')&&!a.sanctOk){const sf=Object.values(fxAll()).find(f=>f.on===t&&f.k==='sanctuary')||{};const sv=saveRoll(a.who,'wis',sf.dc||13);if(!sv.ok){H().toast(`Sanctuary: ${nameOf(a.who)} rolls ${sv.total} and can’t bring themselves to attack ${nameOf(t)}. Pick another target.`,true);act0.step='aim';act0.tg=[];K.panel();return}a.sanctOk=1}
-  const mode=a.adv||'';const ac=acOf(t);let bonus=w.hit+exPen(a.who);
+  const mode=a.adv||'';const cvr=coverAC(a.who,t,{ranged:!!(w.ranged||(!w.reach&&w.range)),spell:false,from:a.path&&!a.reroll?{x:a.path.x,z:a.path.z}:null});const ac=acOf(t)+cvr.v;let bonus=w.hit+exPen(a.who);
   if(a.riders&&a.riders.bm_precision){bonus+=K.rollValues([{t:'d10',n:1}])[0].v;spendUse(pc,/Superiority Dice/i,1)}
   if(a.reroll)a.riders={...(a.riders||{}),bm_precision:false};
   const r=d20(mode,typed.length?typed:null);const total=r.kept+bonus;const critMin=pc?R.critRange(pc):20;
@@ -677,11 +689,11 @@ async function castSpell(){const a=act0,s=a.sp,pc=pcOf(a.who);const L=a.slot;con
   const shared=(s.dmg&&!s.atk&&!s.per)?rollDmg(false):null;if(shared)out.dice.push(...shared.dice);
   const tgs=a.tg.slice();const careful=rd.careful?Math.max(1,pc?R.abMod(pc,'cha'):1):0;let carefulLeft=careful;let heighten=!!rd.heighten;
   for(const id of tgs){const row={id};const ally=sideOf(id)===sideOf(a.who);
-    if(s.atk&&!s.auto){const typed=hvTyped[id]&&hvTyped[id].length?[hvTyped[id].shift()]:null;const ad=advFor(a.who,id,{dist:gapFt(a.who,id),ranged:s.atk==='r',spell:1});const r=d20(ad.mode,typed);const tot=r.kept+spellAtkOf(a.who)+exPen(a.who);const ac=acOf(id);
+    if(s.atk&&!s.auto){const typed=hvTyped[id]&&hvTyped[id].length?[hvTyped[id].shift()]:null;const ad=advFor(a.who,id,{dist:gapFt(a.who,id),ranged:s.atk==='r',spell:1});const r=d20(ad.mode,typed);const tot=r.kept+spellAtkOf(a.who)+exPen(a.who);const cvr=coverAC(a.who,id,{spell:1,ranged:s.atk==='r'});const ac=acOf(id)+cvr.v;if(cvr.why)row.cover=cvr.why;
       row.hit=r.kept!==1&&(r.kept===20||tot>=ac);row.crit=r.kept===20;row.atk=tot;row.ac=ac;row.kept=r.kept;out.dice.push(...r.vals);
       if(row.hit&&dl.length){row.dmg=rollDmg(row.crit);out.dice.push(...row.dmg.dice);if(s.leap){const v=row.dmg.dice.filter(x=>x.t==='d8').map(x=>x.v);if(new Set(v).size<v.length)row.leap=1}}}
     else if(s.save&&!(s.saveOnlyFoe&&ally)){if(careful&&ally&&carefulLeft>0){row.save={ok:true,total:'auto',careful:1};carefulLeft--}else{
-        let r=saveRoll(id,s.save,dc,svTyped[id]);if(heighten&&!svTyped[id]&&!r.auto){const r2=saveRoll(id,s.save,dc);if(r2.total<r.total)r=r2;heighten=false}row.save=r}
+        const cx=s.save==='dex'?(a.area?coverDex(a.area,id):(()=>{const c=coverOf(a.who,id);return c==='half'?2:c==='three'?5:0})()):0;let r=saveRoll(id,s.save,dc,svTyped[id],cx);if(heighten&&!svTyped[id]&&!r.auto){const r2=saveRoll(id,s.save,dc,null,cx);if(r2.total<r.total)r=r2;heighten=false}row.save=r}
       if(shared){row.dmg={parts:shared.parts.map(p=>({...p,v:row.save.ok?(s.half?Math.floor(p.v/2):0):p.v})),dice:[]};
         // Evasion: DEX save for half → none on a success, half on a fail
         const tp=pcOf(id);if(s.save==='dex'&&s.half&&tp&&R.has(tp,/Evasion/i)&&!incap(id)){row.dmg.parts=shared.parts.map(p=>({...p,v:row.save.ok?0:Math.floor(p.v/2)}));row.evasion=1}}}
@@ -725,7 +737,7 @@ async function applySpell(){const a=act0,s=a.sp,r=a.res,pc=pcOf(a.who);const L=a
     if(s.drain&&row.dmg){const res=applyDef(id,row.dmg.parts,true);hp.push({id:a.who,heal:Math.floor(res.total*s.drain)})}});
   if(s.selfMark)add.push({...fxBase,id:'f'+rid(),kind:'mark',on:a.who,k:s.selfMark.k,dur:s.selfMark.dur});
   if(s.zone){const sh=a.area?{t:a.area.t,ox:a.area.ox,oz:a.area.oz,ang:a.area.ang,L:a.area.L*(a.riders&&a.riders.circle?1+2/a.area.L:1),face:a.area.face,w:a.area.w}:{t:'aura',ox:center(a.who).x,oz:center(a.who).z,L:s.zone.s/5};
-    add.push({...fxBase,id:'z'+rid(),kind:'zone',n:s.zone.n,shape:sh,dur:s.zone.dur,col:s.col,obscure:s.zone.obscure?1:0,start:s.zone.start||null,end:s.zone.end||null,follow:s.zone.follow?1:0})}
+    add.push({...fxBase,id:'z'+rid(),kind:'zone',n:s.zone.n,shape:sh,dur:s.zone.dur,col:s.col,obscure:s.zone.obscure?1:0,silence:s.zone.silence?1:0,start:s.zone.start||null,end:s.zone.end||null,follow:s.zone.follow?1:0})}
   if(s.tok&&a.dest){const t=s.tok;const tk={...fxBase,id:(K.isDM()?'dm':a.who)+':'+t.shape+rid().slice(0,4),kind:'tok',n:t.n,shape:t.shape,x:a.dest.x,z:a.dest.z,owner:a.who,dur:t.dur,creature:t.creature?1:0,col:s.col};
     if(t.shape==='dragon'){const ds=R.dragonSpirit(L,pc);delete ds.kind;delete ds.name;Object.assign(tk,ds,{big:2,n:'Draconic Spirit',side:sideOf(a.who)});tk.max=tk.hp}
     if(t.shape==='cannon'){Object.assign(tk,{hp:5*R.levelOf(pc),max:5*R.levelOf(pc),ac:18,speed:15,side:'party',atks:[{n:'Force Ballista',hit:R.spellAtk(pc),dmg:'3d8',type:'force',range:[120,120],rider:'push5'},{n:'Flamethrower',save:'dex',dc:R.spellDC(pc),dmg:'3d8',type:'fire',area:{t:'cone',s:15}}]});
@@ -930,7 +942,7 @@ function playAnims(list){if(!K.ready)return;list.forEach(a=>{const T=K.T;const t
   if(['swing','arrow','throw'].includes(a.k)&&a.hit&&a.n)to.forEach(x=>{setTimeout(()=>{playAnims([{k:'hurt',to:[x],n:a.n}])},380)});
   if(['swing','arrow','throw'].includes(a.k)&&a.hit===false)to.forEach(x=>{setTimeout(()=>{playAnims([{k:'miss',to:[x]}])},380)});
   if(a.k==='miss')to.forEach(x=>num(x,'miss','#5a5a5a'))});K.dirty()}
-function tick(dt,t){let busy=false;for(let i=anims.length-1;i>=0;i--){const A=anims[i];A.t+=dt;if(A.t<0){if(A.obj)A.obj.visible=false;busy=true;continue}if(A.obj)A.obj.visible=true;const k=Math.min(1,A.t/A.dur);A.fn&&A.fn(A.obj,k);if(k>=1){if(A.obj){K.root.remove(A.obj);A.obj.traverse&&A.obj.traverse(o=>{o.geometry&&o.geometry.dispose()})}A.end&&A.end();anims.splice(i,1)}busy=true}
+function tick(dt,t){let busy=fogTick(dt||0);for(let i=anims.length-1;i>=0;i--){const A=anims[i];A.t+=dt;if(A.t<0){if(A.obj)A.obj.visible=false;busy=true;continue}if(A.obj)A.obj.visible=true;const k=Math.min(1,A.t/A.dur);A.fn&&A.fn(A.obj,k);if(k>=1){if(A.obj){K.root.remove(A.obj);A.obj.traverse&&A.obj.traverse(o=>{o.geometry&&o.geometry.dispose()})}A.end&&A.end();anims.splice(i,1)}busy=true}
   // flicker the walls of fire and drift the clouds
   if(fxGroup){fxGroup.traverse(o=>{if(o.userData.flame!=null){o.scale.y=.85+.3*Math.abs(Math.sin(t/140+o.userData.flame));busy=true}if(o.userData.puff!=null){o.position.y=.6+Math.sin(t/900+o.userData.puff)*.15;busy=true}})}
   poseMinis();return busy}
@@ -967,6 +979,9 @@ function cancel(){act0=null;hoverId=null;hoverCell=null;preview3d();K.panel()}
 /* ======================= the guide ======================= */
 let helpOpen=false;
 const HELP=[
+  ['Seeing and cover','Shack walls block sight; so do Fog Cloud, Darkness and Stinking Cloud. Tree trunks, boulders and other creatures don’t hide anyone, but they give cover, worked out with the grid rules from the attacker’s best corner: half cover is +2 AC and DEX saves, three-quarters is +5, and total cover (a wall in the way) can’t be targeted. Hover a target while aiming to see its cover. Attacking someone you can’t see is at Disadvantage; attacking someone who can’t see you is at Advantage. Spell Sniper and Sharpshooter ignore half and three-quarters cover.'],
+  ['Fog of war','When the DM turns it on, players only see monsters their party can see. Squares nobody can see are shaded. The DM sees everything, with a lighter shade showing what the party can’t.'],
+  ['Silence','Inside Silence nobody can cast a spell with a Verbal component (they’re greyed out in the Cast menu), everyone is Deafened, and thunder damage does nothing. Subtle Spell gets around it. The DM can place Silence, Fog Cloud, Darkness and Stinking Cloud from Effects.'],
  ['Your action card','On the right: your HP, AC, conditions and what you’re concentrating on. Attack, Cast, More (Dodge, Disengage, class features) and Conditions all start here. The DM can pick any creature from the drop-down, and players can pick things they summoned (Rina’s cannon, a summoned dragon).'],
  ['Attacking','Press Attack, pick a weapon (every weapon you own is listed, the ones in hand first), then click a target. Or on your turn just drag from your mini onto an enemy. If it’s out of reach, the blue dotted path shows how far you’ll walk first, and that comes out of your movement. Advantage and Disadvantage are worked out from conditions (Prone, Restrained, Dodging, Pack Tactics and more) with the reasons listed, and you can override them.'],
  ['Rolling by hand','Every roll has a box: type your real d20 (both dice with Advantage) or a damage total, and the map uses it. Damage can be edited by type before you press Apply. The DM can type numbers for anyone.'],
@@ -984,7 +999,7 @@ const HELP=[
  ['Loot','The DM gives monsters loot in the monster builder; it stays hidden. When a monster is down, click its body and roll Investigation. Everything at or under your roll is found and shows for everyone; press Take to put it in your inventory (coins go to your purse). When every monster is down and none are hidden, the fight ends by itself.'],
  ['Monster sheets (DM)','Click any monster to open its full stat block on the left: AC, HP, abilities and saves, resistances, traits, attacks and hidden loot.'],
  ['Undo','Undo takes back the last action: damage, healing, conditions, pushes, slots and the Action used. Players can undo their own last action; the DM can undo anything. What just happened lists the last few actions.']];
-function tools(){return K.tv?'':`${K.isDM()?`<button class="btn sm${mbOpen?' on':''}" data-tt="x-mb">Monsters</button>`:''}<button class="btn sm${helpOpen?' on':''}" data-tt="x-help">How it works</button>`}
+function tools(){return K.tv?'':`${K.isDM()?`<button class="btn sm${mbOpen?' on':''}" data-tt="x-mb">Monsters</button><button class="btn sm" data-tt="x-fxpick">Effects</button><button class="btn sm${fogOn()?' on':''}" data-tt="x-fog" title="Players only see what their characters can see">Fog of war ${fogOn()?'on':'off'}</button>`:''}<button class="btn sm${helpOpen?' on':''}" data-tt="x-help">How it works</button>`}
 function helpHTML(){return `<div class="tx-actcard tx-help" style="--ac:#2b2418"><div class="tt-row" style="justify-content:space-between"><b>How combat works</b><button class="btn sm" data-tt="x-help">Close</button></div>${HELP.map(([t,b])=>`<section><h4>${esc(t)}</h4><p>${esc(b)}</p></section>`).join('')}</div>`}
 
 /* ======================= monster sheet ======================= */
@@ -1001,11 +1016,79 @@ function sheetHTML(id){const f=foeOf(id);if(!f)return '';if(!window._ttLoot&&!mb
     ${m.traits?`<p class="tx-tr">${esc(m.traits)}</p>`:''}<h4>Actions</h4>${multi.length?`<p><b><i>Multiattack.</i></b> ${multi.map(x=>`${x.multi} ${esc(x.n)} attacks`).join(' or ')}.</p>`:''}${(m.atks||[]).map(atk).join('')||'<p class="sub">No attacks set. Add them in Monsters.</p>'}
     ${badgeList(id,true)}${loot.length?`<h4>Loot (hidden)</h4><ul class="tx-loot">${loot.map(x=>`<li>${esc(x.name)}${x.qty>1?' ×'+x.qty:''} <em>${esc(x.rarity||'')} · DC ${x.dc}${x.found?' · found':''}</em></li>`).join('')}</ul>`:''}
     <div class="tt-row"><button class="btn sm" data-tt="x-sheetact">Act as ${esc(f.name)}</button></div></div>`}
+
+/* ======================= sight, cover, fog of war ======================= */
+// map cells: 3 = shack wall (blocks sight, total cover), 2 = tree trunk (up to three-quarters cover, you can still see past it),
+// 1 = boulder (half cover, you can see over it). Heavily obscured zones block sight but give no cover.
+let sightG=null,sightSig='';
+const zoneShape=f=>f.follow&&f.src&&center(f.src)?{...f.shape,ox:center(f.src).x,oz:center(f.src).z}:f.shape;
+function grid(){if(!K.MAP)return null;const zs=Object.values(fxAll()).filter(f=>f.kind==='zone'&&f.shape&&f.obscure);const sig=zs.map(f=>JSON.stringify(zoneShape(f))).join('|');
+  if(sightG&&sig===sightSig)return sightG;sightSig=sig;const W=K.W,D=K.D,t=new Uint8Array(W*D),ob=new Uint8Array(W*D);
+  for(let z=0;z<D;z++)for(let x=0;x<W;x++){const c=K.MAP.cell(x,z);t[z*W+x]=c==='wall'?3:c==='tree'?2:c==='rock'?1:0}
+  zs.forEach(f=>{const sh=zoneShape(f);for(let z=0;z<D;z++)for(let x=0;x<W;x++)if(cellIn(sh,x,z))ob[z*W+x]=1});return sightG={t,ob,W,D}}
+// walk the grid cells a line passes through; fn(x,z) returns true to stop
+function cellsOn(ax,az,bx,bz,fn){let x=Math.floor(ax),z=Math.floor(az);const ex=Math.floor(bx),ez=Math.floor(bz),dx=bx-ax,dz=bz-az,sx=Math.sign(dx),sz=Math.sign(dz);
+  const tdx=dx?Math.abs(1/dx):Infinity,tdz=dz?Math.abs(1/dz):Infinity;let tmx=dx?(sx>0?x+1-ax:ax-x)*tdx:Infinity,tmz=dz?(sz>0?z+1-az:az-z)*tdz:Infinity;
+  for(let n=0;n<300;n++){if(fn(x,z))return true;if(x===ex&&z===ez)return false;if(tmx<tmz){tmx+=tdx;x+=sx}else{tmz+=tdz;z+=sz}}return false}
+const cellsOf=id=>{const p=posOf(id),b=bigOf(id),o=[];if(p)for(let i=0;i<b;i++)for(let j=0;j<b;j++)o.push([p.x+i,p.z+j]);return o};
+const cornersOf=(x,z,b=1,i=.1)=>[[x+i,z+i],[x+b-i,z+i],[x+i,z+b-i],[x+b-i,z+b-i]];
+// can a line of sight run from a to b? skip: cell keys that never block (the viewer's own squares)
+function sightClear(ax,az,bx,bz,skip){const g=grid();if(!g)return true;const ex=Math.floor(bx),ez=Math.floor(bz);
+  return !cellsOn(ax,az,bx,bz,(x,z)=>{if(x<0||z<0||x>=g.W||z>=g.D)return false;const i=z*g.W+x;if(g.ob[i])return true;if(skip&&skip.has(x+','+z))return false;if(x===ex&&z===ez)return false;return g.t[i]>=3})}
+function seesCell(id,x,z){const c=center(id);if(!c)return false;const skip=new Set(cellsOf(id).map(([a,b])=>a+','+b));
+  if(sightClear(c.x,c.z,x+.5,z+.5,skip))return true;return cornersOf(x,z).some(([px,pz])=>sightClear(c.x,c.z,px,pz,skip))}
+function sees(a,b){if(!a||!b||a===b)return true;const ca=conds(a);if(ca.has('blinded')||ca.has('unconscious'))return false;if(conds(b).has('invisible')&&!marks(b).has('outlined'))return false;
+  return cellsOf(b).some(([x,z])=>seesCell(a,x,z))}
+// cover, 2024 grid rules: from the attacker's best corner, lines to the four corners of the target's square
+const COVR={none:0,half:1,three:2,total:3},COVAC={none:0,half:2,three:5,total:0},COVN={half:'Half cover',three:'Three-quarters cover',total:'Total cover'};
+function lineBlock(ax,az,bx,bz,skip,occ){const g=grid();if(!g)return 0;let lv=0;cellsOn(ax,az,bx,bz,(x,z)=>{if(x<0||z<0||x>=g.W||z>=g.D)return false;const k=x+','+z;if(skip.has(k))return false;let v=g.t[z*g.W+x];if(!v&&occ[k])v=1;if(v>lv)lv=v;return lv>=3});return lv}
+function grade(levels){const n=levels.length;const wall=levels.filter(v=>v>=3).length,tall=levels.filter(v=>v>=2).length,any=levels.filter(v=>v>=1).length;
+  return wall===n?'total':tall>=3?'three':any>=1?'half':'none'}
+function occMap(except){const o={};Object.keys(K.minis).forEach(id=>{if(except.includes(id)||!exists(id))return;cellsOf(id).forEach(([x,z])=>o[x+','+z]=id)});return o}
+function coverOf(att,tgt,from){if(!att||!tgt||att===tgt)return 'none';const cA=from?(()=>{const b=bigOf(att),o=[];for(let i=0;i<b;i++)for(let j=0;j<b;j++)o.push([from.x+i,from.z+j]);return o})():cellsOf(att);const skipA=cA.map(([x,z])=>x+','+z),skipT=cellsOf(tgt).map(([x,z])=>x+','+z);const skip=new Set(skipA.concat(skipT));const occ=occMap([att,tgt]);
+  const p=from||posOf(att),b=bigOf(att);if(!p)return 'none';let best='total';
+  for(const [ax,az] of cornersOf(p.x,p.z,b,.05).concat([[p.x+b/2,p.z+b/2]]))for(const [tx,tz] of cellsOf(tgt)){const g=grade(cornersOf(tx,tz).map(([cx,cz])=>lineBlock(ax,az,cx,cz,skip,occ)));if(COVR[g]<COVR[best])best=g;if(best==='none')return best}
+  return best}
+// cover from a point (the center of a Fireball, the tip of a cone) to a creature
+function coverFromPt(ox,oz,tgt){const skip=new Set(cellsOf(tgt).map(([x,z])=>x+','+z));const occ=occMap([tgt]);let best='total';
+  for(const [tx,tz] of cellsOf(tgt)){const g=grade(cornersOf(tx,tz).concat([[tx+.5,tz+.5]]).map(([cx,cz])=>lineBlock(ox,oz,cx,cz,skip,occ)));if(COVR[g]<COVR[best])best=g}return best}
+function ignoresCover(att,o){const pc=pcOf(att);if(!pc)return false;if(o.spell&&R.has(pc,/^Spell Sniper/i))return 'Spell Sniper';if(o.ranged&&!o.spell&&R.has(pc,/^Sharpshooter/i))return 'Sharpshooter';return false}
+function coverAC(att,tgt,o={}){const c=coverOf(att,tgt,o.from);if(c==='none'||c==='total')return {c,v:0,why:''};const ig=ignoresCover(att,o);if(ig)return {c,v:0,why:`${COVN[c]} ignored (${ig})`};return {c,v:COVAC[c],why:`${COVN[c]}: +${COVAC[c]} AC`}}
+function coverDex(ar,tgt){if(!ar||ar.t==='wall'||ar.t==='aura')return 0;const c=coverFromPt(ar.ox,ar.oz,tgt);return c==='half'?2:c==='three'?5:0}
+
+// ---- fog of war: what the party can see together ----
+const fogOn=()=>!!fxAll().cfgfog;
+let fogSeen=null,fogSig='',fogObj=null,fogT=0;
+function partyEyes(){return Object.keys(B().pcs||{}).filter(id=>pcOf(id)&&!conds(id).has('unconscious')&&!conds(id).has('blinded'))}
+function fogCompute(){const g=grid();if(!g)return null;const eyes=partyEyes();const sig=eyes.map(id=>{const p=posOf(id);return id+p.x+','+p.z}).join('|')+sightSig;
+  if(fogSeen&&sig===fogSig)return fogSeen;fogSig=sig;const seen=new Uint8Array(g.W*g.D);
+  eyes.forEach(id=>{for(let z=0;z<g.D;z++)for(let x=0;x<g.W;x++){const i=z*g.W+x;if(!seen[i]&&seesCell(id,x,z))seen[i]=1}});return fogSeen=seen}
+const fogFor=()=>fogOn()&&(!K.isDM()||K.tv);
+function seenByParty(id){if(!fogOn())return true;const s=fogCompute();if(!s)return true;if(conds(id).has('invisible')&&!marks(id).has('outlined'))return false;return cellsOf(id).some(([x,z])=>s[z*K.W+x])}
+function fogTick(dt){fogT-=dt;if(fogT>0)return false;fogT=.25;const T=K.T;let changed=false;
+  if(!fogOn()){if(fogObj){K.root.remove(fogObj);fogObj=null;changed=true}Object.values(K.minis).forEach(m=>{if(m.fogHid){m.g.visible=true;m.fogHid=false;changed=true}});return changed}
+  const seen=fogCompute();if(!seen)return false;const W=K.W,D=K.D;const hide=fogFor();
+  if(!fogObj){const data=new Uint8Array(W*D*4);const tex=new T.DataTexture(data,W,D);tex.magFilter=T.LinearFilter;tex.minFilter=T.LinearFilter;
+    fogObj=new T.Mesh(new T.PlaneGeometry(W,D),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));fogObj.rotation.x=-Math.PI/2;fogObj.position.set(W/2,.045,D/2);fogObj.renderOrder=5;fogObj.userData.sig='';K.root.add(fogObj)}
+  const sig=fogSig+(hide?1:0);if(fogObj.userData.sig!==sig){fogObj.userData.sig=sig;const tex=fogObj.material.map,d=tex.image.data;
+    for(let z=0;z<D;z++)for(let x=0;x<W;x++){const i=((D-1-z)*W+x)*4;d[i]=12;d[i+1]=16;d[i+2]=30;d[i+3]=seen[z*W+x]?0:(hide?200:80)}tex.needsUpdate=true;changed=true}
+  Object.entries(K.minis).forEach(([id,m])=>{if(!foeOf(id))return;const show=!hide||seenByParty(id);if(!show&&m.g.visible){m.g.visible=false;m.fogHid=true;changed=true}else if(show&&m.fogHid){m.g.visible=true;m.fogHid=false;changed=true}});
+  return changed}
+
+// ---- Silence and spells with a Verbal component ----
+const NOV=new Set(['Minor Illusion','True Strike','Catapult','Mind Spike','Message']);
+const needsV=n=>!NOV.has(n);
+function silenced(id){if(marks(id).has('silenced'))return 'Silenced';const z=Object.values(fxAll()).find(f=>f.kind==='zone'&&f.silence&&inZone(f,id));return z?'inside '+z.n:''}
+function subtleOK(pc){return pc&&(R.has(pc,/Subtle Spell/i)||/Subtle Spell/i.test(JSON.stringify((pc.dnd||{}).acts||[])))}
 /* ======================= hover info ======================= */
 function tipExtra(c){if(!c)return '';const out=[];Object.values(fxAll()).forEach(f=>{if(f.kind!=='zone'||!f.shape)return;const sh=f.follow&&f.src&&center(f.src)?{...f.shape,ox:center(f.src).x,oz:center(f.src).z}:f.shape;if(!cellIn(sh,c.x,c.z))return;
     const sp=R.spellBy(f.spell||f.n)||{};const what=[];if(f.obscure)what.push('Heavily obscured: creatures inside are effectively Blinded to things beyond it.');if(f.start)what.push(`Start a turn here: ${AB[f.start.save]} save DC ${f.dc}${f.start.note?'. '+f.start.note:''}`);if(f.end)what.push(`End a turn here or next to it: ${f.end.dmg.map(d=>d.join(' ')).join(' + ')}${f.end.save?`, ${AB[f.end.save]} save DC ${f.dc} for half`:''}.`);
     if(!what.length&&sp.note)what.push(sp.note);out.push(`<span class="tt-zone"><b>${esc(f.n)}</b>${f.src?` (${esc(nameOf(f.src))})`:''}: ${esc(what.join(' ')||'Lingering magic.')}</span>`)});
   if(act0&&act0.sp&&act0.sp.area&&act0.step==='aim'){const ar=areaAt(c);if(ar){const ins=inside(ar);out.push(`<span class="tt-zone"><b>${esc(act0.sp.n)}</b>: ${ar.far?'out of range':ins.length?'catches '+esc(ins.map(nameOf).join(', ')):'nobody inside'}</span>`)}}
+  if(fogFor()){const sn=fogCompute();if(sn&&!sn[c.z*K.W+c.x])out.push('<span class="tt-zone"><b>Out of sight</b>: nobody in the party can see this square.</span>')}
+  if(act0&&act0.who&&(act0.type==='attack'||(act0.sp&&act0.sp.tg&&!act0.sp.area))&&act0.step==='aim'){const id=K.miniAt({clientX:K._mx,clientY:K._my})||Object.entries(K.occupied()).find(([k])=>k===c.x+','+c.z)?.[1]?.id;
+    if(id&&id!==act0.who){const cv=coverOf(act0.who,id);const seen=sees(act0.who,id);out.push(`<span class="tt-zone"><b>${esc(nameOf(id))}</b>: ${cv==='none'?'no cover':COVN[cv]+(cv==='total'?' (can’t be targeted)':cv==='half'?' (+2 AC, +2 DEX saves)':' (+5 AC, +5 DEX saves)')}${seen?'':' · out of sight'}</span>`)}}
+  const sil=Object.values(fxAll()).find(f=>f.kind==='zone'&&f.silence&&cellIn(zoneShape(f),c.x,c.z));if(sil&&!out.some(x=>x.includes('Silence')))out.push(`<span class="tt-zone"><b>${esc(sil.n)}</b>: no sound. Creatures inside are Deafened, immune to thunder damage, and can’t cast spells with a Verbal component.</span>`);
   return out.join('')}
 /* ======================= keyboard ======================= */
 // WASD pan, Q/E turn, Space ends the turn; more in the guide
@@ -1084,6 +1167,10 @@ function ui(a,b,ev){if(!a.startsWith('x-'))return false;const who=actor();
     case 'x-back':if(act0){act0.step='aim';act0.tg=act0.sp&&act0.sp.area?[]:act0.tg;act0.area=null;act0.dest=null;K.panel();preview3d()}break;
     case 'x-untg':if(act0){act0.tg.splice(+b.dataset.i,1);K.panel();preview3d()}break;
     case 'x-go':if(act0&&act0.tg.length){if(act0.sp&&act0.sp.tg&&act0.sp.tg.rep&&act0.tg.length<act0.tgN){const base=[...new Set(act0.tg)];let i=0;while(act0.tg.length<act0.tgN)act0.tg.push(base[i++%base.length])}goConfirm()}break;
+    case 'x-fxpick':act0={type:'fxpick',step:'confirm',col:'#4a4a6a'};K.panel();break;
+    case 'x-fog':act({label:fogOn()?'Fog of war is off':'Fog of war is on: players only see what their characters can see',fx:fogOn()?{del:['cfgfog']}:{add:[{id:'cfgfog',kind:'cfg'}]},noundo:true});break;
+    case 'x-fxdel':act({label:`${(fxAll()[b.dataset.v]||{}).n||'Effect'} removed`,fx:{del:[b.dataset.v]}}).then(()=>K.panel());break;
+    case 'x-fxput':{const sp=R.spellBy(b.dataset.v);if(!sp)break;act0={type:'place',sp,step:'aim',title:`Place ${sp.n}: click where its center goes`,tg:[],col:sp.col||'#8aa0c0'};K.panel();break}
     case 'x-mswap':if(act0){act0.mswap=b.dataset.v===act0.w.mastery?null:b.dataset.v;K.panel()}break;
     case 'x-heroic':if(act0&&act0.res){atkCount().once.heroic=1;act0.reroll=1;act0.step='confirm';if(act0.res.typed){act0.res=null;K.panel();H().toast('Heroic Inspiration: roll the d20 again and type the new number.')}else rollAttack()}break;
     case 'x-umode':if(act0){act0.umode=b.dataset.v;K.panel()}break;
@@ -1279,7 +1366,7 @@ setInterval(presence,2000);
 function partyStrip(){if(K.tv&&!K.isDM())return '';const on=party().filter(c=>(B().pcs||{})[c.id]);if(!on.length)return '';
   return `<div class="tt-order tx-party"><span class="tt-ord-h">Party</span>${on.map(c=>{const live=isLive(c.id);const col=(H().crestCol&&H().crestCol(c.id))||'#888';
     return `<span class="tt-ochip ${live?'live':'away'}${c.id===K.myId()?' me':''}" style="--oc:${col}" title="${live?'Watching the map':'Not on the map: the DM moves and rolls for them'}"><b>${esc(K.nameOf(c.id))}</b></span>`}).join('')}${K.isDM()?`<span class="tt-ord-w">${on.filter(c=>isLive(c.id)).length} of ${on.length} live</span>`:''}</div>`}
-window.TTX={side,over,ui,down,move,up,sync,tick,esc:esc2,turnBtns,change,tools,key,tipExtra,isLive,partyStrip,speed,filterReach,canFly,_dbg:{rollDamage,weaponList,applyDef,saveRoll,spellDice,get opps(){return opps},get prev(){return prevPos},meleeReach,gapFt}};
+window.TTX={_sight:{sees,coverOf,coverFromPt,seesCell,seenByParty,fogCompute,silenced},side,over,ui,down,move,up,sync,tick,esc:esc2,turnBtns,change,tools,key,tipExtra,isLive,partyStrip,speed,filterReach,canFly,_dbg:{rollDamage,weaponList,applyDef,saveRoll,spellDice,get opps(){return opps},get prev(){return prevPos},meleeReach,gapFt}};
 // refresh once the module is in
 if(K.ready){K.poll(true)}
 })();

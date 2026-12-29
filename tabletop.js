@@ -365,7 +365,7 @@ function resize(){if(!ren||!el)return;const w=el.clientWidth,h=el.clientHeight;i
 const ray=()=>new T.Raycaster();
 function ndc(ev){const r=cv.getBoundingClientRect();return new T.Vector2(((ev.clientX-r.left)/r.width)*2-1,-((ev.clientY-r.top)/r.height)*2+1)}
 function cellAt(ev){const rc=ray();rc.setFromCamera(ndc(ev),cam);const pl=new T.Plane(new T.Vector3(0,1,0),0),v=new T.Vector3();if(!rc.ray.intersectPlane(pl,v))return null;const x=Math.floor(v.x),z=Math.floor(v.z);return x>=0&&x<W&&z>=0&&z<D?{x,z}:null}
-function miniAt(ev){const rc=ray();rc.setFromCamera(ndc(ev),cam);const hits=rc.intersectObjects(Object.values(minis).map(m=>m.g),true);for(const h of hits){let o=h.object;while(o&&!o.userData.id)o=o.parent;if(o&&!o.isSprite)return o.userData.id}return null}
+function miniAt(ev){const rc=ray();rc.setFromCamera(ndc(ev),cam);const hits=rc.intersectObjects(Object.values(minis).filter(m=>m.g.visible).map(m=>m.g),true);for(const h of hits){let o=h.object;while(o&&!o.userData.id)o=o.parent;if(o&&!o.isSprite)return o.userData.id}return null}
 const posOf=id=>(B.pcs||{})[id]||allFoes()[id];
 
 /* ---------------- input ---------------- */
@@ -384,7 +384,7 @@ function dropLift(){const L=lift;lift=null;cv.style.cursor='';if(tipEl)tipEl.hid
   if(!L.ok||!L.cell){L.m.g.position.set(L.m.p.x+big/2,0,L.m.p.z+big/2);H().toast('Can’t set it down there.',true);dirty=true;return}
   L.m.g.position.y=0;const p={x:L.cell.x,z:L.cell.z,face:L.m.g.rotation.y};L.m.p={...L.m.p,...p};
   const local=(B.pcs||{})[L.id]?B.pcs:(B.foes||{})[L.id]?B.foes:HID.foes;if(local&&local[L.id])local[L.id]={...local[L.id],...p};drawCircle();dirty=true;pMove(L.id,p,true)}
-function onMove(ev){if(window.TTX&&window.TTX.move(ev))return;const f0=fingers.get(ev.pointerId);
+let mxy=[0,0];function onMove(ev){mxy=[ev.clientX,ev.clientY];if(window.TTX&&window.TTX.move(ev))return;const f0=fingers.get(ev.pointerId);
   if(f0&&drag){const dx=ev.clientX-f0[0],dy=ev.clientY-f0[1];drag.moved+=Math.abs(dx)+Math.abs(dy);fingers.set(ev.pointerId,[ev.clientX,ev.clientY]);
     if(fingers.size===1){if(drag.piece){if(!lift&&drag.moved>4)pickUp(drag.piece,ev);if(lift)moveLift(ev);return}
       const right=ev.buttons&2,middle=ev.buttons&4;if(right||(ev.shiftKey&&!middle)){cam3.yaw-=dx*.008;cam3.pitch+=dy*.006;placeCam()}else camSlide(dx,dy);return}
@@ -732,6 +732,6 @@ window.Tabletop={
   _cam(o){camRun++;if(o.dist!=null&&o.dist<CAMO.minDist)o.dist=CAMO.minDist;Object.assign(cam3,o);placeCam()},
   _k:{get T(){return T},get root(){return root},get scene(){return scene},get cam(){return cam},get cv(){return cv},get el(){return el},get B(){return B},get HID(){return HID},get MAP(){return MAP},get sel(){return sel},get tv(){return tv},get ready(){return ready},
     minis,TER,W,D,H,BID,cam3,monster,figure,SZ,posOf,allFoes,isDM,myId,nameOf,isPC,curId,inCombat,CB,send,pOp,pMove,labelSprite,rollAndSend,rollValues,finishRoll,rollText,throwDice,panel,cellAt,miniAt,occupied,canStand,reachFrom,reachFly,pathTo,dist,key,baseSpeed,leftFt,animateTo,
-    dirty(){dirty=true},get visible(){return visible},banner,esc,sg,select,deselect,ndc,ray,poll,speedOf,clearObj,syncMinis,hpWord,placeCam,flyTo,camTurn,camSlide,setLocal(id,p){const local=(B.pcs||{})[id]?B.pcs:(B.foes||{})[id]?B.foes:HID.foes;if(local&&local[id])local[id]={...local[id],...p};const m=minis[id];if(m)m.p={...m.p,...p}}}
+    dirty(){dirty=true},get visible(){return visible},banner,esc,sg,select,deselect,ndc,ray,poll,speedOf,clearObj,syncMinis,hpWord,placeCam,get _mx(){return mxy[0]},get _my(){return mxy[1]},flyTo,camTurn,camSlide,setLocal(id,p){const local=(B.pcs||{})[id]?B.pcs:(B.foes||{})[id]?B.foes:HID.foes;if(local&&local[id])local[id]={...local[id],...p};const m=minis[id];if(m)m.p={...m.p,...p}}}
 };
 })();
