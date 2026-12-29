@@ -946,6 +946,39 @@ body.tt-on .foot,body.tt-on #pindock{display:none}
 #tt .tt-tip[hidden]{display:none}#tt .tt-tip b{font-size:.92rem}#tt .tt-tip .tt-ft{color:#ffe08a;font-weight:700}
 #tt.tv .tt-side>*:not(.tt-circ),#tt.tv .tt-tools .btn:not([data-tt=tv]),#tt.tv .tt-help{display:none}
 @media (max-width:760px){#tt .tt-help{display:none}#tt .tt-tip{bottom:auto;top:118px;left:8px;width:220px}#tt .tt-side{top:auto;bottom:44px;right:8px;left:8px;width:auto;max-height:42%}#tt .tt-title span{display:none}}
+
+/* tabletop: turns, initiative and dice */
+#tt .tt-order{position:absolute;left:12px;right:330px;top:62px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;pointer-events:auto}
+#tt .tt-ord-h{font:700 .72rem var(--f-num);letter-spacing:.08em;text-transform:uppercase;color:#f4ecd8;background:rgba(20,16,12,.75);padding:5px 10px;border-radius:999px}
+#tt .tt-ord-w{font-size:.8rem;color:#ffe08a;background:rgba(20,16,12,.65);padding:4px 10px;border-radius:999px}
+#tt .tt-ochip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,250,240,.94);color:#2b2418;border-radius:999px;padding:3px 6px 3px 10px;border-left:5px solid var(--oc);font-size:.85rem;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .2s}
+#tt .tt-ochip i{font-style:normal;font:700 .78rem var(--f-num);background:#2b2418;color:#f7e7b4;border-radius:999px;padding:1px 7px}
+#tt .tt-ochip.on{transform:translateY(-2px) scale(1.08);box-shadow:0 0 0 3px #7dff9a,0 6px 14px rgba(0,0,0,.35)}
+#tt .tt-ochip.me b{text-decoration:underline;text-decoration-thickness:2px}
+#tt .tt-ox{border:0;background:none;color:#a63e2e;font-weight:700;cursor:pointer;padding:0 2px}
+#tt .tt-banner{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(.8);font:400 3rem var(--f-display);color:#fff;text-shadow:0 3px 14px rgba(0,0,0,.6);opacity:0;pointer-events:none}
+#tt .tt-banner.on{animation:ttban 2.4s ease}
+@keyframes ttban{0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}15%,70%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
+#tt .tt-turn{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center;background:rgba(255,250,240,.96);color:#2b2418;border-radius:16px;padding:10px 16px;box-shadow:0 8px 24px rgba(0,0,0,.35);border-top:4px solid #3aa55a;max-width:calc(100% - 24px)}
+#tt .tt-turn.small{padding:6px 12px;gap:10px;font-size:.86rem;border-top-color:#8a8a8a}
+#tt .tt-tn{display:flex;flex-direction:column}#tt .tt-tn b{font:400 1.2rem var(--f-display)}#tt .tt-tn span{font-size:.75rem;color:#6a6356}
+#tt .tt-mv{display:flex;flex-direction:column;gap:3px;min-width:150px;font-size:.82rem}
+#tt .tt-mvbar{height:8px;border-radius:999px;background:#e2d8c2;overflow:hidden}#tt .tt-mvbar i{display:block;height:100%;background:linear-gradient(90deg,#3aa55a,#7dd38f);border-radius:999px;transition:width .3s}
+#tt .tt-pips{display:flex;gap:6px}
+#tt .tt-pip{border:2px solid #3aa55a;background:#eaf7ee;color:#1f5a32;border-radius:999px;padding:3px 11px;font:700 .78rem var(--f-body);cursor:pointer}
+#tt .tt-pip.used{border-color:#b8aea0;background:#ece6da;color:#8a8070;text-decoration:line-through}
+#tt .tt-init{border-left:5px solid #3aa55a;display:flex;flex-direction:column;gap:4px}
+#tt .tt-init b,#tt .tt-dmc b,#tt .tt-tray b{font:400 1.08rem var(--f-display)}
+#tt .tt-in{display:flex;align-items:center;gap:6px;font-size:.82rem;color:#5f5546}
+#tt .tt-in input,#tt .tt-dminit input{width:4.2em;padding:4px 6px;border:1px solid #d8ccb6;border-radius:8px;background:#fff;color:#2b2418;font:600 .9rem var(--f-body)}
+#tt .tt-dmc{border-left:5px solid #b8423a;display:flex;flex-direction:column;gap:6px}
+#tt .tt-dminit{align-items:center;margin-top:0}#tt .tt-dminit span{flex:1;font-size:.86rem}
+#tt .tt-dice{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:6px}
+#tt .tt-die{position:relative;border:1px solid #d8ccb6;background:#fff;border-radius:10px;padding:8px 0;font:700 .82rem var(--f-num);color:#2b2418;cursor:pointer}
+#tt .tt-die.on{background:#2b2418;color:#f7e7b4;border-color:#2b2418}
+#tt .tt-die i{position:absolute;top:-6px;right:-6px;font-style:normal;background:#b8423a;color:#fff;border-radius:999px;font-size:.7rem;padding:0 6px}
+#tt.tv .tt-order{right:12px}
+@media (max-width:760px){#tt .tt-order{right:12px;top:100px}#tt .tt-turn{bottom:auto;top:140px;gap:8px;padding:8px 10px}#tt .tt-mv{min-width:110px}}
 </style>
 </head>
 <body>
@@ -3122,7 +3155,7 @@ window.TT_HOST={api,rpc,me:()=>ME,pin:()=>PIN,party:()=>(D&&D.party)||[],items,f
 let TTLOAD=null;
 function ttShow(on){if(!on){window.Tabletop&&window.Tabletop.hide();return}
   if(window.Tabletop){window.Tabletop.show();return}
-  if(!TTLOAD){TTLOAD=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='tabletop.js?v=3';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+  if(!TTLOAD){TTLOAD=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='tabletop.js?v=4';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
   TTLOAD.then(()=>{if(tab()==='encounter')window.Tabletop.show()}).catch(()=>toast('Could not load the tabletop.',true))}
 })();
 </script>

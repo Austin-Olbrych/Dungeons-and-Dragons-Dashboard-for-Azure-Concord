@@ -229,11 +229,30 @@ const allFoes=()=>Object.assign({},B.foes||{},isDM()&&!tv?Object.fromEntries(Obj
 const isDM=()=>H().me()==='dm'&&!!H().pin();
 const myId=()=>{const m=H().me();return m&&m!=='dm'&&m!=='pin'?m:null};
 const canMove=id=>isDM()||id===myId();
+const canWalk=id=>isDM()||(id===myId()&&(!inCombat()||curId()===id));
 async function poll(force){if(!visible||busy)return;try{const r=await H().api(`/rest/v1/docs?id=eq.${encodeURIComponent(BID())}&select=data`);const d=r&&r[0]&&r[0].data;if(!d){err='The table isn’t set up yet: run fix-23 in Supabase.';panel();return}
-    if(force||d.rev!==lastRev){lastRev=d.rev;B=d;if(isDM())await pullHidden();syncMinis();panel()}}catch(e){}}
+    if(force||d.rev!==lastRev){const was=curId();lastRev=d.rev;B=d;if(isDM())await pullHidden();syncMinis();seeRoll();panel();const now=curId();if(now&&now!==was&&now===myId())banner('Your turn')}}catch(e){}}
+let lastRollN=null;const thrown=new Set();
+function seeRoll(){const r=B.roll;if(!r){lastRollN=lastRollN??0;return}if(lastRollN===null){lastRollN=r.n;return}if(r.n===lastRollN)return;lastRollN=r.n;
+  if(thrown.has(r.seed))return;if(r.phys&&(r.dice||[]).length)throwDice(r);else H().toast(`${r.who}: ${r.why?r.why+' ':''}${r.total} (rolled at the table)`)}
+function banner(t){const b=el&&el.querySelector('.tt-banner');if(!b)return;b.textContent=t;b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}
+// throw dice now on this screen and send the roll so every screen plays it
+function rollAndSend(spec,mod,why,opts={}){const dice=rollValues(spec);const me=myId(),p=opts.at||(me&&(B.pcs||{})[me])||{x:cam3.tx-.5,z:cam3.tz-.5};
+  const seed=1+Math.floor(Math.random()*2e9),col=opts.col||(me&&H().crestCol?H().crestCol(me):'#7a2a2a');
+  dice.forEach((d,i)=>{d.tx=p.x+.5;d.tz=p.z+.5;if(opts.cols)d.col=opts.cols[i];if(opts.names)d.nm=opts.names[i]});
+  const total=dice.reduce((a,d)=>a+d.v,0)+(mod||0);const roll={who:opts.who||(me?nameOf(me):'DM'),why,dice,mod:mod||0,total,seed,col,phys:true};
+  thrown.add(seed);throwDice(roll);return roll}
+const nameOf=id=>{const c=(H().party()||[]).find(x=>x.id===id);return c?(H().first?H().first(c.name):c.name):(allFoes()[id]||{}).name||id};
 async function pullHidden(){try{const g=await H().rpc('dm_get',{pin:H().pin()});HID=(g&&g.docs&&g.docs[BID()+'-dm'])||{foes:{}}}catch(e){}}
 async function send(fn,args,ok){busy=true;try{const r=await H().rpc(fn,args);if(typeof r==='string'&&r!=='ok')throw new Error(r);busy=false;await poll(true);if(ok)H().toast(ok)}catch(e){busy=false;H().toast(e.message||String(e),true);await poll(true)}}
-const pMove=(id,p)=>isDM()?send('dm_board',{pin:H().pin(),bid:BID(),op:(B.pcs||{})[id]||(H().party()||[]).some(c=>c.id===id)?'pc_move':'foe_move',a:{id,...p}}):send('p_board',{bid:BID(),actor:myId(),op:'move',a:p});
+const CB=()=>B.combat||null,inCombat=()=>!!(CB()&&CB().phase==='on'),curId=()=>inCombat()&&CB().cur?CB().cur.id:null;
+const isPC=id=>(H().party()||[]).some(c=>c.id===id);
+const baseSpeed=id=>{if(isPC(id))return speedOf((H().party()||[]).find(c=>c.id===id)||{});const f=allFoes()[id];return (f&&f.speed)||30};
+const leftFt=id=>{if(!inCombat()||curId()!==id)return baseSpeed(id);const c=CB().cur;return Math.max(0,baseSpeed(id)*(c.dash?2:1)-(c.move||0))};
+const pMove=(id,p,free)=>{const turn=!free&&inCombat()&&curId()===id;const a={id,...p,speed:baseSpeed(id)};
+  if(isDM())return send('dm_board',{pin:H().pin(),bid:BID(),op:isPC(id)?'pc_move':'foe_move',a:{...a,turn}});
+  return send('p_board',{bid:BID(),actor:myId(),op:free?'place':'move',a})};
+const pOp=(op,a,ok)=>isDM()?send('dm_board',{pin:H().pin(),bid:BID(),op,a:a||{}},ok):send('p_board',{bid:BID(),actor:myId(),op,a:a||{}},ok);
 const dm=(op,a,ok)=>send('dm_board',{pin:H().pin(),bid:BID(),op,a:a||{}},ok);
 
 /* ---------------- syncing minis with the data ---------------- */
@@ -308,7 +327,7 @@ const posOf=id=>(B.pcs||{})[id]||allFoes()[id];
 /* ---------------- input ---------------- */
 let drag=null,hold=null,lift=null;
 function onDown(ev){if(lift&&ev.button===2){cancelLift();return}if(ev.button===2||ev.shiftKey||ev.button===1){drag={pan:true,x:ev.clientX,y:ev.clientY,moved:0};}else drag={pan:false,x:ev.clientX,y:ev.clientY,moved:0};cv.setPointerCapture(ev.pointerId);
-  clearTimeout(hold);if(!drag.pan&&mode==='move'){const id=miniAt(ev);if(id&&canMove(id))hold=setTimeout(()=>{if(drag&&drag.moved<=6)pickUp(id,ev)},420)}}
+  clearTimeout(hold);if(!drag.pan&&mode==='move'){const id=miniAt(ev);if(id&&canMove(id)&&(isDM()||!inCombat()))hold=setTimeout(()=>{if(drag&&drag.moved<=6)pickUp(id,ev)},420)}}
 function pickUp(id,ev){const m=minis[id];if(!m)return;deselect();lift={id,m,ok:null,cell:null};drag=null;m.g.position.y=.55;m.g.scale.setScalar(1.08);cv.style.cursor='grabbing';
   const big=m.big||1;const ring=new T.Mesh(new T.PlaneGeometry(.96*big,.96*big),new T.MeshBasicMaterial({color:'#4aa3ff',transparent:true,opacity:.45,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.05;lift.mark=ring;root.add(ring);
   if(tipEl){tipEl.innerHTML='<b>Picked up</b><span>Let go on any open square. Outside combat this doesn’t use any movement. Right-click to put it back.</span>';tipEl.hidden=false}moveLift(ev);dirty=true}
@@ -317,7 +336,7 @@ function moveLift(ev){const c=cellAt(ev);if(!c||!lift)return;const big=lift.m.bi
 function dropLift(){const L=lift;lift=null;cv.style.cursor='';if(tipEl)tipEl.hidden=true;if(!L)return;root.remove(L.mark);L.m.g.scale.setScalar(1);const big=L.m.big||1;L.m.p={...L.m.p,fly:false};
   if(!L.ok||!L.cell){L.m.g.position.set(L.m.p.x+big/2,0,L.m.p.z+big/2);H().toast('Can’t set it down there.',true);dirty=true;return}
   L.m.g.position.y=0;const p={x:L.cell.x,z:L.cell.z,face:L.m.g.rotation.y};L.m.p={...L.m.p,...p};
-  const local=(B.pcs||{})[L.id]?B.pcs:(B.foes||{})[L.id]?B.foes:HID.foes;if(local&&local[L.id])local[L.id]={...local[L.id],...p};drawCircle();dirty=true;pMove(L.id,p)}
+  const local=(B.pcs||{})[L.id]?B.pcs:(B.foes||{})[L.id]?B.foes:HID.foes;if(local&&local[L.id])local[L.id]={...local[L.id],...p};drawCircle();dirty=true;pMove(L.id,p,true)}
 function onMove(ev){if(lift){moveLift(ev);return}if(drag){const dx=ev.clientX-drag.x,dy=ev.clientY-drag.y;drag.moved+=Math.abs(dx)+Math.abs(dy);drag.x=ev.clientX;drag.y=ev.clientY;if(drag.moved>6){
       if(drag.pan){const s=cam3.dist/600;cam3.tx-=(dx*Math.cos(cam3.yaw)+dy*Math.sin(cam3.yaw))*s;cam3.tz-=(-dx*Math.sin(cam3.yaw)+dy*Math.cos(cam3.yaw))*s;cam3.tx=Math.max(0,Math.min(W,cam3.tx));cam3.tz=Math.max(0,Math.min(D,cam3.tz))}
       else{cam3.yaw-=dx*.006;cam3.pitch=Math.max(.35,Math.min(1.45,cam3.pitch+dy*.005))}placeCam()}return}
@@ -338,12 +357,12 @@ function click(ev){const c=cellAt(ev),id=miniAt(ev);
   if(sel&&c&&reach){const k=key(c.x,c.z);if(reach.best[k]!==undefined&&reach.best[k]>0){const pts=pathTo(reach,c.x,c.z,posOf(sel));const last=pts[pts.length-2]||pts[0],face=Math.atan2(c.x-last.x,c.z-last.z);
       const m=minis[sel],fly=!!reach.fly;animateTo(m,reach.jump?[pts[0],pts[pts.length-1]]:pts,face,{jump:!!reach.jump,fly});m.p={...m.p,x:c.x,z:c.z,fly};
       const local=(B.pcs||{})[sel]?B.pcs:(B.foes||{})[sel]?B.foes:HID.foes;if(local&&local[sel])local[sel]={...local[sel],x:c.x,z:c.z,face,fly};
-      const id2=sel;deselect();pMove(id2,{x:c.x,z:c.z,face,fly});return}
-    if(c&&reach.best[key(c.x,c.z)]===undefined){const t=MAP.cell(c.x,c.z);H().toast(TER[t]&&TER[t].block?`${TER[t].n}: you can’t stand there.`:'Too far for one move.',true)}}
-  if(id&&!canMove(id)){select(id,true);return}
+      const id2=sel,cost=reach.best[k];deselect();pMove(id2,{x:c.x,z:c.z,face,fly,cost});return}
+    if(c&&reach.best[key(c.x,c.z)]===undefined){const t=MAP.cell(c.x,c.z);H().toast(TER[t]&&TER[t].block?`${TER[t].n}: you can’t stand there.`:inCombat()&&curId()===sel?`Too far: ${leftFt(sel)} ft left this turn.`:'Too far for one move.',true)}}
+  if(id&&!canWalk(id)){select(id,true);if(inCombat()&&id===myId())H().toast('Wait for your turn to move.');return}
   if(!id)deselect()}
 function select(id,look){if(id!==sel){mmode=((B.pcs||{})[id]||allFoes()[id]||{}).fly?'fly':'walk';jx2=false}sel=id;const m=minis[id],p=posOf(id);reach=null;
-  if(!look&&canMove(id)&&p){const isFoe=m.g.userData.kind==='foe',c=(H().party()||[]).find(x=>x.id===id);const spd=isFoe?(allFoes()[id].speed||30):speedOf(c||{});
+  if(!look&&canWalk(id)&&p){const isFoe=m.g.userData.kind==='foe',c=(H().party()||[]).find(x=>x.id===id);const spd=leftFt(id);
     if(mmode==='fly'&&(isDM()||(c&&flyer(c))))reach=reachFly(id,p,spd,m.big||1,isFoe);
     else if(mmode==='jump'&&c)reach=reachJump(id,p,spd,m.big||1,jumpFt(c));
     else reach=reachFrom(id,p,spd,m.big||1,isFoe)}
@@ -357,7 +376,10 @@ function posTip(){}
 
 /* ---------------- the panels ---------------- */
 const esc=s=>String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
-const PRESET=[{name:'Wolf',kind:'beast',size:'M',hp:11,ac:13,speed:40,col:'#6b6258'},{name:'Dire wolf',kind:'beast',size:'L',hp:37,ac:14,speed:50,col:'#4e4840'},{name:'Bandit',kind:'humanoid',size:'M',hp:11,ac:12,speed:30,col:'#6a3a2a'},{name:'Bandit captain',kind:'humanoid',size:'M',hp:65,ac:15,speed:30,col:'#3a2a4a'},{name:'Owlbear',kind:'brute',size:'L',hp:59,ac:13,speed:40,col:'#7a5a3a'}];
+const PRESET=[{name:'Wolf',kind:'beast',size:'M',hp:11,ac:13,speed:40,init:2,col:'#6b6258'},{name:'Dire wolf',kind:'beast',size:'L',hp:37,ac:14,speed:50,init:2,col:'#4e4840'},{name:'Bandit',kind:'humanoid',size:'M',hp:11,ac:12,speed:30,init:1,col:'#6a3a2a'},{name:'Bandit captain',kind:'humanoid',size:'M',hp:65,ac:15,speed:30,init:3,col:'#3a2a4a'},{name:'Owlbear',kind:'brute',size:'L',hp:59,ac:13,speed:40,init:1,col:'#7a5a3a'}];
+let trayOpen=false,tray={d4:0,d6:0,d8:0,d10:0,d12:0,d20:1},trayMod=0;
+const sg=n=>(n>=0?'+':'−')+Math.abs(n);
+const dexMod=c=>Math.floor(((+((c.scores||{}).dex)||10)-10)/2);
 function panel(){if(!el)return;const P=el.querySelector('.tt-ui');if(!P)return;const party=H().party()||[],me=myId(),st=circleState(),f=allFoes();
   const name=id=>{const c=party.find(x=>x.id===id);return c?(H().first?H().first(c.name):c.name):(f[id]||{}).name||id};
   const off=party.filter(c=>!(B.pcs||{})[c.id]);
@@ -369,10 +391,35 @@ function panel(){if(!el)return;const P=el.querySelector('.tt-ui');if(!P)return;c
         <span class="sub">${mmode==='jump'?`Long jump up to ${jumpFt(c)} ft with a 10 ft run-up (standing, half). Clears bushes, water, boulders and creatures, not trees or walls. Every foot jumped is a foot of movement.`:mmode==='fly'?'Flying: 5 ft a square over anything but walls. You stay in the air until you walk again.':''}</span>`:''}
       ${reach?'<span class="sub">Left-click a square to move. Right-click or Esc to cancel.</span>':''}<div class="tt-prev"></div>
       ${isDM()&&fo&&!tv?`<div class="tt-row">${fo.hidden?`<button class="btn sm primary" data-tt="reveal" data-id="${esc(sel)}">Reveal</button>`:`<button class="btn sm" data-tt="hide" data-id="${esc(sel)}">Hide</button>`}<button class="btn sm" data-tt="hp" data-d="-5" data-id="${esc(sel)}">−5 HP</button><button class="btn sm" data-tt="hp" data-d="-1" data-id="${esc(sel)}">−1</button><button class="btn sm" data-tt="hp" data-d="1" data-id="${esc(sel)}">+1</button><button class="btn sm" data-tt="del" data-id="${esc(sel)}">Remove</button></div>`:''}</div>`}
-  P.innerHTML=`<div class="tt-top"><div class="tt-title"><b>${esc(MAP.name)}</b><span>${esc(MAP.sub)}</span></div>
-    <div class="tt-tools"><button class="btn sm${mode==='measure'?' on':''}" data-tt="measure" title="Click two squares">Measure</button><button class="btn sm${gridOn?' on':''}" data-tt="grid">Grid</button><button class="btn sm" data-tt="top">Top view</button><button class="btn sm" data-tt="reset">Reset view</button>${me&&(B.pcs||{})[me]?'<button class="btn sm" data-tt="me">Find me</button>':''}<button class="btn sm${tv?' on':''}" data-tt="tv" title="Full screen with nothing hidden on show">TV view</button></div></div>
+  const C=CB(),cur=curId(),mine=myId();
+  const order=C&&C.order?C.order.filter(o=>(B.pcs||{})[o.id]||f[o.id]):[];
+  const strip=C?`<div class="tt-order">${C.phase==='init'?'<span class="tt-ord-h">Roll initiative</span>':`<span class="tt-ord-h">Round ${C.round||1}</span>`}${order.map(o=>{const pc=o.kind==='pc',col=pc?(H().crestCol&&H().crestCol(o.id))||'#888':'#b8423a';return `<span class="tt-ochip${o.id===cur?' on':''}${o.id===mine?' me':''}" style="--oc:${col}"><b>${esc(nameOf(o.id))}</b><i>${o.init}</i>${isDM()&&!tv?`<button class="tt-ox" data-tt="initdel" data-id="${esc(o.id)}" title="Take out of the order">×</button>`:''}</span>`}).join('')}
+      ${C.phase==='init'?(()=>{const miss=party.filter(c=>(B.pcs||{})[c.id]&&!order.some(o=>o.id===c.id));return miss.length?`<span class="tt-ord-w">Waiting: ${esc(miss.map(c=>name(c.id)).join(', '))}</span>`:''})():''}</div>`:'';
+  // your initiative, rolled here or typed from a real die
+  const needInit=C&&mine&&(B.pcs||{})[mine]&&!(C.order||[]).some(o=>o.id===mine)&&!tv;const meC=party.find(c=>c.id===mine)||{};
+  const initCard=needInit?`<div class="tt-init"><b>Roll initiative</b><span>Your bonus is ${sg(+meC.init||0)}.</span><div class="tt-row"><button class="btn primary" data-tt="initroll">Roll the d20</button></div>
+      <div class="tt-row"><label class="tt-in">Rolled a real die? <input type="number" min="1" max="20" id="tt-d20" placeholder="d20"></label><button class="btn sm" data-tt="inittype">Use it</button></div></div>`:'';
+  // the turn bar: yours on your turn, the DM's for whoever is up
+  let turnBar='';if(inCombat()&&cur&&(cur===mine||isDM())&&!tv){const c=C.cur,cap=baseSpeed(cur)*(c.dash?2:1),used=c.move||0,pct=cap?Math.min(100,used/cap*100):100,react=(C.react||{})[cur];
+    const pip=(k,l,on)=>`<button class="tt-pip${on?' used':''}" data-tt="use" data-v="${k}" data-on="${!on}" title="${on?'Used':'Click to mark used'}">${l}</button>`;
+    turnBar=`<div class="tt-turn"><div class="tt-tn"><b>${cur===mine?'Your turn':esc(nameOf(cur))+'’s turn'}</b><span>Round ${C.round||1}</span></div>
+      <div class="tt-mv"><div class="tt-mvbar"><i style="width:${100-pct}%"></i></div><span><b>${cap-used} ft</b> of ${cap} left${c.dash?' (dashing)':''}</span></div>
+      <div class="tt-pips">${pip('action','Action',c.action)}${pip('bonus','Bonus',c.bonus)}${pip('reaction','Reaction',react)}</div>
+      <div class="tt-row">${!c.dash&&!c.action?'<button class="btn sm" data-tt="dash" title="Uses your Action: double movement this turn">Dash</button>':''}${(c.log||[]).length?'<button class="btn sm" data-tt="undo">Undo move</button>':''}<button class="btn sm primary" data-tt="endturn">End turn</button></div></div>`}
+  else if(inCombat()&&mine&&(B.pcs||{})[mine]&&cur!==mine&&!tv){const react=(C.react||{})[mine];turnBar=`<div class="tt-turn small"><span>${esc(nameOf(cur))} is up.</span><button class="tt-pip${react?' used':''}" data-tt="use" data-v="reaction" data-on="${!react}">Reaction</button></div>`}
+  // the DM's combat card
+  const foesOut=Object.entries(B.foes||{}).filter(([id])=>!(C&&(C.order||[]).some(o=>o.id===id)));
+  const dmC=isDM()&&!tv?`<div class="tt-dmc"><b>Combat</b>${!C?`<span class="sub">Calls everyone on the table for initiative. Hidden monsters join when you reveal them.</span><button class="btn primary" data-tt="cstart">Start combat</button>`
+      :`${foesOut.length?`<button class="btn sm" data-tt="foeinit">Roll for ${foesOut.length} monster${foesOut.length>1?'s':''}</button>`:''}
+       ${C.phase==='init'?party.filter(c=>(B.pcs||{})[c.id]&&!(C.order||[]).some(o=>o.id===c.id)).map(c=>`<div class="tt-row tt-dminit"><span>${esc(name(c.id))}</span><input type="number" id="tt-di-${esc(c.id)}" placeholder="total"><button class="btn sm" data-tt="dminit" data-id="${esc(c.id)}">Set</button></div>`).join(''):''}
+       <div class="tt-row">${C.phase==='init'?'<button class="btn sm primary" data-tt="cbegin">Begin the fight</button>':'<button class="btn sm primary" data-tt="cnext">Next turn</button>'}<button class="btn sm" data-tt="cend">End combat</button></div>`}</div>`:'';
+  // the dice tray
+  const trayC=trayOpen&&!tv?`<div class="tt-tray"><b>Roll dice</b><div class="tt-dice">${Object.keys(DIE).map(t=>`<button class="tt-die${tray[t]?' on':''}" data-tt="tadd" data-v="${t}" title="Click to add, right-click to remove">${t}${tray[t]?`<i>${tray[t]}</i>`:''}</button>`).join('')}</div>
+      <div class="tt-row"><label class="tt-in">Bonus <input type="number" id="tt-mod" value="${trayMod}" style="width:4em"></label><button class="btn sm" data-tt="tclear">Clear</button><button class="btn sm primary" data-tt="troll">Roll</button></div></div>`:'';
+  P.innerHTML=`${strip}<div class="tt-banner"></div>${turnBar}<div class="tt-top"><div class="tt-title"><b>${esc(MAP.name)}</b><span>${esc(MAP.sub)}</span></div>
+    <div class="tt-tools"><button class="btn sm${mode==='measure'?' on':''}" data-tt="measure" title="Click two squares">Measure</button><button class="btn sm${gridOn?' on':''}" data-tt="grid">Grid</button><button class="btn sm" data-tt="top">Top view</button><button class="btn sm" data-tt="reset">Reset view</button>${me&&(B.pcs||{})[me]?'<button class="btn sm" data-tt="me">Find me</button>':''}<button class="btn sm${trayOpen?' on':''}" data-tt="tray">Dice</button><button class="btn sm${tv?' on':''}" data-tt="tv" title="Full screen with nothing hidden on show">TV view</button></div></div>
     ${err?`<div class="tt-err">${esc(err)}</div>`:''}
-    <div class="tt-side">${circ}${me&&!(B.pcs||{})[me]?`<button class="btn primary" data-tt="placeme">Put ${esc(name(me))} on the table</button>`:''}
+    <div class="tt-side">${initCard}${circ}${dmC}${trayC}${me&&!(B.pcs||{})[me]?`<button class="btn primary" data-tt="placeme">Put ${esc(name(me))} on the table</button>`:''}
       ${off.length&&isDM()&&!tv?`<div class="tt-off"><span class="sub">Not on the table: ${esc(off.map(c=>name(c.id)).join(', '))}</span><button class="btn sm" data-tt="placeall">Place the party at the west road</button></div>`:''}
       ${selBox}
       ${isDM()&&!tv?`<details class="tt-dm"${dmOpen?' open':''}><summary>DM · monsters and the table</summary><div class="tt-row">${PRESET.map((p,i)=>`<button class="btn sm" data-tt="add" data-i="${i}">+ ${esc(p.name)}</button>`).join('')}</div>
@@ -385,6 +432,26 @@ function panel(){if(!el)return;const P=el.querySelector('.tt-ui');if(!P)return;c
 function freeNear(sx,sz){const occ=occupied();for(let r=0;r<8;r++)for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){const x=sx+dx,z=sz+dz;if(canStand(x,z,1)&&!occ[key(x,z)])return {x,z}}return {x:sx,z:sz}}
 function onUI(ev){const b=ev.target.closest('[data-tt]');if(!b)return;const a=b.dataset.tt,id=b.dataset.id;
   if(a==='measure'){mode=mode==='measure'?'move':'measure';meas=null;measObj=clearObj(measObj);if(mode==='measure')deselect();panel()}
+  else if(a==='tray'){trayOpen=!trayOpen;panel()}
+  else if(a==='tadd'){tray[b.dataset.v]=Math.min(10,(tray[b.dataset.v]||0)+1);panel()}
+  else if(a==='tclear'){Object.keys(tray).forEach(k=>tray[k]=0);panel()}
+  else if(a==='troll'){trayMod=+((el.querySelector('#tt-mod')||{}).value||0)||0;const spec=Object.entries(tray).filter(([,n])=>n).map(([t,n])=>({t,n}));if(!spec.length){H().toast('Pick some dice first.',true);return}
+    const r=rollAndSend(spec,trayMod,'',{col:isDM()?'#7a2a2a':undefined});pOp('roll',{roll:r})}
+  else if(a==='initroll'){const c=(H().party()||[]).find(x=>x.id===myId());const mod=+c.init||0;const r=rollAndSend([{t:'d20',n:1}],mod,'Initiative');setTimeout(()=>pOp('init',{total:r.total,dex:dexMod(c),roll:r}),300)}
+  else if(a==='inittype'){const v=+((el.querySelector('#tt-d20')||{}).value||0);if(!(v>=1&&v<=20)){H().toast('Type the number on your d20 (1 to 20).',true);return}const c=(H().party()||[]).find(x=>x.id===myId());const mod=+c.init||0;
+    pOp('init',{total:v+mod,dex:dexMod(c),roll:{who:nameOf(myId()),why:'Initiative',dice:[{t:'d20',v}],mod,total:v+mod,seed:Date.now()%2e9,phys:false}},`Initiative ${v+mod}`)}
+  else if(a==='dminit'){const v=+((el.querySelector('#tt-di-'+id)||{}).value||0);if(!v){H().toast('Type their initiative total.',true);return}const c=(H().party()||[]).find(x=>x.id===id)||{};dm('init',{id,kind:'pc',total:v,dex:dexMod(c)})}
+  else if(a==='foeinit'){const C=CB();const out=Object.entries(B.foes||{}).filter(([fid])=>!(C.order||[]).some(o=>o.id===fid));if(!out.length)return;
+    const r=rollAndSend(out.map(()=>({t:'d20',n:1})),0,'Initiative',{who:'DM',col:'#7a2a2a',names:out.map(([,x])=>x.name),cols:out.map(()=>'#8a2a2a'),at:{x:cam3.tx-.5,z:cam3.tz-.5}});
+    r.dice.forEach((d,i)=>{d.mod=+out[i][1].init||0});const list=out.map(([fid,x],i)=>({id:fid,kind:'foe',total:r.dice[i].v+(+x.init||0),dex:+x.init||0}));r.total=list.reduce((s,x)=>s+x.total,0);
+    setTimeout(()=>dm('inits',{list,roll:r}),300)}
+  else if(a==='initdel')dm('init_del',{id});
+  else if(a==='cstart')dm('combat_start',{},'Initiative called');else if(a==='cbegin')dm('combat_begin',{},'The fight begins');else if(a==='cnext')dm('next');
+  else if(a==='cend'){if(Date.now()-clearArm<4000){dm('combat_end',{},'Combat over');clearArm=0}else{clearArm=Date.now();H().toast('Click End combat again to finish the fight.')}}
+  else if(a==='use'){pOp('use',{id:curId()&&b.dataset.v!=='reaction'?curId():(isDM()?curId():myId()),what:b.dataset.v,on:b.dataset.on==='true'})}
+  else if(a==='dash'){pOp('use',{id:curId(),what:'dash',on:true},'Dashing: double movement')}
+  else if(a==='undo'){pOp('undo',{},'Move undone');deselect()}
+  else if(a==='endturn'){deselect();if(isDM()&&curId()!==myId())dm('next');else pOp('end',{})}
   else if(a==='mm'){mmode=b.dataset.v;if(sel)select(sel)}
   else if(a==='jx2'){jx2=!jx2;if(sel)select(sel)}
   else if(a==='grid'){gridOn=!gridOn;const g=root.getObjectByName('grid');if(g)g.visible=gridOn;dirty=true;panel()}
@@ -402,14 +469,97 @@ function onUI(ev){const b=ev.target.closest('[data-tt]');if(!b)return;const a=b.
   else if(a==='pick'){select(id);const p=posOf(id);if(p){cam3.tx=p.x+.5;cam3.tz=p.z+.5;placeCam()}}}
 let clearArm=0;function confirmClear(){if(Date.now()-clearArm<4000)return true;clearArm=Date.now();H().toast('Click Clear the table again to take every mini off.');return false}
 
+/* ---------------- 3D dice ----------------
+   The number is chosen first, fairly. Then the throw is simulated (tumbling, bouncing off the ground, trees, walls,
+   boulders and minis), and the faces are numbered so the die comes to rest showing that number.
+   Every screen runs the same throw from the same seed. */
+const DIE={d4:{n:4,s:.34},d6:{n:6,s:.3},d8:{n:8,s:.32},d10:{n:10,s:.32},d12:{n:12,s:.34},d20:{n:20,s:.36}};
+const dieGeoCache={};
+function dieShape(t){if(dieGeoCache[t])return dieGeoCache[t];const s=DIE[t].s;let geo,faces=[];
+  if(t==='d10'){const a=s*1.05,b=s*.105,P=[[0,a,0],[0,-a,0]];for(let k=0;k<5;k++){const u=k*2*Math.PI/5;P.push([Math.cos(u)*s,b,Math.sin(u)*s])}for(let k=0;k<5;k++){const u=k*2*Math.PI/5+Math.PI/5;P.push([Math.cos(u)*s,-b,Math.sin(u)*s])}
+    const U=k=>2+(k%5),L=k=>7+(k%5),pos=[],fid=[];const tri=(i,j,k,f)=>{[i,j,k].forEach(v=>pos.push(...P[v]));fid.push(f)};
+    for(let k=0;k<5;k++){tri(0,U(k+1),L(k),k);tri(0,L(k),U(k),k);tri(1,L(k),U(k+1),5+k);tri(1,L(k+1),U(k+1),5+k)}
+    geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.computeVertexNormals();
+    for(let f=0;f<10;f++){const vs=[];fid.forEach((ff,i)=>{if(ff===f)for(let j=0;j<3;j++)vs.push(new T.Vector3(pos[(i*3+j)*3],pos[(i*3+j)*3+1],pos[(i*3+j)*3+2]))});faces.push(vs)}}
+  else{geo=t==='d4'?new T.TetrahedronGeometry(s):t==='d6'?new T.BoxGeometry(s*1.15,s*1.15,s*1.15):t==='d8'?new T.OctahedronGeometry(s):t==='d12'?new T.DodecahedronGeometry(s):new T.IcosahedronGeometry(s);
+    geo=geo.toNonIndexed();geo.computeVertexNormals();const p=geo.attributes.position,groups=[];
+    for(let i=0;i<p.count;i+=3){const a=new T.Vector3().fromBufferAttribute(p,i),b=new T.Vector3().fromBufferAttribute(p,i+1),c=new T.Vector3().fromBufferAttribute(p,i+2);const n=b.clone().sub(a).cross(c.clone().sub(a)).normalize();
+      let g=groups.find(g=>g.n.dot(n)>.999);if(!g){g={n,vs:[]};groups.push(g)}[a,b,c].forEach(v=>{if(!g.vs.some(w=>w.distanceToSquared(v)<1e-8))g.vs.push(v)})}
+    faces=groups.map(g=>g.vs)}
+  const F=faces.map(vs=>{const c=vs.reduce((m,v)=>m.add(v),new T.Vector3()).multiplyScalar(1/vs.length);const n=c.clone().normalize();
+    // a true face normal (the centre direction is close enough for every die here, and exact for the regular solids)
+    return {c,n,vs}});
+  const verts=[];const p=geo.attributes.position;for(let i=0;i<p.count;i++){const v=new T.Vector3().fromBufferAttribute(p,i);if(!verts.some(w=>w.distanceToSquared(v)<1e-8))verts.push(v)}
+  const R=Math.max(...verts.map(v=>v.length()));return dieGeoCache[t]={geo,F,verts,R}}
+const numTex={};
+function numberTex(txt,ink){const k=txt+'|'+ink;if(numTex[k])return numTex[k];const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle=ink;x.font='800 92px "Alegreya Sans",system-ui,sans-serif';x.lineWidth=10;x.strokeStyle='rgba(0,0,0,.55)';x.strokeText(txt,64,70);x.textAlign='center';x.textBaseline='middle';x.fillText(txt,64,70);
+  if(txt==='6'||txt==='9')x.fillRect(40,108,48,7);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return numTex[k]=t}
+function makeDie(t,col,labels){const S=dieShape(t),g=new T.Group();const body=new T.Mesh(S.geo,new T.MeshStandardMaterial({color:col,roughness:.35,metalness:.05,flatShading:true}));body.castShadow=true;g.add(body);
+  const ink='#fff8e0',sz=S.R*(t==='d20'?.55:t==='d12'?.62:t==='d4'?.42:t==='d10'?.6:.72);
+  const put=(txt,pos,n,up)=>{const m=new T.Mesh(new T.PlaneGeometry(sz,sz),new T.MeshBasicMaterial({map:numberTex(txt,ink),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
+    const z=n.clone().normalize(),y=up.clone().sub(z.clone().multiplyScalar(up.dot(z))).normalize(),x=y.clone().cross(z);m.matrix.makeBasis(x,y,z);m.matrix.setPosition(pos.clone().add(z.clone().multiplyScalar(.003)));m.matrixAutoUpdate=false;g.add(m)};
+  if(t==='d4'){S.F.forEach(f=>{const n=f.vs[0].clone().sub(f.c).cross(f.vs[1].clone().sub(f.c)).normalize();const nn=n.dot(f.c)<0?n.negate():n;f.vs.forEach(v=>{const vi=S.verts.findIndex(w=>w.distanceToSquared(v)<1e-8);put(String(labels[vi]),f.c.clone().lerp(v,.55),nn,v.clone().sub(f.c))})})}
+  else S.F.forEach((f,i)=>put(String(labels[i]),f.c,f.n,f.vs[0].clone().sub(f.c)));
+  return g}
+function obstacles(){const L=[];for(let z=0;z<D;z++)for(let x=0;x<W;x++){const t=MAP.g[z][x];if(t==='tree')L.push({k:'cyl',x:x+.5,z:z+.5,r:.24,h:2.4});else if(t==='rock')L.push({k:'cyl',x:x+.5,z:z+.5,r:.42,h:.5});else if(t==='wall')L.push({k:'box',x0:x,x1:x+1,z0:z,z1:z+1,h:1.5})}
+  Object.entries(minis).forEach(([id,m])=>{const big=m.big||1;L.push({k:'cyl',x:m.g.position.x,z:m.g.position.z,r:.42*big,h:1.25*big,id,y0:m.g.position.y})});
+  L.push({k:'box',x0:-5,x1:0,z0:-5,z1:D+5,h:6},{k:'box',x0:W,x1:W+5,z0:-5,z1:D+5,h:6},{k:'box',x0:-5,x1:W+5,z0:-5,z1:0,h:6},{k:'box',x0:-5,x1:W+5,z0:D,z1:D+5,h:6});return L}
+function simulate(dice,seed,tx,tz){const R=rng(seed||1),obs=obstacles(),dt=1/120,g=-30,frames=[],hits=[];
+  const ang=R()*Math.PI*2,dir=new T.Vector3(Math.cos(ang),0,Math.sin(ang));
+  const bods=dice.map((d,i)=>{const S=dieShape(d.t);const off=new T.Vector3((R()-.5)*1.4,0,(R()-.5)*1.4);let p=new T.Vector3(tx,2.6+R()*.6,tz).add(dir.clone().multiplyScalar(3.6)).add(off.multiplyScalar(.6));p.x=Math.max(.8,Math.min(W-.8,p.x));p.z=Math.max(.8,Math.min(D-.8,p.z));
+    const v=new T.Vector3(tx,0,tz).sub(p).setY(0).normalize().multiplyScalar(5+R()*2.5);v.y=1.2+R()*1.5;
+    const q=new T.Quaternion().setFromEuler(new T.Euler(R()*6,R()*6,R()*6));const w=new T.Vector3((R()-.5)*30,(R()-.5)*30,(R()-.5)*30);
+    return {S,p,v,q,w,still:0,done:false,I:.4*S.R*S.R}});
+  const wv=new T.Vector3(),r=new T.Vector3(),vr=new T.Vector3(),n=new T.Vector3(),tmp=new T.Vector3(),tmp2=new T.Vector3();
+  const impulse=(b,r,n,e,mu)=>{vr.copy(b.w).cross(r).add(b.v);const vn=vr.dot(n);if(vn>=0)return 0;const rn=tmp.copy(r).cross(n);const den=1+rn.lengthSq()/b.I;const j=-(1+e)*vn/den;
+    b.v.addScaledVector(n,j);b.w.add(tmp2.copy(r).cross(n).multiplyScalar(j/b.I));
+    vr.copy(b.w).cross(r).add(b.v);const vt=vr.clone().sub(n.clone().multiplyScalar(vr.dot(n)));const vtl=vt.length();if(vtl>1e-4){const t=vt.multiplyScalar(1/vtl);const rt=tmp.copy(r).cross(t);const dent=1+rt.lengthSq()/b.I;const jt=Math.max(-mu*j,Math.min(mu*j,-vtl/dent));b.v.addScaledVector(t,jt);b.w.add(tmp2.copy(r).cross(t).multiplyScalar(jt/b.I))}return j};
+  for(let step=0;step<1100;step++){let moving=false;
+    for(const b of bods){if(b.done)continue;moving=true;b.v.y+=g*dt;b.p.addScaledVector(b.v,dt);const wl=b.w.length();if(wl>1e-6){const dq=new T.Quaternion().setFromAxisAngle(tmp.copy(b.w).multiplyScalar(1/wl),wl*dt);b.q.premultiply(dq).normalize()}
+      // the ground: every corner of the die
+      let pen=0;n.set(0,1,0);for(const lv of b.S.verts){wv.copy(lv).applyQuaternion(b.q).add(b.p);if(wv.y<0){pen=Math.max(pen,-wv.y);r.copy(wv).sub(b.p);impulse(b,r,n,.32,.55)}}if(pen)b.p.y+=pen;
+      // trees, walls, boulders and minis: the die as a ball
+      const rs=b.S.R*.8;for(const o of obs){if(o.k==='cyl'){if(b.p.y-rs>o.h+(o.y0||0))continue;const dx=b.p.x-o.x,dz=b.p.z-o.z,dd=Math.hypot(dx,dz),lim=o.r+rs;if(dd<lim&&dd>1e-6){n.set(dx/dd,0,dz/dd);b.p.addScaledVector(n,lim-dd);r.copy(n).multiplyScalar(-rs);if(impulse(b,r,n,.45,.3)>.6&&o.id)hits.push([frames.length,o.id,n.x,n.z])}}
+        else{const cx=Math.max(o.x0,Math.min(o.x1,b.p.x)),cy=Math.max(0,Math.min(o.h,b.p.y)),cz=Math.max(o.z0,Math.min(o.z1,b.p.z));n.set(b.p.x-cx,b.p.y-cy,b.p.z-cz);const dd=n.length();if(dd<rs&&dd>1e-6){n.multiplyScalar(1/dd);b.p.addScaledVector(n,rs-dd);r.copy(n).multiplyScalar(-rs);impulse(b,r,n,.4,.3)}}}
+      b.v.multiplyScalar(.999);b.w.multiplyScalar(.995);
+      if(b.v.length()<.22&&b.w.length()<.6&&b.p.y<b.S.R*1.25)b.still++;else b.still=0;if(b.still>24||step>720)b.done=true}
+    // dice knock into each other
+    for(let i=0;i<bods.length;i++)for(let j=i+1;j<bods.length;j++){const a=bods[i],c=bods[j];n.copy(a.p).sub(c.p);const dd=n.length(),lim=(a.S.R+c.S.R)*.78;if(dd<lim&&dd>1e-6){n.multiplyScalar(1/dd);const push=(lim-dd)/2;a.p.addScaledVector(n,push);c.p.addScaledVector(n,-push);const rv=tmp.copy(a.v).sub(c.v).dot(n);if(rv<0){a.v.addScaledVector(n,-rv*.8);c.v.addScaledVector(n,rv*.8);a.done=c.done=false;a.still=c.still=0}}}
+    if(step%2===0)frames.push(bods.map(b=>[b.p.x,b.p.y,b.p.z,b.q.x,b.q.y,b.q.z,b.q.w]));if(!moving)break}
+  frames.push(bods.map(b=>[b.p.x,b.p.y,b.p.z,b.q.x,b.q.y,b.q.z,b.q.w]));
+  // which face (or, for a d4, which corner) ended up on top
+  const ups=bods.map((b,i)=>{const t=dice[i].t,S=b.S;if(t==='d4'){let best=0,by=-9;S.verts.forEach((v,k)=>{const y=v.clone().applyQuaternion(b.q).y;if(y>by){by=y;best=k}});return best}
+    let best=0,by=-9;S.F.forEach((f,k)=>{const y=f.n.clone().applyQuaternion(b.q).y;if(y>by){by=y;best=k}});return best});
+  return {frames,hits,ups}}
+// number the faces so the top one shows the value
+function labelsFor(t,up,v,seed){const n=DIE[t].n,R=rng(seed),others=[];for(let k=1;k<=n;k++)if(k!==v)others.push(k);for(let i=others.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[others[i],others[j]]=[others[j],others[i]]}
+  const L=[];let o=0;for(let k=0;k<n;k++)L.push(k===up?v:others[o++]);return L}
+let rolling=[];
+function throwDice(roll,onDone){if(!ready)return;const dice=roll.dice||[];if(!dice.length)return;const t0=dice[0];const tx=t0.tx??cam3.tx,tz=t0.tz??cam3.tz;
+  const sim=simulate(dice,roll.seed,tx,tz);const grp=new T.Group();root.add(grp);
+  const col=roll.col||'#7a2a2a';const meshes=dice.map((d,i)=>{const lab=labelsFor(d.t,sim.ups[i],d.v,(roll.seed||1)+i*7);const m=makeDie(d.t,d.col||col,lab);grp.add(m);return m});
+  rolling.push({roll,sim,grp,meshes,t:0,fi:0,hitI:0,onDone,shown:false,end:null});dirty=true}
+function stepDice(dt){for(let k=rolling.length-1;k>=0;k--){const R=rolling[k];R.t+=dt;const fi=Math.min(R.sim.frames.length-1,Math.floor(R.t*60));const fr=R.sim.frames[fi];
+    R.meshes.forEach((m,i)=>{const f=fr[i];m.position.set(f[0],f[1],f[2]);m.quaternion.set(f[3],f[4],f[5],f[6])});
+    while(R.hitI<R.sim.hits.length&&R.sim.hits[R.hitI][0]<=fi){const [,id,nx,nz]=R.sim.hits[R.hitI++];const m=minis[id];if(m){m.wob={t:0,ax:nx,az:nz}}}
+    if(fi>=R.sim.frames.length-1&&!R.shown&&(R.roll.dice||[]).some(d=>d.nm)){R.shown=true;R.end=R.t;R.roll.dice.forEach((d,i)=>{const m=R.meshes[i];const l=labelSprite(`${d.nm} ${d.v+(d.mod||0)}`,d.col||'#b8423a');l.position.set(m.position.x,m.position.y+.7,m.position.z);R.grp.add(l)});R.onDone&&R.onDone()}
+    if(fi>=R.sim.frames.length-1&&!R.shown){R.shown=true;R.end=R.t;const r=R.roll;const lab=labelSprite(`${r.total}`,r.col||'#ffe08a',{t:`${(r.dice||[]).map(d=>d.v).join(' + ')}${r.mod?` ${r.mod>0?'+':'−'} ${Math.abs(r.mod)}`:''}${r.why?' · '+r.why:''}`,c:'#ffe08a'});
+      const c=R.meshes.reduce((a,m)=>a.add(m.position),new T.Vector3()).multiplyScalar(1/R.meshes.length);lab.position.set(c.x,c.y+.9,c.z);lab.scale.multiplyScalar(1.1);R.grp.add(lab);R.onDone&&R.onDone()}
+    if(R.end!=null&&R.t-R.end>4.5){root.remove(R.grp);rolling.splice(k,1)}dirty=true}
+  Object.values(minis).forEach(m=>{if(!m.wob)return;m.wob.t+=dt;const a=Math.exp(-m.wob.t*5)*Math.sin(m.wob.t*28)*.18;m.g.children[0].rotation.set(-m.wob.az*a,0,m.wob.ax*a);if(m.wob.t>1.2){m.g.children[0].rotation.set(0,0,0);m.wob=null}dirty=true})}
+function rollValues(spec){const out=[];spec.forEach(({t,n})=>{for(let i=0;i<n;i++){const a=new Uint32Array(1);crypto.getRandomValues(a);out.push({t,v:1+(a[0]%DIE[t].n)})}});return out}
+
 /* ---------------- loop ---------------- */
-let lastT=0;function loop(t){raf=requestAnimationFrame(loop);if(!visible)return;const dt=Math.min(.05,(t-lastT)/1000||0);lastT=t;
+let lastT=0,actRing=null;function loop(t){raf=requestAnimationFrame(loop);if(!visible)return;const dt=Math.min(.05,(t-lastT)/1000||0);lastT=t;
   if(waterTex){waterTex.offset.y-=dt*.08;dirty=true}
   for(let i=anims.length-1;i>=0;i--){const a=anims[i];a.t+=dt;const k=Math.min(1,a.t/a.dur),n=a.pts.length-1,f=k*n,s=Math.min(n-1,Math.floor(f)),u=f-s;const p=a.pts[s].clone().lerp(a.pts[s+1],u);
     const flyY=a.fly?1.1:0,baseY=a.from+(flyY-a.from)*Math.min(1,k*1.5);
     a.m.g.position.set(p.x,a.jump?Math.sin(k*Math.PI)*Math.min(2.2,.4+a.far*.22):baseY+(a.fly?Math.sin(t/300)*.05:Math.abs(Math.sin(u*Math.PI))*.18),p.z);const d=a.pts[s+1].clone().sub(a.pts[s]);if(d.lengthSq()>0)a.m.g.rotation.y=Math.atan2(d.x,d.z);if(k>=1){a.m.g.position.y=a.fly?1.1:0;setShadow(a.m);if(a.face!=null)a.m.g.rotation.y=a.face;anims.splice(i,1);drawCircle()}dirty=true}
   if(sel&&overlay){const r=overlay.getObjectByName('selring');if(r){r.material.opacity=.6+.35*Math.sin(t/220);dirty=true}}
   if(roofObj)roofObj.visible=B.roof!==false;
+  {const id=curId(),m=id&&minis[id];if(m){if(!actRing){actRing=new T.Mesh(new T.RingGeometry(.5,.62,40),new T.MeshBasicMaterial({color:'#7dff9a',transparent:true,depthWrite:false}));actRing.rotation.x=-Math.PI/2;root.add(actRing)}
+    const big=m.big||1;actRing.visible=true;actRing.scale.setScalar(big);actRing.position.set(m.g.position.x,.07,m.g.position.z);actRing.material.opacity=.55+.35*Math.sin(t/260);dirty=true}else if(actRing&&actRing.visible){actRing.visible=false;dirty=true}}
+  if(rolling.length||Object.values(minis).some(m=>m.wob))stepDice(dt);
   if(dirty){placeTags();ren.render(scene,cam);dirty=false}}
 
 /* ---------------- start up ---------------- */
@@ -439,7 +589,7 @@ async function boot(){if(ready||booting)return;booting=true;
   document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&tv){tv=false;el.classList.remove('tv');syncMinis();panel()}setTimeout(resize,100)});
   ready=true;booting=false;resize();placeCam();await poll(true);panel();raf=requestAnimationFrame(loop)}
 function mount(){if(el)return;el=document.createElement('div');el.id='tt';el.innerHTML='<div class="tt-ui"></div><div class="tt-tip" hidden></div><div class="tt-load">Setting up the table…</div>';document.body.appendChild(el);
-  tipEl=el.querySelector('.tt-tip');el.addEventListener('click',onUI);el.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('tt-dm'))dmOpen=e.target.open},true)}
+  tipEl=el.querySelector('.tt-tip');el.addEventListener('click',onUI);el.addEventListener('contextmenu',e=>{const d=e.target.closest('[data-tt=tadd]');if(d){e.preventDefault();tray[d.dataset.v]=Math.max(0,(tray[d.dataset.v]||0)-1);panel()}});el.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('tt-dm'))dmOpen=e.target.open},true)}
 function place(){if(!el)return;const h=document.querySelector('header.top');el.style.top=(h?Math.round(h.getBoundingClientRect().bottom):0)+'px';resize()}
 window.Tabletop={
   show(){mount();visible=true;el.hidden=false;document.body.classList.add('tt-on');place();if(!ready)boot().then(()=>{const l=el.querySelector('.tt-load');l&&l.remove()});else{poll(true);dirty=true}
