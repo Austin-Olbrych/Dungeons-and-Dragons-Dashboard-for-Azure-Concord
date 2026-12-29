@@ -116,10 +116,10 @@ function weaponOf(c){const h=heldNames(c),k=classOf(c);
   if(/weap:[^|]*(great ?axe|berserker axe|axe)/.test(h))return 'axe';if(/weap:[^|]*hammer|maul/.test(h))return 'hammer';if(/weap:[^|]*(sword|blade|scimitar|rapier)/.test(h))return 'sword';
   if(/weap:[^|]*(bow)/.test(h))return 'bow';if(/weap:[^|]*(whip)/.test(h))return 'whip';if(/weap:[^|]*(dagger)/.test(h))return 'dagger';if(/weap:[^|]*(staff|quarterstaff)/.test(h))return 'staff';
   return {monk:'fists',bard:'lute',sorcerer:'orb',wizard:'staff',artificer:'wrench',fighter:'sword',paladin:'sword',rogue:'dagger',cleric:'mace',druid:'staff',ranger:'bow',warlock:'orb',barbarian:'axe'}[k]||'sword'}
-function labelSprite(txt,col,sub){const c=document.createElement('canvas');c.width=512;c.height=sub?150:110;const x=c.getContext('2d');x.font='600 54px "Alegreya Sans",system-ui,sans-serif';const w=Math.min(500,x.measureText(txt).width+56);
+function labelSprite(txt,col,sub,opt){const c=document.createElement('canvas');c.width=512;c.height=sub?150:110;const x=c.getContext('2d');x.font='600 54px "Alegreya Sans",system-ui,sans-serif';const w=Math.min(500,Math.max(sub?x.measureText(sub.t).width*.75+40:0,x.measureText(txt).width+56));
   x.fillStyle='rgba(20,16,12,.82)';const r=26,X=(512-w)/2;x.beginPath();x.roundRect(X,8,w,80,r);x.fill();x.fillStyle=col;x.fillRect(X+14,28,10,40);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,256+8,50);
   if(sub){x.font='600 38px "Alegreya Sans",system-ui,sans-serif';x.fillStyle=sub.c||'#ffd774';x.fillText(sub.t,256,122)}
-  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const s=new T.Sprite(new T.SpriteMaterial({map:t,depthWrite:false,depthTest:false,transparent:true,sizeAttenuation:false}));s.scale.set(.16,.16*c.height/512,1);s.renderOrder=10;return s}
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const s=new T.Sprite(new T.SpriteMaterial({map:t,depthWrite:false,depthTest:false,transparent:true,sizeAttenuation:false}));const k=opt&&opt.tag?.11:.16;s.scale.set(k,k*c.height/512,1);s.renderOrder=10;s.userData.wf=w/512;s.userData.k=k;s.userData.tag=!!(opt&&opt.tag);return s}
 function figure(c){const g=new T.Group(),r=raceOf(c),k=classOf(c),col=(H().crestCol&&H().crestCol(c.id))||'#55607a',skin=mat(SKIN[r]||SKIN.human);
   const sc=r==='gnome'?.66:r==='dwarf'?.8:r==='dragonborn'||r==='orc'?1.06:1,wide=r==='dwarf'?1.25:r==='orc'?1.15:1;
   const outfit={monk:'#c8752e',bard:col,sorcerer:'#3c3a6a',artificer:'#6b5a3a',fighter:'#8b929b',paladin:'#b8bec6'}[k]||col,heavy=k==='fighter'||k==='paladin';
@@ -192,12 +192,15 @@ function occupied(exceptId){const o={};const add=(id,p,big,foe)=>{for(let i=0;i<
   Object.entries(B.pcs||{}).forEach(([id,p])=>{if(id!==exceptId)add(id,p,1,false)});Object.entries(allFoes()).forEach(([id,f])=>{if(id!==exceptId)add(id,f,f.size==='L'?2:1,true)});return o}
 function canStand(x,z,big){for(let i=0;i<big;i++)for(let j=0;j<big;j++){const t=MAP.cell(x+i,z+j);if(!t||TER[t].block)return false}return true}
 function cellCost(x,z,big){let c=5;for(let i=0;i<big;i++)for(let j=0;j<big;j++){const t=MAP.cell(x+i,z+j);if(!t||TER[t].block)return Infinity;c=Math.max(c,TER[t].cost||5)}return c}
-function reachFrom(id,start,speed,big,isFoe){const occ=occupied(id),best={},prev={},q=[[0,start.x,start.z]];best[key(start.x,start.z)]=0;
-  while(q.length){q.sort((a,b)=>a[0]-b[0]);const [d,x,z]=q.shift();if(d>best[key(x,z)])continue;
+function reachFrom(id,start,speed,big,isFoe){const occ=occupied(id),best={},len={},prev={},q=[[0,start.x,start.z,0]];best[key(start.x,start.z)]=0;len[key(start.x,start.z)]=0;
+  while(q.length){q.sort((a,b)=>a[0]-b[0]||a[3]-b[3]);const [d,x,z,L]=q.shift();if(d>best[key(x,z)]||(d===best[key(x,z)]&&L>len[key(x,z)]+1e-9))continue;
     for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){if(!dx&&!dz)continue;const nx=x+dx,nz=z+dz;if(!canStand(nx,nz,big))continue;
       if(dx&&dz&&(!canStand(x+dx,z,big)||!canStand(x,z+dz,big)))continue;
       const o=occ[key(nx,nz)];if(o&&o.foe!==isFoe)continue;          // you can pass allies, not enemies
-      const nd=d+cellCost(nx,nz,big);if(nd>speed)continue;const k=key(nx,nz);if(best[k]===undefined||nd<best[k]){best[k]=nd;prev[k]=key(x,z);q.push([nd,nx,nz])}}}
+      const nd=d+cellCost(nx,nz,big);if(nd>speed)continue;const k=key(nx,nz);
+      // straight steps measure 1, diagonals 1.41: on a tie in feet the straighter route wins, so paths run in lines
+      const nl=L+(dx&&dz?Math.SQRT2:1)+.001*Math.hypot(nx-start.x,nz-start.z);
+      if(best[k]===undefined||nd<best[k]||(nd===best[k]&&nl<len[k]-1e-9)){best[k]=nd;len[k]=nl;prev[k]=key(x,z);q.push([nd,nx,nz,nl])}}}
   Object.keys(best).forEach(k=>{if(occ[k])delete best[k]});
   return {best,prev,speed}}
 function pathTo(r,x,z,start){const out=[];let k=key(x,z);if(r.best[k]===undefined)return null;while(k){const [a,b]=k.split(',').map(Number);out.unshift({x:a,z:b});if(k===key(start.x,start.z))break;k=r.prev[k]}return out}
@@ -226,8 +229,8 @@ function syncMinis(){if(!ready)return;const want={};const party=H().party()||[];
   Object.entries(want).forEach(([id,w])=>{let m=minis[id];const sig=w.kind==='foe'?[w.f.kind,w.f.size,w.f.col,w.f.name,!!w.f.hidden,hpWord(w.f)].join('|'):'pc';
     if(m&&m.sig!==sig){root.remove(m.g);delete minis[id];m=null}
     if(!m){const g=w.kind==='pc'?figure(w.c):monster(w.f);const big=w.kind==='foe'&&w.f.size==='L'?2:1;g.position.set(w.p.x+big/2,0,w.p.z+big/2);g.rotation.y=w.p.face||0;
-      const lab=w.kind==='pc'?labelSprite(H().first?H().first(w.c.name):w.c.name,(H().crestCol&&H().crestCol(w.c.id))||'#fff'):labelSprite(w.f.name+(w.f.hidden?' (hidden)':''),'#b8423a',hpWord(w.f)?{t:hpWord(w.f),c:w.f.hp<=0?'#ff8a7a':'#ffd774'}:null);
-      lab.position.y=(w.kind==='foe'&&big===2?2.5:1.75);g.add(lab);
+      const lab=w.kind==='pc'?labelSprite(H().first?H().first(w.c.name):w.c.name,(H().crestCol&&H().crestCol(w.c.id))||'#fff',null,{tag:true}):labelSprite(w.f.name+(w.f.hidden?' (hidden)':''),'#b8423a',hpWord(w.f)?{t:hpWord(w.f),c:w.f.hp<=0?'#ff8a7a':'#ffd774'}:null,{tag:true});
+      lab.position.set(0,.1,.62*big);g.add(lab);g.userData.lab=lab;
       if(w.f&&w.f.hidden)g.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.45}});
       g.userData.id=id;g.userData.kind=w.kind;g.userData.big=big;root.add(g);m=minis[id]={g,sig,big,p:{...w.p}}}
     else if(m.p.x!==w.p.x||m.p.z!==w.p.z){animateTo(m,[{x:m.p.x,z:m.p.z},{x:w.p.x,z:w.p.z}],w.p.face);m.p={...w.p}}});
@@ -260,6 +263,21 @@ function showMeasure(a,b){measObj=clearObj(measObj);if(!a||!b)return;const g=new
   [a,b].forEach(p=>{const d=new T.Mesh(new T.RingGeometry(.2,.3,20),new T.MeshBasicMaterial({color:'#fff',depthWrite:false}));d.rotation.x=-Math.PI/2;d.position.set(p.x+.5,.06,p.z+.5);g.add(d)});
   const lab=labelSprite(`${dist(a,b)} ft`,'#ffffff');lab.position.set((a.x+b.x)/2+.5,1,(a.z+b.z)/2+.5);g.add(lab);measObj=g;root.add(g);dirty=true}
 
+/* ---------------- name tags ---------------- */
+function placeTags(){if(!cam||!el)return;const Wpx=el.clientWidth,Hpx=el.clientHeight;if(!Wpx||!Hpx)return;const P11=cam.projectionMatrix.elements[5],asp=Wpx/Hpx;
+  const zoomK=Math.max(.55,Math.min(1,24/cam3.dist)),hideAll=cam3.dist>44;const placed=[];
+  const list=Object.values(minis).map(m=>({m,lab:m.g.userData.lab,d:m.g.position.distanceTo(cam.position)})).filter(o=>o.lab).sort((a,b)=>a.d-b.d);
+  const cp=new T.Vector3(),v=new T.Vector3();
+  for(const {m,lab} of list){lab.visible=!hideAll;if(hideAll)continue;const big=m.big||1,r=.62*big;
+    lab.scale.set(lab.userData.k*zoomK,lab.userData.k*zoomK*lab.material.map.image.height/512,1);
+    const hw=lab.scale.x*lab.userData.wf*P11/asp*Wpx/4+4,hh=lab.scale.y*.6*P11*Hpx/4+3;
+    // toward the camera, then the sides, then behind
+    cp.copy(cam.position).sub(m.g.position);const a0=Math.atan2(cp.x,cp.z)-m.g.rotation.y;let best=null;
+    for(const da of [0,.9,-.9,1.6,-1.6,2.4,-2.4,Math.PI]){const a=a0+da,x=Math.sin(a)*r,z=Math.cos(a)*r;lab.position.set(x,.1,z);lab.updateMatrixWorld();v.setFromMatrixPosition(lab.matrixWorld).project(cam);
+      const sx=(v.x+1)/2*Wpx,sy=(1-v.y)/2*Hpx,box=[sx-hw,sy-hh,sx+hw,sy+hh];const hit=placed.some(b=>box[0]<b[2]&&box[2]>b[0]&&box[1]<b[3]&&box[3]>b[1]);
+      if(!best)best={x,z,box};if(!hit){best={x,z,box};break}}
+    lab.position.set(best.x,.1,best.z);placed.push(best.box)}}
+
 /* ---------------- camera ---------------- */
 function placeCam(){const r=cam3.dist,p=cam3.pitch,y=cam3.yaw;cam.position.set(cam3.tx+r*Math.cos(p)*Math.sin(y),r*Math.sin(p),cam3.tz+r*Math.cos(p)*Math.cos(y));cam.lookAt(cam3.tx,0,cam3.tz);dirty=true}
 function resize(){if(!ren||!el)return;const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();dirty=true}
@@ -270,16 +288,26 @@ function miniAt(ev){const rc=ray();rc.setFromCamera(ndc(ev),cam);const hits=rc.i
 const posOf=id=>(B.pcs||{})[id]||allFoes()[id];
 
 /* ---------------- input ---------------- */
-let drag=null;
-function onDown(ev){if(ev.button===2||ev.shiftKey||ev.button===1){drag={pan:true,x:ev.clientX,y:ev.clientY,moved:0};}else drag={pan:false,x:ev.clientX,y:ev.clientY,moved:0};cv.setPointerCapture(ev.pointerId)}
-function onMove(ev){if(drag){const dx=ev.clientX-drag.x,dy=ev.clientY-drag.y;drag.moved+=Math.abs(dx)+Math.abs(dy);drag.x=ev.clientX;drag.y=ev.clientY;if(drag.moved>6){
+let drag=null,hold=null,lift=null;
+function onDown(ev){if(ev.button===2||ev.shiftKey||ev.button===1){drag={pan:true,x:ev.clientX,y:ev.clientY,moved:0};}else drag={pan:false,x:ev.clientX,y:ev.clientY,moved:0};cv.setPointerCapture(ev.pointerId);
+  clearTimeout(hold);if(!drag.pan&&mode==='move'){const id=miniAt(ev);if(id&&canMove(id))hold=setTimeout(()=>{if(drag&&drag.moved<=6)pickUp(id,ev)},420)}}
+function pickUp(id,ev){const m=minis[id];if(!m)return;deselect();lift={id,m,ok:null,cell:null};drag=null;m.g.position.y=.55;m.g.scale.setScalar(1.08);cv.style.cursor='grabbing';
+  const big=m.big||1;const ring=new T.Mesh(new T.PlaneGeometry(.96*big,.96*big),new T.MeshBasicMaterial({color:'#4aa3ff',transparent:true,opacity:.45,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.05;lift.mark=ring;root.add(ring);
+  if(tipEl){tipEl.innerHTML='<b>Picked up</b><span>Set it down on any open square. Outside combat this doesn’t use any movement.</span>';tipEl.hidden=false}moveLift(ev);dirty=true}
+function moveLift(ev){const c=cellAt(ev);if(!c||!lift)return;const big=lift.m.big||1,occ=occupied(lift.id);let ok=canStand(c.x,c.z,big);for(let i=0;i<big&&ok;i++)for(let j=0;j<big;j++)if(occ[key(c.x+i,c.z+j)])ok=false;
+  lift.cell=c;lift.ok=ok;lift.m.g.position.set(c.x+big/2,.55,c.z+big/2);lift.mark.position.set(c.x+big/2,.05,c.z+big/2);lift.mark.material.color.set(ok?'#4aa3ff':'#e0463c');dirty=true}
+function dropLift(){const L=lift;lift=null;cv.style.cursor='';if(tipEl)tipEl.hidden=true;if(!L)return;root.remove(L.mark);L.m.g.scale.setScalar(1);const big=L.m.big||1;
+  if(!L.ok||!L.cell){L.m.g.position.set(L.m.p.x+big/2,0,L.m.p.z+big/2);H().toast('Can’t set it down there.',true);dirty=true;return}
+  L.m.g.position.y=0;const p={x:L.cell.x,z:L.cell.z,face:L.m.g.rotation.y};L.m.p={...L.m.p,...p};
+  const local=(B.pcs||{})[L.id]?B.pcs:(B.foes||{})[L.id]?B.foes:HID.foes;if(local&&local[L.id])local[L.id]={...local[L.id],...p};drawCircle();dirty=true;pMove(L.id,p)}
+function onMove(ev){if(lift){moveLift(ev);return}if(drag){const dx=ev.clientX-drag.x,dy=ev.clientY-drag.y;drag.moved+=Math.abs(dx)+Math.abs(dy);drag.x=ev.clientX;drag.y=ev.clientY;if(drag.moved>6){
       if(drag.pan){const s=cam3.dist/600;cam3.tx-=(dx*Math.cos(cam3.yaw)+dy*Math.sin(cam3.yaw))*s;cam3.tz-=(-dx*Math.sin(cam3.yaw)+dy*Math.cos(cam3.yaw))*s;cam3.tx=Math.max(0,Math.min(W,cam3.tx));cam3.tz=Math.max(0,Math.min(D,cam3.tz))}
       else{cam3.yaw-=dx*.006;cam3.pitch=Math.max(.35,Math.min(1.45,cam3.pitch+dy*.005))}placeCam()}return}
   const c=cellAt(ev);if(!c||(hov&&hov.x===c.x&&hov.z===c.z)){posTip(ev);return}hov=c;
   if(mode==='measure'&&meas&&meas.a&&!meas.b)showMeasure(meas.a,c);
   if(mode==='move'&&reach){const r=showPath(c);preview(r?c:null)}
   hoverInfo(c,ev)}
-function onUp(ev){const d=drag;drag=null;if(!d||d.moved>6)return;click(ev)}
+function onUp(ev){clearTimeout(hold);if(lift){dropLift();return}const d=drag;drag=null;if(!d||d.moved>6)return;click(ev)}
 function onWheel(ev){ev.preventDefault();const k=ev.deltaY>0?1.1:.9,nd=Math.max(7,Math.min(48,cam3.dist*k));
   const rc=ray();rc.setFromCamera(ndc(ev),cam);const v=new T.Vector3();if(rc.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),v)){const f=1-nd/cam3.dist;cam3.tx=Math.max(0,Math.min(W,cam3.tx+(v.x-cam3.tx)*f));cam3.tz=Math.max(0,Math.min(D,cam3.tz+(v.z-cam3.tz)*f))}
   cam3.dist=nd;placeCam()}
@@ -302,7 +330,7 @@ function preview(cell){const box=el&&el.querySelector('.tt-sel .tt-prev');if(!bo
   const now=circleState(),then=circleState(sel,cell);box.innerHTML=now.on&&!then.on?'<span class="tt-bad">This move breaks the Unbroken Circle.</span>':!now.on&&then.on?'<span class="tt-good">This move restores the Unbroken Circle.</span>':''}
 function hoverInfo(c,ev){if(!tipEl)return;const t=MAP.cell(c.x,c.z),T2=TER[t];const id=Object.entries(occupied()).find(([k])=>k===key(c.x,c.z));
   tipEl.innerHTML=`<b>${T2.n}</b>${T2.tip?`<span>${T2.tip}</span>`:T2.cost>5?`<span>Difficult terrain, ${T2.cost} ft per square.</span>`:''}${reach&&reach.best[key(c.x,c.z)]!==undefined?`<span class="tt-ft">${reach.best[key(c.x,c.z)]} ft to get here</span>`:''}`;tipEl.hidden=false;posTip(ev)}
-function posTip(ev){if(!tipEl||tipEl.hidden)return;const r=el.getBoundingClientRect();tipEl.style.left=Math.min(r.width-250,ev.clientX-r.left+16)+'px';tipEl.style.top=Math.min(r.height-90,ev.clientY-r.top+16)+'px'}
+function posTip(){}
 
 /* ---------------- the panels ---------------- */
 const esc=s=>String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
@@ -327,7 +355,7 @@ function panel(){if(!el)return;const P=el.querySelector('.tt-ui');if(!P)return;c
         <ul class="tt-foes">${Object.entries(f).map(([id,x])=>`<li><button class="tt-fn" data-tt="pick" data-id="${esc(id)}">${esc(x.name)}</button><span class="sub">${x.hidden?'hidden':'on the table'} · ${x.hp}/${x.max}</span></li>`).join('')||'<li class="sub">No monsters yet.</li>'}</ul>
         <div class="tt-row">${Object.values(HID.foes||{}).length?'<button class="btn sm primary" data-tt="revealall">Reveal all</button>':''}<button class="btn sm" data-tt="roof">${B.roof===false?'Put the roof back':'Lift the shack roof'}</button><button class="btn sm" data-tt="clear">Clear the table</button></div></details>`:''}
     </div>
-    <div class="tt-help sub">Drag to turn · right-drag or Shift-drag to slide · scroll to zoom${me||isDM()?' · click your mini to move':''}</div>`;
+    <div class="tt-help sub">Drag to turn · right-drag or Shift-drag to slide · scroll to zoom${me||isDM()?' · click your mini to move · press and hold it to pick it up':''}</div>`;
   if(sel&&hov)preview(hov)}
 function freeNear(sx,sz){const occ=occupied();for(let r=0;r<8;r++)for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){const x=sx+dx,z=sz+dz;if(canStand(x,z,1)&&!occ[key(x,z)])return {x,z}}return {x:sx,z:sz}}
 function onUI(ev){const b=ev.target.closest('[data-tt]');if(!b)return;const a=b.dataset.tt,id=b.dataset.id;
@@ -354,7 +382,7 @@ let lastT=0;function loop(t){raf=requestAnimationFrame(loop);if(!visible)return;
     a.m.g.position.set(p.x,Math.abs(Math.sin(u*Math.PI))*.18,p.z);const d=a.pts[s+1].clone().sub(a.pts[s]);if(d.lengthSq()>0)a.m.g.rotation.y=Math.atan2(d.x,d.z);if(k>=1){a.m.g.position.y=0;if(a.face!=null)a.m.g.rotation.y=a.face;anims.splice(i,1);drawCircle()}dirty=true}
   if(sel&&overlay){const r=overlay.getObjectByName('selring');if(r){r.material.opacity=.6+.35*Math.sin(t/220);dirty=true}}
   if(roofObj)roofObj.visible=B.roof!==false;
-  if(dirty){ren.render(scene,cam);dirty=false}}
+  if(dirty){placeTags();ren.render(scene,cam);dirty=false}}
 
 /* ---------------- start up ---------------- */
 function loadThree(){return new Promise((ok,no)=>{if(window.THREE)return ok(window.THREE);const s=document.createElement('script');s.src='vendor/three.min.js';s.onload=()=>ok(window.THREE);s.onerror=()=>no(new Error('Could not load the 3D engine.'));document.head.appendChild(s)})}

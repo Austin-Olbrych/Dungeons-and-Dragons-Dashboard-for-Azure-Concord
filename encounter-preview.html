@@ -942,10 +942,10 @@ body.tt-on .foot,body.tt-on #pindock{display:none}
 #tt .tt-off{display:flex;flex-direction:column;gap:6px}
 #tt .tt-err{position:absolute;left:50%;top:80px;transform:translateX(-50%);background:#a63e2e;color:#fff;padding:8px 14px;border-radius:10px;font-weight:600}
 #tt .tt-help{position:absolute;left:12px;bottom:10px;background:rgba(20,16,12,.6);color:#e9dfc4!important;padding:4px 10px;border-radius:8px}
-#tt .tt-tip{position:absolute;z-index:3;width:240px;background:rgba(20,16,12,.88);color:#f4ecd8;border-radius:10px;padding:7px 10px;font-size:.82rem;line-height:1.3;pointer-events:none;display:flex;flex-direction:column;gap:2px}
-#tt .tt-tip b{font-size:.92rem}#tt .tt-tip .tt-ft{color:#ffe08a;font-weight:700}
+#tt .tt-tip{position:absolute;z-index:3;left:12px;bottom:42px;width:280px;border:1px solid rgba(255,224,138,.35);box-shadow:0 6px 16px rgba(0,0,0,.35);background:rgba(20,16,12,.88);color:#f4ecd8;border-radius:10px;padding:7px 10px;font-size:.82rem;line-height:1.3;pointer-events:none;display:flex;flex-direction:column;gap:2px}
+#tt .tt-tip[hidden]{display:none}#tt .tt-tip b{font-size:.92rem}#tt .tt-tip .tt-ft{color:#ffe08a;font-weight:700}
 #tt.tv .tt-side>*:not(.tt-circ),#tt.tv .tt-tools .btn:not([data-tt=tv]),#tt.tv .tt-help{display:none}
-@media (max-width:760px){#tt .tt-help{display:none}#tt .tt-side{top:auto;bottom:44px;right:8px;left:8px;width:auto;max-height:42%}#tt .tt-title span{display:none}}
+@media (max-width:760px){#tt .tt-help{display:none}#tt .tt-tip{bottom:auto;top:118px;left:8px;width:220px}#tt .tt-side{top:auto;bottom:44px;right:8px;left:8px;width:auto;max-height:42%}#tt .tt-title span{display:none}}
 </style>
 </head>
 <body>
@@ -3009,6 +3009,7 @@ function testBar(){const S=(D&&D.shop)||{},t=S.testSince,dm=ME==='dm';
   if(t)return `<div class="testbar on"><div class="wrap row"><b>Test in progress</b><span>since ${esc(whenTxt(t))}. Anything done now ${dm?'can be':'will probably be'} undone.</span><span style="flex:1"></span>${dm?(TCONF==='undo'?`<span>Put everything back as it was?</span><button class="btn sm danger" data-act="t-end" data-v="undo">Yes, undo it all</button><button class="btn sm" data-act="t-no">No</button>`:`<button class="btn sm" data-act="t-ask">End test: undo everything</button><button class="btn sm" data-act="t-end" data-v="keep">End test: keep the changes</button>`):''}${skip}</div></div>`;
   return `<div class="testbar"><div class="wrap row"><span class="lbl">DM</span><button class="btn sm" data-act="t-start">Start test</button><span class="sub">Saves everything so you can undo it later.</span><span style="flex:1"></span>${skip}</div></div>`}
 function render(){renderTabs();const app=$('#app');if(!D)return;applyPage(tab());$('#testbar').innerHTML=testBar();
+  if(ME==='pin'||!me())ttShow(false);
   if(ME==='pin'){app.innerHTML=pinForm(PINERR);const f=$('#pin');f&&f.focus();return}
   if(!me()){app.innerHTML=picker();return}
   const t=tab();const chips=ME==='dm'?`<div class="row" style="margin-bottom:12px">${D.party.map(c=>`<button class="btn${c.id===viewed().id?' on':''}" data-act="view" data-id="${esc(c.id)}">${esc(first(c.name))}</button>`).join('')}</div>`:'';
@@ -3121,7 +3122,7 @@ window.TT_HOST={api,rpc,me:()=>ME,pin:()=>PIN,party:()=>(D&&D.party)||[],items,f
 let TTLOAD=null;
 function ttShow(on){if(!on){window.Tabletop&&window.Tabletop.hide();return}
   if(window.Tabletop){window.Tabletop.show();return}
-  if(!TTLOAD){TTLOAD=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='tabletop.js?v=1';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+  if(!TTLOAD){TTLOAD=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='tabletop.js?v=2';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
   TTLOAD.then(()=>{if(tab()==='encounter')window.Tabletop.show()}).catch(()=>toast('Could not load the tabletop.',true))}
 })();
 </script>
