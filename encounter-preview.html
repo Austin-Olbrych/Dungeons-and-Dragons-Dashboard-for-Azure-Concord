@@ -979,6 +979,39 @@ body.tt-on .foot,body.tt-on #pindock{display:none}
 #tt .tt-die i{position:absolute;top:-6px;right:-6px;font-style:normal;background:#b8423a;color:#fff;border-radius:999px;font-size:.7rem;padding:0 6px}
 #tt.tv .tt-order{right:12px}
 @media (max-width:760px){#tt .tt-order{right:12px;top:100px}#tt .tt-turn{bottom:auto;top:140px;gap:8px;padding:8px 10px}#tt .tt-mv{min-width:110px}}
+
+/* tabletop: map name in the corner, initiative notes, the wooden dice tray */
+#tt .tt-title{position:absolute;right:12px;bottom:10px;align-items:flex-end;text-align:right;padding:5px 12px;max-width:340px}
+#tt .tt-title b{font-size:1.05rem}#tt .tt-title span{font-size:.74rem}
+#tt .tt-order{top:12px;right:560px}
+#tt .tt-notes{margin:2px 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px;font-size:.82rem}
+#tt .tt-notes li{background:#f3ecd8;border-radius:8px;padding:4px 8px}#tt .tt-notes b{font-size:.78rem;color:#7a5a20;display:block}
+#tt .tt-swap{border-left:5px solid #d4a83a;display:flex;flex-direction:column;gap:4px}#tt .tt-swap b{font:400 1.05rem var(--f-display)}
+#tt select{padding:4px 6px;border:1px solid #d8ccb6;border-radius:8px;background:#fff;color:#2b2418;font:600 .84rem var(--f-body);max-width:170px}
+#tt .tt-chipx{border:0;background:#e0703a;color:#fff;border-radius:999px;padding:1px 8px;font:700 .72rem var(--f-body);cursor:pointer;margin-left:4px}
+#tt .tt-ui:has(.tt-wtray) .tt-title{display:none}
+#tt .tt-wtray{position:absolute;right:12px;bottom:58px;width:360px;max-width:calc(100% - 24px);z-index:2;filter:drop-shadow(0 12px 22px rgba(0,0,0,.45))}
+#tt .tt-wt-rim{border-radius:18px;padding:10px;background:linear-gradient(135deg,#9a6a3a,#6e4523 45%,#8a5a2e 55%,#5a3818);box-shadow:inset 0 2px 0 rgba(255,220,170,.35),inset 0 -3px 6px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:8px}
+#tt .tt-wt-head{display:flex;align-items:center;gap:8px;color:#f7e7c4}#tt .tt-wt-head b{font:400 1.15rem var(--f-display);flex:1}
+#tt .tt-wt-head .tt-in{color:#f7e7c4}
+#tt .tt-wt-x{border:0;background:rgba(0,0,0,.25);color:#f7e7c4;border-radius:999px;width:26px;height:26px;font-size:1rem;cursor:pointer}
+#tt .tt-felt{border-radius:12px;padding:10px;background:radial-gradient(ellipse at 50% 35%,#2f6a4a,#1d4632 70%,#163826);box-shadow:inset 0 4px 12px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:8px;align-items:center;color:#e9f3ea}
+#tt .tt-seg{display:flex;gap:4px;background:rgba(0,0,0,.25);border-radius:999px;padding:3px}
+#tt .tt-seg button{flex:1;border:0;background:none;color:#f7e7c4;border-radius:999px;padding:5px 8px;font:700 .8rem var(--f-body);cursor:pointer}
+#tt .tt-seg button.on{background:#f7e7c4;color:#3e2610}
+#tt .tt-felt .tt-seg{background:rgba(0,0,0,.3)}#tt .tt-felt .tt-seg button{color:#dcefe0;font-size:.76rem}#tt .tt-felt .tt-seg button.on{background:#dcefe0;color:#163826}
+#tt .tt-d20big{display:flex;flex-direction:column;align-items:center}#tt .tt-d20big svg{width:54px;height:54px;fill:#8a2a2a;stroke:#f7e7c4;stroke-width:1.2;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}#tt .tt-d20big span{font:700 .72rem var(--f-num);color:#dcefe0}
+#tt .tt-dicerow{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:100%}
+#tt .tt-wd{position:relative;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;color:#dcefe0;font:700 .7rem var(--f-num)}
+#tt .tt-wd svg{width:36px;height:36px;fill:#6a2020;stroke:#f7e7c4;stroke-width:1.2;transition:transform .15s;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+#tt .tt-wd:hover svg{transform:translateY(-3px) rotate(-8deg)}#tt .tt-wd.on svg{fill:#b8423a}
+#tt .tt-wd i{position:absolute;top:-4px;right:2px;font-style:normal;background:#f7e7c4;color:#3e2610;border-radius:999px;font-size:.68rem;padding:0 6px}
+#tt .tt-dt{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;font:700 .82rem var(--f-num)}
+#tt .tt-chk{display:flex;align-items:center;gap:6px;font-size:.78rem;color:#dcefe0}
+#tt .tt-wt-opts,#tt .tt-wt-go{align-items:center;margin:0}#tt .tt-wt-opts .tt-in,#tt .tt-wt-go .tt-in{color:#f7e7c4}
+#tt .tt-wt-opts input{width:4.2em}#tt .tt-small{width:4.2em;padding:4px 6px;border:1px solid #d8ccb6;border-radius:8px}
+#tt .tt-wt-go .tt-in{flex:1}#tt .tt-wt-go input{width:100%;min-width:0}
+@media (max-width:760px){#tt .tt-order{right:12px;top:52px}#tt .tt-wtray{bottom:auto;top:96px;width:auto;left:8px;right:8px}#tt .tt-title{display:none}}
 </style>
 </head>
 <body>
@@ -3155,7 +3188,7 @@ window.TT_HOST={api,rpc,me:()=>ME,pin:()=>PIN,party:()=>(D&&D.party)||[],items,f
 let TTLOAD=null;
 function ttShow(on){if(!on){window.Tabletop&&window.Tabletop.hide();return}
   if(window.Tabletop){window.Tabletop.show();return}
-  if(!TTLOAD){TTLOAD=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='tabletop.js?v=4';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+  if(!TTLOAD){TTLOAD=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='tabletop.js?v=5';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
   TTLOAD.then(()=>{if(tab()==='encounter')window.Tabletop.show()}).catch(()=>toast('Could not load the tabletop.',true))}
 })();
 </script>

@@ -234,14 +234,23 @@ async function poll(force){if(!visible||busy)return;try{const r=await H().api(`/
     if(force||d.rev!==lastRev){const was=curId();lastRev=d.rev;B=d;if(isDM())await pullHidden();syncMinis();seeRoll();panel();const now=curId();if(now&&now!==was&&now===myId())banner('Your turn')}}catch(e){}}
 let lastRollN=null;const thrown=new Set();
 function seeRoll(){const r=B.roll;if(!r){lastRollN=lastRollN??0;return}if(lastRollN===null){lastRollN=r.n;return}if(r.n===lastRollN)return;lastRollN=r.n;
-  if(thrown.has(r.seed))return;if(r.phys&&(r.dice||[]).length)throwDice(r);else H().toast(`${r.who}: ${r.why?r.why+' ':''}${r.total} (rolled at the table)`)}
+  if(thrown.has(r.seed))return;if(r.phys&&(r.dice||[]).length)throwDice(r);else typedShow(r)}
 function banner(t){const b=el&&el.querySelector('.tt-banner');if(!b)return;b.textContent=t;b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}
 // throw dice now on this screen and send the roll so every screen plays it
-function rollAndSend(spec,mod,why,opts={}){const dice=rollValues(spec);const me=myId(),p=opts.at||(me&&(B.pcs||{})[me])||{x:cam3.tx-.5,z:cam3.tz-.5};
+function rollAndSend(spec,mod,why,opts={}){const dice=opts.values?opts.values:rollValues(spec);const me=myId(),p=opts.at||(opts.whoId&&posOf(opts.whoId))||(me&&(B.pcs||{})[me])||{x:cam3.tx-.5,z:cam3.tz-.5};
   const seed=1+Math.floor(Math.random()*2e9),col=opts.col||(me&&H().crestCol?H().crestCol(me):'#7a2a2a');
   dice.forEach((d,i)=>{d.tx=p.x+.5;d.tz=p.z+.5;if(opts.cols)d.col=opts.cols[i];if(opts.names)d.nm=opts.names[i]});
-  const total=dice.reduce((a,d)=>a+d.v,0)+(mod||0);const roll={who:opts.who||(me?nameOf(me):'DM'),why,dice,mod:mod||0,total,seed,col,phys:true};
-  thrown.add(seed);throwDice(roll);return roll}
+  const roll={who:opts.who||(me?nameOf(me):'DM'),whoId:opts.whoId||me||'',why,dice,mod:mod||0,seed,col,phys:!opts.typed,kind:opts.kind||'check',adv:opts.adv||'',target:opts.target||''};
+  finishRoll(roll,opts);if(opts.from){roll.sx=opts.from.x;roll.sz=opts.from.z}thrown.add(seed);if(roll.phys)throwDice(roll);else typedShow(roll);return roll}
+// work out the total and whether it hit, saved or how much damage by type
+function finishRoll(r,o){const ds=r.dice,mod=r.mod||0;
+  if(r.kind==='dmg'){const by={};ds.forEach(d=>{const t=d.dt||o.dtype||'slashing';by[t]=(by[t]||0)+d.v});const first=ds[0]&&(ds[0].dt||o.dtype||'slashing');if(mod&&first)by[first]=(by[first]||0)+mod;
+    r.parts=Object.entries(by).map(([t,v])=>({t,v}));r.total=Math.max(0,r.parts.reduce((a,p)=>a+p.v,0));r.crit=!!o.crit;return}
+  const d20s=ds.filter(d=>d.t==='d20').map(d=>d.v),rest=ds.filter(d=>d.t!=='d20').reduce((a,d)=>a+d.v,0);
+  const kept=!d20s.length?0:r.adv==='adv'?Math.max(...d20s):r.adv==='dis'?Math.min(...d20s):d20s[0];r.total=kept+rest+mod;
+  if(r.kind==='hit'){r.vs=o.vs??null;r.crit=kept===20;r.ok=kept===20?true:kept===1?false:(r.vs!=null?r.total>=r.vs:null)}
+  else if(r.kind==='save'){r.vs=o.vs??null;r.ok=r.vs!=null?r.total>=r.vs:null}}
+function typedShow(r){clearOld();const tx=rollText(r);H().toast(`${tx.main}: ${tx.sub} (real dice)`);const p=(r.whoId&&posOf(r.whoId))||{x:cam3.tx,z:cam3.tz};const g=new T.Group();const lab=labelSprite(tx.main,tx.col,{t:tx.sub,c:'#ffe08a'});lab.position.set(p.x+.5,1.9,p.z+.5);g.add(lab);root.add(g);rolling.push({roll:r,sim:{frames:[[]],hits:[],ups:[]},grp:g,meshes:[],t:0,fi:0,hitI:0,shown:true,end:0})}
 const nameOf=id=>{const c=(H().party()||[]).find(x=>x.id===id);return c?(H().first?H().first(c.name):c.name):(allFoes()[id]||{}).name||id};
 async function pullHidden(){try{const g=await H().rpc('dm_get',{pin:H().pin()});HID=(g&&g.docs&&g.docs[BID()+'-dm'])||{foes:{}}}catch(e){}}
 async function send(fn,args,ok){busy=true;try{const r=await H().rpc(fn,args);if(typeof r==='string'&&r!=='ok')throw new Error(r);busy=false;await poll(true);if(ok)H().toast(ok)}catch(e){busy=false;H().toast(e.message||String(e),true);await poll(true)}}
@@ -377,10 +386,18 @@ function posTip(){}
 /* ---------------- the panels ---------------- */
 const esc=s=>String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 const PRESET=[{name:'Wolf',kind:'beast',size:'M',hp:11,ac:13,speed:40,init:2,col:'#6b6258'},{name:'Dire wolf',kind:'beast',size:'L',hp:37,ac:14,speed:50,init:2,col:'#4e4840'},{name:'Bandit',kind:'humanoid',size:'M',hp:11,ac:12,speed:30,init:1,col:'#6a3a2a'},{name:'Bandit captain',kind:'humanoid',size:'M',hp:65,ac:15,speed:30,init:3,col:'#3a2a4a'},{name:'Owlbear',kind:'brute',size:'L',hp:59,ac:13,speed:40,init:1,col:'#7a5a3a'}];
-let trayOpen=false,tray={d4:0,d6:0,d8:0,d10:0,d12:0,d20:1},trayMod=0;
+let trayOpen=false,tray={kind:'check',adv:'',crit:false,dice:{d4:0,d6:0,d8:0,d10:0,d12:0,d20:0},dt:{},mod:0,vs:'',target:'',as:'',real:''};
+// what a character has that touches initiative: from their gear, feats and features on the site
+function initNotes(c){const out=[];(c.entries||[]).filter(e=>e.active!==false||(e.kind&&e.kind!=='item')).forEach(e=>{const fx=(e.fx||[]).filter(x=>/initiative|surpris/i.test(x.n||''));
+    if(fx.length)fx.forEach(x=>out.push({from:e.name,t:x.n}));else if(/initiative|surpris/i.test(e.desc||''))out.push({from:e.name,t:e.desc})});
+  // allies near someone whose gear keeps them from being surprised
+  const me=(B.pcs||{})[c.id];if(me)(H().party()||[]).forEach(o=>{if(o.id===c.id)return;const op=(B.pcs||{})[o.id];if(!op)return;(o.entries||[]).filter(e=>e.active!==false).forEach(e=>(e.fx||[]).forEach(x=>{if(x.w==='aura'&&/surpris/i.test(x.n||'')&&dist(me,op)<=(+x.r||30))out.push({from:`${H().first?H().first(o.name):o.name}’s ${e.name}`,t:`You’re within ${+x.r||30} ft: you can’t be surprised.`})}))});
+  const seen=new Set();return out.filter(n=>{const k=n.from+'|'+n.t;if(seen.has(k))return false;seen.add(k);return true})}
+const hasAdvInit=c=>initNotes(c).some(n=>/advantage on initiative/i.test(n.t));
+const canSwap=c=>initNotes(c).some(n=>/swap initiative/i.test(n.t));
 const sg=n=>(n>=0?'+':'−')+Math.abs(n);
 const dexMod=c=>Math.floor(((+((c.scores||{}).dex)||10)-10)/2);
-function panel(){if(!el)return;const P=el.querySelector('.tt-ui');if(!P)return;const party=H().party()||[],me=myId(),st=circleState(),f=allFoes();
+function panel(){if(!el)return;const P=el.querySelector('.tt-ui');if(!P)return;if(trayOpen&&el.querySelector('.tt-wtray'))readTray();const party=H().party()||[],me=myId(),st=circleState(),f=allFoes();
   const name=id=>{const c=party.find(x=>x.id===id);return c?(H().first?H().first(c.name):c.name):(f[id]||{}).name||id};
   const off=party.filter(c=>!(B.pcs||{})[c.id]);
   const circ=st.on?`<div class="tt-circ on"><b>Unbroken Circle</b><span>All seven bands within 60 ft: +1 AC, advantage on death saves, Shared Burden.</span></div>`
@@ -397,13 +414,15 @@ function panel(){if(!el)return;const P=el.querySelector('.tt-ui');if(!P)return;c
       ${C.phase==='init'?(()=>{const miss=party.filter(c=>(B.pcs||{})[c.id]&&!order.some(o=>o.id===c.id));return miss.length?`<span class="tt-ord-w">Waiting: ${esc(miss.map(c=>name(c.id)).join(', '))}</span>`:''})():''}</div>`:'';
   // your initiative, rolled here or typed from a real die
   const needInit=C&&mine&&(B.pcs||{})[mine]&&!(C.order||[]).some(o=>o.id===mine)&&!tv;const meC=party.find(c=>c.id===mine)||{};
-  const initCard=needInit?`<div class="tt-init"><b>Roll initiative</b><span>Your bonus is ${sg(+meC.init||0)}.</span><div class="tt-row"><button class="btn primary" data-tt="initroll">Roll the d20</button></div>
-      <div class="tt-row"><label class="tt-in">Rolled a real die? <input type="number" min="1" max="20" id="tt-d20" placeholder="d20"></label><button class="btn sm" data-tt="inittype">Use it</button></div></div>`:'';
+  const notes=needInit?initNotes(meC):[],adv=needInit&&hasAdvInit(meC);
+  const initCard=needInit?`<div class="tt-init"><b>Roll initiative</b><span>Your bonus is ${sg(+meC.init||0)}${adv?', with advantage':''}.</span>${notes.length?`<ul class="tt-notes">${notes.map(n=>`<li><b>${esc(n.from)}</b> ${esc(n.t)}</li>`).join('')}</ul>`:''}<div class="tt-row"><button class="btn primary" data-tt="initroll">${adv?'Roll 2d20, keep the higher':'Roll the d20'}</button></div>
+      <div class="tt-row"><label class="tt-in">Rolled a real die? <input type="number" min="1" max="20" id="tt-d20" placeholder="${adv?'higher d20':'d20'}"></label><button class="btn sm" data-tt="inittype">Use it</button></div></div>`:'';
+  const swapCard=C&&mine&&(C.order||[]).some(o=>o.id===mine)&&canSwap(meC)&&!tv?`<div class="tt-swap"><b>Alert</b><span class="sub">Swap initiative with a willing ally.</span><div class="tt-row"><select id="tt-swapw">${order.filter(o=>o.kind==='pc'&&o.id!==mine).map(o=>`<option value="${esc(o.id)}">${esc(nameOf(o.id))} (${o.init})</option>`).join('')}</select><button class="btn sm" data-tt="swap">Swap</button></div></div>`:'';
   // the turn bar: yours on your turn, the DM's for whoever is up
   let turnBar='';if(inCombat()&&cur&&(cur===mine||isDM())&&!tv){const c=C.cur,cap=baseSpeed(cur)*(c.dash?2:1),used=c.move||0,pct=cap?Math.min(100,used/cap*100):100,react=(C.react||{})[cur];
     const pip=(k,l,on)=>`<button class="tt-pip${on?' used':''}" data-tt="use" data-v="${k}" data-on="${!on}" title="${on?'Used':'Click to mark used'}">${l}</button>`;
     turnBar=`<div class="tt-turn"><div class="tt-tn"><b>${cur===mine?'Your turn':esc(nameOf(cur))+'’s turn'}</b><span>Round ${C.round||1}</span></div>
-      <div class="tt-mv"><div class="tt-mvbar"><i style="width:${100-pct}%"></i></div><span><b>${cap-used} ft</b> of ${cap} left${c.dash?' (dashing)':''}</span></div>
+      <div class="tt-mv"><div class="tt-mvbar"><i style="width:${100-pct}%"></i></div><span><b>${cap-used} ft</b> of ${cap} left${c.dash?` <button class="tt-chipx" data-tt="undash" title="Undo Dash: gives the Action back">Dashing ×</button>`:''}</span></div>
       <div class="tt-pips">${pip('action','Action',c.action)}${pip('bonus','Bonus',c.bonus)}${pip('reaction','Reaction',react)}</div>
       <div class="tt-row">${!c.dash&&!c.action?'<button class="btn sm" data-tt="dash" title="Uses your Action: double movement this turn">Dash</button>':''}${(c.log||[]).length?'<button class="btn sm" data-tt="undo">Undo move</button>':''}<button class="btn sm primary" data-tt="endturn">End turn</button></div></div>`}
   else if(inCombat()&&mine&&(B.pcs||{})[mine]&&cur!==mine&&!tv){const react=(C.react||{})[mine];turnBar=`<div class="tt-turn small"><span>${esc(nameOf(cur))} is up.</span><button class="tt-pip${react?' used':''}" data-tt="use" data-v="reaction" data-on="${!react}">Reaction</button></div>`}
@@ -414,12 +433,11 @@ function panel(){if(!el)return;const P=el.querySelector('.tt-ui');if(!P)return;c
        ${C.phase==='init'?party.filter(c=>(B.pcs||{})[c.id]&&!(C.order||[]).some(o=>o.id===c.id)).map(c=>`<div class="tt-row tt-dminit"><span>${esc(name(c.id))}</span><input type="number" id="tt-di-${esc(c.id)}" placeholder="total"><button class="btn sm" data-tt="dminit" data-id="${esc(c.id)}">Set</button></div>`).join(''):''}
        <div class="tt-row">${C.phase==='init'?'<button class="btn sm primary" data-tt="cbegin">Begin the fight</button>':'<button class="btn sm primary" data-tt="cnext">Next turn</button>'}<button class="btn sm" data-tt="cend">End combat</button></div>`}</div>`:'';
   // the dice tray
-  const trayC=trayOpen&&!tv?`<div class="tt-tray"><b>Roll dice</b><div class="tt-dice">${Object.keys(DIE).map(t=>`<button class="tt-die${tray[t]?' on':''}" data-tt="tadd" data-v="${t}" title="Click to add, right-click to remove">${t}${tray[t]?`<i>${tray[t]}</i>`:''}</button>`).join('')}</div>
-      <div class="tt-row"><label class="tt-in">Bonus <input type="number" id="tt-mod" value="${trayMod}" style="width:4em"></label><button class="btn sm" data-tt="tclear">Clear</button><button class="btn sm primary" data-tt="troll">Roll</button></div></div>`:'';
-  P.innerHTML=`${strip}<div class="tt-banner"></div>${turnBar}<div class="tt-top"><div class="tt-title"><b>${esc(MAP.name)}</b><span>${esc(MAP.sub)}</span></div>
+  const trayC=trayOpen&&!tv?trayHTML():'';
+  P.innerHTML=`${strip}<div class="tt-banner"></div>${turnBar}${trayC}<div class="tt-title"><b>${esc(MAP.name)}</b><span>${esc(MAP.sub)}</span></div><div class="tt-top"><span></span>
     <div class="tt-tools"><button class="btn sm${mode==='measure'?' on':''}" data-tt="measure" title="Click two squares">Measure</button><button class="btn sm${gridOn?' on':''}" data-tt="grid">Grid</button><button class="btn sm" data-tt="top">Top view</button><button class="btn sm" data-tt="reset">Reset view</button>${me&&(B.pcs||{})[me]?'<button class="btn sm" data-tt="me">Find me</button>':''}<button class="btn sm${trayOpen?' on':''}" data-tt="tray">Dice</button><button class="btn sm${tv?' on':''}" data-tt="tv" title="Full screen with nothing hidden on show">TV view</button></div></div>
     ${err?`<div class="tt-err">${esc(err)}</div>`:''}
-    <div class="tt-side">${initCard}${circ}${dmC}${trayC}${me&&!(B.pcs||{})[me]?`<button class="btn primary" data-tt="placeme">Put ${esc(name(me))} on the table</button>`:''}
+    <div class="tt-side">${initCard}${swapCard}${circ}${dmC}${me&&!(B.pcs||{})[me]?`<button class="btn primary" data-tt="placeme">Put ${esc(name(me))} on the table</button>`:''}
       ${off.length&&isDM()&&!tv?`<div class="tt-off"><span class="sub">Not on the table: ${esc(off.map(c=>name(c.id)).join(', '))}</span><button class="btn sm" data-tt="placeall">Place the party at the west road</button></div>`:''}
       ${selBox}
       ${isDM()&&!tv?`<details class="tt-dm"${dmOpen?' open':''}><summary>DM · monsters and the table</summary><div class="tt-row">${PRESET.map((p,i)=>`<button class="btn sm" data-tt="add" data-i="${i}">+ ${esc(p.name)}</button>`).join('')}</div>
@@ -429,17 +447,46 @@ function panel(){if(!el)return;const P=el.querySelector('.tt-ui');if(!P)return;c
     </div>
     <div class="tt-help sub">Drag to turn · right-drag or Shift-drag to slide · scroll to zoom${me||isDM()?' · click your mini to move · press and hold it to pick it up':''}</div>`;
   if(sel&&hov)preview(hov)}
+const DSHAPE={d4:'<path d="M12 3 21 19H3z"/>',d6:'<rect x="4" y="4" width="16" height="16" rx="2.5"/>',d8:'<path d="M12 2 21 12 12 22 3 12z"/>',d10:'<path d="M12 2 21 10 12 22 3 10z"/>',d12:'<path d="M12 2 21 8.5 17.5 20h-11L3 8.5z"/>',d20:'<path d="M12 2 21 7v10l-9 5-9-5V7z"/>'};
+function trayHTML(){const t=tray,party=H().party()||[],f=allFoes(),meId=myId();const kinds=[['check','Check'],['hit','To hit'],['save','Save'],['dmg','Damage']];
+  const usesD20=t.kind!=='dmg';const tgtOpts=Object.entries(B.foes||{}).map(([id,x])=>[id,x.name,x.ac]).concat(isDM()?party.filter(c=>(B.pcs||{})[c.id]).map(c=>[c.id,nameOf(c.id),c.ac]):[]);
+  return `<div class="tt-wtray"><div class="tt-wt-rim"><div class="tt-wt-head"><b>Dice tray</b>${isDM()?`<label class="tt-in">Roll as <select id="tt-as"><option value="">DM</option>${party.map(c=>`<option value="${esc(c.id)}"${t.as===c.id?' selected':''}>${esc(nameOf(c.id))}</option>`).join('')}${Object.entries(B.foes||{}).map(([id,x])=>`<option value="${esc(id)}"${t.as===id?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`:''}<button class="tt-wt-x" data-tt="tray" title="Close">×</button></div>
+    <div class="tt-seg">${kinds.map(([k,l])=>`<button class="${t.kind===k?'on':''}" data-tt="tkind" data-v="${k}">${l}</button>`).join('')}</div>
+    <div class="tt-felt">${usesD20?`<div class="tt-d20big"><svg viewBox="0 0 24 24">${DSHAPE.d20}</svg><span>d20</span></div><div class="tt-seg sm">${[['','Normal'],['adv','Advantage'],['dis','Disadvantage']].map(([k,l])=>`<button class="${t.adv===k?'on':''}" data-tt="tadv" data-v="${k}">${l}</button>`).join('')}</div>`
+      :`<div class="tt-dicerow">${Object.keys(DIE).map(d=>`<button class="tt-wd${t.dice[d]?' on':''}" data-tt="tadd" data-v="${d}" title="Click to add, right-click to remove"><svg viewBox="0 0 24 24">${DSHAPE[d]}</svg><span>${d}</span>${t.dice[d]?`<i>${t.dice[d]}</i>`:''}</button>`).join('')}</div>
+        ${Object.entries(t.dice).filter(([,n])=>n).map(([d,n])=>`<div class="tt-dt"><span>${n}${d}${t.crit?` ×2`:''}</span><select data-tt="tdt" data-v="${d}">${DTYPES.map(x=>`<option${(t.dt[d]||'slashing')===x?' selected':''}>${x}</option>`).join('')}</select></div>`).join('')}
+        <label class="tt-chk"><input type="checkbox" data-tt="tcrit"${t.crit?' checked':''}> Critical hit: roll the damage dice twice</label>`}</div>
+    <div class="tt-row tt-wt-opts"><label class="tt-in">Bonus <input type="number" id="tt-mod" value="${t.mod}"></label>
+      ${t.kind==='hit'?`<label class="tt-in">Target <select id="tt-tgt"><option value="">Pick a target</option>${tgtOpts.map(([id,n,ac])=>`<option value="${esc(id)}"${t.target===id?' selected':''}>${esc(n)}${isDM()&&!tv?` (AC ${ac})`:''}</option>`).join('')}<option value="ac"${t.target==='ac'?' selected':''}>Type an AC</option></select></label>${t.target==='ac'?`<input type="number" id="tt-vs" value="${esc(t.vs)}" placeholder="AC" class="tt-small">`:''}`:''}
+      ${t.kind==='save'?`<label class="tt-in">Save DC <input type="number" id="tt-vs" value="${esc(t.vs)}" class="tt-small"></label>`:''}</div>
+    <div class="tt-row tt-wt-go"><label class="tt-in">Real dice? <input id="tt-real" value="${esc(t.real)}" placeholder="${usesD20?(t.adv?'both d20s, e.g. 14, 6':'your d20'):'each die, e.g. 3, 5, 6'}"></label><button class="btn sm" data-tt="tclear">Clear</button><button class="btn primary" data-tt="troll">${(t.real||'').trim()?'Show it':'Roll'}</button></div></div></div>`}
+function readTray(){const q=s=>el.querySelector(s);const v=x=>q(x)?q(x).value:undefined;if(v('#tt-mod')!==undefined)tray.mod=+v('#tt-mod')||0;if(v('#tt-vs')!==undefined)tray.vs=v('#tt-vs');if(v('#tt-tgt')!==undefined)tray.target=v('#tt-tgt');if(v('#tt-as')!==undefined)tray.as=v('#tt-as');if(v('#tt-real')!==undefined)tray.real=v('#tt-real')}
+function trayRoll(){readTray();const t=tray;const who=isDM()&&t.as?t.as:myId();const party=H().party()||[];
+  let spec=t.kind==='dmg'?Object.entries(t.dice).filter(([,n])=>n).map(([d,n])=>({t:d,n:n*(t.crit?2:1)})):[{t:'d20',n:t.adv?2:1}];
+  if(!spec.length){H().toast('Add some dice first.',true);return}
+  let vs=null,target='';if(t.kind==='hit'){if(t.target==='ac')vs=+t.vs||null;else if(t.target){const f=(B.foes||{})[t.target];const c=party.find(x=>x.id===t.target);vs=f?f.ac:c?+c.ac:null;target=nameOf(t.target)}}
+  if(t.kind==='save')vs=+t.vs||null;if((t.kind==='save')&&!vs){H().toast('Type the save DC.',true);return}
+  let values=null;const real=(t.real||'').trim();if(real){const nums=real.split(/[ ,]+/).map(Number).filter(n=>n>0);const need=spec.reduce((a,x)=>a+x.n,0);if(nums.length!==need){H().toast(`Type ${need} number${need>1?'s':''}, one for each die.`,true);return}
+    let i=0;values=[];spec.forEach(x=>{for(let k=0;k<x.n;k++)values.push({t:x.t,v:Math.min(DIE[x.t].n,nums[i++])})})}
+  const dice=values||rollValues(spec);dice.forEach(d=>{if(t.kind==='dmg')d.dt=t.dt[d.t]||'slashing'});
+  const tr=el.querySelector('.tt-wtray'),from=tr?groundAt(tr):null;const tgtPos=t.target&&t.target!=='ac'?posOf(t.target):null;
+  const col=who&&isPC(who)&&H().crestCol?H().crestCol(who):'#7a2a2a';
+  const r=rollAndSend([],t.mod,'',{values:dice,kind:t.kind,adv:t.adv,vs,target,crit:t.crit,who:who?nameOf(who):'DM',whoId:who||'',col,typed:!!values,from,at:tgtPos||(who&&posOf(who))||null});
+  t.real='';const ri=el.querySelector('#tt-real');if(ri)ri.value='';pOp('roll',{roll:r});panel()}
+function groundAt(node){const r=node.getBoundingClientRect(),c=cv.getBoundingClientRect();const ev={clientX:Math.max(c.left+20,Math.min(c.right-20,r.left+r.width/2)),clientY:Math.max(c.top+20,Math.min(c.bottom-20,r.top-10))};const rc=ray();rc.setFromCamera(ndc(ev),cam);const v=new T.Vector3();if(!rc.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),v))return null;return {x:Math.max(.5,Math.min(W-.5,v.x)),z:Math.max(.5,Math.min(D-.5,v.z))}}
 function freeNear(sx,sz){const occ=occupied();for(let r=0;r<8;r++)for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){const x=sx+dx,z=sz+dz;if(canStand(x,z,1)&&!occ[key(x,z)])return {x,z}}return {x:sx,z:sz}}
 function onUI(ev){const b=ev.target.closest('[data-tt]');if(!b)return;const a=b.dataset.tt,id=b.dataset.id;
   if(a==='measure'){mode=mode==='measure'?'move':'measure';meas=null;measObj=clearObj(measObj);if(mode==='measure')deselect();panel()}
-  else if(a==='tray'){trayOpen=!trayOpen;panel()}
-  else if(a==='tadd'){tray[b.dataset.v]=Math.min(10,(tray[b.dataset.v]||0)+1);panel()}
-  else if(a==='tclear'){Object.keys(tray).forEach(k=>tray[k]=0);panel()}
-  else if(a==='troll'){trayMod=+((el.querySelector('#tt-mod')||{}).value||0)||0;const spec=Object.entries(tray).filter(([,n])=>n).map(([t,n])=>({t,n}));if(!spec.length){H().toast('Pick some dice first.',true);return}
-    const r=rollAndSend(spec,trayMod,'',{col:isDM()?'#7a2a2a':undefined});pOp('roll',{roll:r})}
-  else if(a==='initroll'){const c=(H().party()||[]).find(x=>x.id===myId());const mod=+c.init||0;const r=rollAndSend([{t:'d20',n:1}],mod,'Initiative');setTimeout(()=>pOp('init',{total:r.total,dex:dexMod(c),roll:r}),300)}
+  else if(a==='tray'){readTray&&trayOpen&&readTray();trayOpen=!trayOpen;panel()}
+  else if(a==='tadd'){readTray();tray.dice[b.dataset.v]=Math.min(12,(tray.dice[b.dataset.v]||0)+1);panel()}
+  else if(a==='tkind'){readTray();tray.kind=b.dataset.v;panel()}else if(a==='tadv'){readTray();tray.adv=b.dataset.v;panel()}
+  else if(a==='tcrit'){readTray();tray.crit=b.checked;panel()}
+  else if(a==='tclear'){Object.keys(tray.dice).forEach(k=>tray.dice[k]=0);tray.real='';tray.mod=0;tray.vs='';tray.crit=false;panel()}
+  else if(a==='troll')trayRoll();
+  else if(a==='initroll'){const c=(H().party()||[]).find(x=>x.id===myId());const mod=+c.init||0,adv=hasAdvInit(c);const r=rollAndSend([{t:'d20',n:adv?2:1}],mod,'',{kind:'init',adv:adv?'adv':''});setTimeout(()=>pOp('init',{total:r.total,dex:dexMod(c),roll:r}),300)}
   else if(a==='inittype'){const v=+((el.querySelector('#tt-d20')||{}).value||0);if(!(v>=1&&v<=20)){H().toast('Type the number on your d20 (1 to 20).',true);return}const c=(H().party()||[]).find(x=>x.id===myId());const mod=+c.init||0;
-    pOp('init',{total:v+mod,dex:dexMod(c),roll:{who:nameOf(myId()),why:'Initiative',dice:[{t:'d20',v}],mod,total:v+mod,seed:Date.now()%2e9,phys:false}},`Initiative ${v+mod}`)}
+    const r=rollAndSend([],mod,'',{kind:'init',typed:true,values:[{t:'d20',v}]});pOp('init',{total:r.total,dex:dexMod(c),roll:r})}
+  else if(a==='swap'){const w=(el.querySelector('#tt-swapw')||{}).value;if(w)pOp('swap',{id:myId(),with:w},`Swapped places with ${nameOf(w)}`)}
   else if(a==='dminit'){const v=+((el.querySelector('#tt-di-'+id)||{}).value||0);if(!v){H().toast('Type their initiative total.',true);return}const c=(H().party()||[]).find(x=>x.id===id)||{};dm('init',{id,kind:'pc',total:v,dex:dexMod(c)})}
   else if(a==='foeinit'){const C=CB();const out=Object.entries(B.foes||{}).filter(([fid])=>!(C.order||[]).some(o=>o.id===fid));if(!out.length)return;
     const r=rollAndSend(out.map(()=>({t:'d20',n:1})),0,'Initiative',{who:'DM',col:'#7a2a2a',names:out.map(([,x])=>x.name),cols:out.map(()=>'#8a2a2a'),at:{x:cam3.tx-.5,z:cam3.tz-.5}});
@@ -449,6 +496,7 @@ function onUI(ev){const b=ev.target.closest('[data-tt]');if(!b)return;const a=b.
   else if(a==='cstart')dm('combat_start',{},'Initiative called');else if(a==='cbegin')dm('combat_begin',{},'The fight begins');else if(a==='cnext')dm('next');
   else if(a==='cend'){if(Date.now()-clearArm<4000){dm('combat_end',{},'Combat over');clearArm=0}else{clearArm=Date.now();H().toast('Click End combat again to finish the fight.')}}
   else if(a==='use'){pOp('use',{id:curId()&&b.dataset.v!=='reaction'?curId():(isDM()?curId():myId()),what:b.dataset.v,on:b.dataset.on==='true'})}
+  else if(a==='undash'){pOp('use',{id:curId(),what:'dash',on:false,speed:baseSpeed(curId())},'Dash undone')}
   else if(a==='dash'){pOp('use',{id:curId(),what:'dash',on:true},'Dashing: double movement')}
   else if(a==='undo'){pOp('undo',{},'Move undone');deselect()}
   else if(a==='endturn'){deselect();if(isDM()&&curId()!==myId())dm('next');else pOp('end',{})}
@@ -504,9 +552,9 @@ function makeDie(t,col,labels){const S=dieShape(t),g=new T.Group();const body=ne
 function obstacles(){const L=[];for(let z=0;z<D;z++)for(let x=0;x<W;x++){const t=MAP.g[z][x];if(t==='tree')L.push({k:'cyl',x:x+.5,z:z+.5,r:.24,h:2.4});else if(t==='rock')L.push({k:'cyl',x:x+.5,z:z+.5,r:.42,h:.5});else if(t==='wall')L.push({k:'box',x0:x,x1:x+1,z0:z,z1:z+1,h:1.5})}
   Object.entries(minis).forEach(([id,m])=>{const big=m.big||1;L.push({k:'cyl',x:m.g.position.x,z:m.g.position.z,r:.42*big,h:1.25*big,id,y0:m.g.position.y})});
   L.push({k:'box',x0:-5,x1:0,z0:-5,z1:D+5,h:6},{k:'box',x0:W,x1:W+5,z0:-5,z1:D+5,h:6},{k:'box',x0:-5,x1:W+5,z0:-5,z1:0,h:6},{k:'box',x0:-5,x1:W+5,z0:D,z1:D+5,h:6});return L}
-function simulate(dice,seed,tx,tz){const R=rng(seed||1),obs=obstacles(),dt=1/120,g=-30,frames=[],hits=[];
+function simulate(dice,seed,tx,tz,sx,sz){const R=rng(seed||1),obs=obstacles(),dt=1/120,g=-30,frames=[],hits=[];
   const ang=R()*Math.PI*2,dir=new T.Vector3(Math.cos(ang),0,Math.sin(ang));
-  const bods=dice.map((d,i)=>{const S=dieShape(d.t);const off=new T.Vector3((R()-.5)*1.4,0,(R()-.5)*1.4);let p=new T.Vector3(tx,2.6+R()*.6,tz).add(dir.clone().multiplyScalar(3.6)).add(off.multiplyScalar(.6));p.x=Math.max(.8,Math.min(W-.8,p.x));p.z=Math.max(.8,Math.min(D-.8,p.z));
+  const bods=dice.map((d,i)=>{const S=dieShape(d.t);const off=new T.Vector3((R()-.5)*1.4,0,(R()-.5)*1.4);let p=sx!=null?new T.Vector3(sx,2.4+R()*.5,sz).add(off.multiplyScalar(.5)):new T.Vector3(tx,2.6+R()*.6,tz).add(dir.clone().multiplyScalar(3.6)).add(off.multiplyScalar(.6));p.x=Math.max(.8,Math.min(W-.8,p.x));p.z=Math.max(.8,Math.min(D-.8,p.z));
     const v=new T.Vector3(tx,0,tz).sub(p).setY(0).normalize().multiplyScalar(5+R()*2.5);v.y=1.2+R()*1.5;
     const q=new T.Quaternion().setFromEuler(new T.Euler(R()*6,R()*6,R()*6));const w=new T.Vector3((R()-.5)*30,(R()-.5)*30,(R()-.5)*30);
     return {S,p,v,q,w,still:0,done:false,I:.4*S.R*S.R}});
@@ -535,18 +583,27 @@ function simulate(dice,seed,tx,tz){const R=rng(seed||1),obs=obstacles(),dt=1/120
 function labelsFor(t,up,v,seed){const n=DIE[t].n,R=rng(seed),others=[];for(let k=1;k<=n;k++)if(k!==v)others.push(k);for(let i=others.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[others[i],others[j]]=[others[j],others[i]]}
   const L=[];let o=0;for(let k=0;k<n;k++)L.push(k===up?v:others[o++]);return L}
 let rolling=[];
-function throwDice(roll,onDone){if(!ready)return;const dice=roll.dice||[];if(!dice.length)return;const t0=dice[0];const tx=t0.tx??cam3.tx,tz=t0.tz??cam3.tz;
-  const sim=simulate(dice,roll.seed,tx,tz);const grp=new T.Group();root.add(grp);
+function clearOld(){rolling.forEach(R=>root.remove(R.grp));rolling.length=0}
+function throwDice(roll,onDone){if(!ready)return;clearOld();const dice=roll.dice||[];if(!dice.length)return;const t0=dice[0];const tx=t0.tx??cam3.tx,tz=t0.tz??cam3.tz;
+  const sim=simulate(dice,roll.seed,tx,tz,roll.sx??null,roll.sz??null);const grp=new T.Group();root.add(grp);
   const col=roll.col||'#7a2a2a';const meshes=dice.map((d,i)=>{const lab=labelsFor(d.t,sim.ups[i],d.v,(roll.seed||1)+i*7);const m=makeDie(d.t,d.col||col,lab);grp.add(m);return m});
   rolling.push({roll,sim,grp,meshes,t:0,fi:0,hitI:0,onDone,shown:false,end:null});dirty=true}
 function stepDice(dt){for(let k=rolling.length-1;k>=0;k--){const R=rolling[k];R.t+=dt;const fi=Math.min(R.sim.frames.length-1,Math.floor(R.t*60));const fr=R.sim.frames[fi];
-    R.meshes.forEach((m,i)=>{const f=fr[i];m.position.set(f[0],f[1],f[2]);m.quaternion.set(f[3],f[4],f[5],f[6])});
+    R.meshes.forEach((m,i)=>{const f=fr[i];if(f){m.position.set(f[0],f[1],f[2]);m.quaternion.set(f[3],f[4],f[5],f[6])}});
     while(R.hitI<R.sim.hits.length&&R.sim.hits[R.hitI][0]<=fi){const [,id,nx,nz]=R.sim.hits[R.hitI++];const m=minis[id];if(m){m.wob={t:0,ax:nx,az:nz}}}
     if(fi>=R.sim.frames.length-1&&!R.shown&&(R.roll.dice||[]).some(d=>d.nm)){R.shown=true;R.end=R.t;R.roll.dice.forEach((d,i)=>{const m=R.meshes[i];const l=labelSprite(`${d.nm} ${d.v+(d.mod||0)}`,d.col||'#b8423a');l.position.set(m.position.x,m.position.y+.7,m.position.z);R.grp.add(l)});R.onDone&&R.onDone()}
-    if(fi>=R.sim.frames.length-1&&!R.shown){R.shown=true;R.end=R.t;const r=R.roll;const lab=labelSprite(`${r.total}`,r.col||'#ffe08a',{t:`${(r.dice||[]).map(d=>d.v).join(' + ')}${r.mod?` ${r.mod>0?'+':'−'} ${Math.abs(r.mod)}`:''}${r.why?' · '+r.why:''}`,c:'#ffe08a'});
+    if(fi>=R.sim.frames.length-1&&!R.shown){R.shown=true;R.end=R.t;const r=R.roll,tx=rollText(r);const lab=labelSprite(tx.main,tx.col,{t:tx.sub,c:'#ffe08a'});
       const c=R.meshes.reduce((a,m)=>a.add(m.position),new T.Vector3()).multiplyScalar(1/R.meshes.length);lab.position.set(c.x,c.y+.9,c.z);lab.scale.multiplyScalar(1.1);R.grp.add(lab);R.onDone&&R.onDone()}
     if(R.end!=null&&R.t-R.end>4.5){root.remove(R.grp);rolling.splice(k,1)}dirty=true}
   Object.values(minis).forEach(m=>{if(!m.wob)return;m.wob.t+=dt;const a=Math.exp(-m.wob.t*5)*Math.sin(m.wob.t*28)*.18;m.g.children[0].rotation.set(-m.wob.az*a,0,m.wob.ax*a);if(m.wob.t>1.2){m.g.children[0].rotation.set(0,0,0);m.wob=null}dirty=true})}
+const DTYPES=['slashing','piercing','bludgeoning','fire','cold','lightning','thunder','acid','poison','necrotic','radiant','force','psychic'];
+function rollText(r){const ds=r.dice||[],mod=r.mod?` ${r.mod>0?'+':'−'} ${Math.abs(r.mod)}`:'';const why=r.why?` · ${r.why}`:'';
+  const d20s=ds.filter(d=>d.t==='d20').map(d=>d.v);const kept=r.adv==='adv'?Math.max(...d20s):r.adv==='dis'?Math.min(...d20s):d20s[0];
+  const advTxt=r.adv&&d20s.length>1?` (${r.adv==='adv'?'advantage':'disadvantage'}: ${d20s.join(', ')})`:'';
+  if(r.kind==='hit'){const showAC=isDM()&&!tv;return {main:r.crit?'CRITICAL HIT':r.ok?'HIT':'MISS',col:r.ok?'#3aa55a':'#c8402e',sub:`${r.who}: ${r.total} to hit${showAC&&r.vs?` vs AC ${r.vs}`:''}${r.target?' on '+r.target:''}${advTxt}`}}
+  if(r.kind==='save')return {main:r.ok?'SAVED':'FAILED',col:r.ok?'#3aa55a':'#c8402e',sub:`${r.who}: ${r.total} vs DC ${r.vs}${why}${advTxt}`};
+  if(r.kind==='dmg'){const parts=(r.parts||[]).filter(p=>p.v).map(p=>`${p.v} ${p.t}`).join(' · ');return {main:`${r.total} damage${r.crit?' (crit)':''}`,col:'#e0703a',sub:`${r.who}${parts?': '+parts:''}${r.target?' → '+r.target:''}`}}
+  return {main:`${r.total}`,col:r.col||'#ffe08a',sub:`${r.who}: ${r.kind==='init'?'initiative ':''}${d20s.length&&r.adv?kept:ds.map(d=>d.v).join(' + ')}${mod}${why}${advTxt}`}}
 function rollValues(spec){const out=[];spec.forEach(({t,n})=>{for(let i=0;i<n;i++){const a=new Uint32Array(1);crypto.getRandomValues(a);out.push({t,v:1+(a[0]%DIE[t].n)})}});return out}
 
 /* ---------------- loop ---------------- */
@@ -589,7 +646,7 @@ async function boot(){if(ready||booting)return;booting=true;
   document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&tv){tv=false;el.classList.remove('tv');syncMinis();panel()}setTimeout(resize,100)});
   ready=true;booting=false;resize();placeCam();await poll(true);panel();raf=requestAnimationFrame(loop)}
 function mount(){if(el)return;el=document.createElement('div');el.id='tt';el.innerHTML='<div class="tt-ui"></div><div class="tt-tip" hidden></div><div class="tt-load">Setting up the table…</div>';document.body.appendChild(el);
-  tipEl=el.querySelector('.tt-tip');el.addEventListener('click',onUI);el.addEventListener('contextmenu',e=>{const d=e.target.closest('[data-tt=tadd]');if(d){e.preventDefault();tray[d.dataset.v]=Math.max(0,(tray[d.dataset.v]||0)-1);panel()}});el.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('tt-dm'))dmOpen=e.target.open},true)}
+  tipEl=el.querySelector('.tt-tip');el.addEventListener('click',onUI);el.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.tt==='tdt'){tray.dt[t.dataset.v]=t.value}else if(t.id==='tt-tgt'){readTray();panel()}});el.addEventListener('contextmenu',e=>{const d=e.target.closest('[data-tt=tadd]');if(d){e.preventDefault();readTray();tray.dice[d.dataset.v]=Math.max(0,(tray.dice[d.dataset.v]||0)-1);panel()}});el.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('tt-dm'))dmOpen=e.target.open},true)}
 function place(){if(!el)return;const h=document.querySelector('header.top');el.style.top=(h?Math.round(h.getBoundingClientRect().bottom):0)+'px';resize()}
 window.Tabletop={
   show(){mount();visible=true;el.hidden=false;document.body.classList.add('tt-on');place();if(!ready)boot().then(()=>{const l=el.querySelector('.tt-load');l&&l.remove()});else{poll(true);dirty=true}
