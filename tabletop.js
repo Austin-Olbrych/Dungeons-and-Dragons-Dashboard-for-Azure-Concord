@@ -231,7 +231,7 @@ const myId=()=>{const m=H().me();return m&&m!=='dm'&&m!=='pin'?m:null};
 const canMove=id=>isDM()||id===myId();
 const canWalk=id=>isDM()||(id===myId()&&(!inCombat()||curId()===id));
 async function poll(force){if(!visible||busy)return;try{const r=await H().api(`/rest/v1/docs?id=eq.${encodeURIComponent(BID())}&select=data`);const d=r&&r[0]&&r[0].data;if(!d){err='The table isn’t set up yet: run fix-23 in Supabase.';panel();return}
-    if(force||d.rev!==lastRev){const was=curId();lastRev=d.rev;B=d;if(isDM())await pullHidden();syncMinis();seeRoll();panel();const now=curId();if(now&&now!==was&&now===myId())banner('Your turn')}}catch(e){}}
+    if(force||d.rev!==lastRev){const was=curId();lastRev=d.rev;B=d;if(isDM())await pullHidden();syncMinis();seeRoll();if(window.TTX)window.TTX.sync(was);panel();const now=curId();if(now&&now!==was&&now===myId())banner('Your turn')}}catch(e){}}
 let lastRollN=null;const thrown=new Set();
 function seeRoll(){const r=B.roll;if(!r){lastRollN=lastRollN??0;return}if(lastRollN===null){lastRollN=r.n;return}if(r.n===lastRollN)return;lastRollN=r.n;
   if(thrown.has(r.seed))return;if(r.phys&&(r.dice||[]).length)throwDice(r);else typedShow(r)}
@@ -335,7 +335,7 @@ const posOf=id=>(B.pcs||{})[id]||allFoes()[id];
 
 /* ---------------- input ---------------- */
 let drag=null,hold=null,lift=null;
-function onDown(ev){if(lift&&ev.button===2){cancelLift();return}if(ev.button===2||ev.shiftKey||ev.button===1){drag={pan:true,x:ev.clientX,y:ev.clientY,moved:0};}else drag={pan:false,x:ev.clientX,y:ev.clientY,moved:0};cv.setPointerCapture(ev.pointerId);
+function onDown(ev){if(window.TTX&&window.TTX.down(ev))return;if(lift&&ev.button===2){cancelLift();return}if(ev.button===2||ev.shiftKey||ev.button===1){drag={pan:true,x:ev.clientX,y:ev.clientY,moved:0};}else drag={pan:false,x:ev.clientX,y:ev.clientY,moved:0};cv.setPointerCapture(ev.pointerId);
   clearTimeout(hold);if(!drag.pan&&mode==='move'){const id=miniAt(ev);if(id&&canMove(id)&&(isDM()||!inCombat()))hold=setTimeout(()=>{if(drag&&drag.moved<=6)pickUp(id,ev)},420)}}
 function pickUp(id,ev){const m=minis[id];if(!m)return;deselect();lift={id,m,ok:null,cell:null};drag=null;m.g.position.y=.55;m.g.scale.setScalar(1.08);cv.style.cursor='grabbing';
   const big=m.big||1;const ring=new T.Mesh(new T.PlaneGeometry(.96*big,.96*big),new T.MeshBasicMaterial({color:'#4aa3ff',transparent:true,opacity:.45,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.05;lift.mark=ring;root.add(ring);
@@ -346,14 +346,14 @@ function dropLift(){const L=lift;lift=null;cv.style.cursor='';if(tipEl)tipEl.hid
   if(!L.ok||!L.cell){L.m.g.position.set(L.m.p.x+big/2,0,L.m.p.z+big/2);H().toast('Can’t set it down there.',true);dirty=true;return}
   L.m.g.position.y=0;const p={x:L.cell.x,z:L.cell.z,face:L.m.g.rotation.y};L.m.p={...L.m.p,...p};
   const local=(B.pcs||{})[L.id]?B.pcs:(B.foes||{})[L.id]?B.foes:HID.foes;if(local&&local[L.id])local[L.id]={...local[L.id],...p};drawCircle();dirty=true;pMove(L.id,p,true)}
-function onMove(ev){if(lift){moveLift(ev);return}if(drag){const dx=ev.clientX-drag.x,dy=ev.clientY-drag.y;drag.moved+=Math.abs(dx)+Math.abs(dy);drag.x=ev.clientX;drag.y=ev.clientY;if(drag.moved>6){
+function onMove(ev){if(window.TTX&&window.TTX.move(ev))return;if(lift){moveLift(ev);return}if(drag){const dx=ev.clientX-drag.x,dy=ev.clientY-drag.y;drag.moved+=Math.abs(dx)+Math.abs(dy);drag.x=ev.clientX;drag.y=ev.clientY;if(drag.moved>6){
       if(drag.pan){const s=cam3.dist/600;cam3.tx-=(dx*Math.cos(cam3.yaw)+dy*Math.sin(cam3.yaw))*s;cam3.tz-=(-dx*Math.sin(cam3.yaw)+dy*Math.cos(cam3.yaw))*s;cam3.tx=Math.max(0,Math.min(W,cam3.tx));cam3.tz=Math.max(0,Math.min(D,cam3.tz))}
       else{cam3.yaw-=dx*.006;cam3.pitch=Math.max(.35,Math.min(1.45,cam3.pitch+dy*.005))}placeCam()}return}
   const c=cellAt(ev);if(!c||(hov&&hov.x===c.x&&hov.z===c.z)){posTip(ev);return}hov=c;
   if(mode==='measure'&&meas&&meas.a&&!meas.b)showMeasure(meas.a,c);
   if(mode==='move'&&reach){const r=showPath(c);preview(r?c:null)}
   hoverInfo(c,ev)}
-function onUp(ev){clearTimeout(hold);if(lift){if(ev.button!==2)dropLift();return}const d=drag;drag=null;if(!d||d.moved>6)return;
+function onUp(ev){if(window.TTX&&window.TTX.up(ev)){clearTimeout(hold);drag=null;return}clearTimeout(hold);if(lift){if(ev.button!==2)dropLift();return}const d=drag;drag=null;if(!d||d.moved>6)return;
   if(ev.button===2){if(mode==='measure'){meas=null;measObj=clearObj(measObj)}else deselect();return}click(ev)}
 function cancelLift(){const L=lift;lift=null;cv.style.cursor='';if(tipEl)tipEl.hidden=true;if(!L)return;root.remove(L.mark);L.m.g.scale.setScalar(1);const big=L.m.big||1;L.m.g.position.set(L.m.p.x+big/2,L.m.p.fly?1.1:0,L.m.p.z+big/2);dirty=true}
 function onWheel(ev){ev.preventDefault();const k=ev.deltaY>0?1.1:.9,nd=Math.max(7,Math.min(48,cam3.dist*k));
@@ -424,7 +424,7 @@ function panel(){if(!el)return;const P=el.querySelector('.tt-ui');if(!P)return;i
     turnBar=`<div class="tt-turn"><div class="tt-tn"><b>${cur===mine?'Your turn':esc(nameOf(cur))+'’s turn'}</b><span>Round ${C.round||1}</span></div>
       <div class="tt-mv"><div class="tt-mvbar"><i style="width:${100-pct}%"></i></div><span><b>${cap-used} ft</b> of ${cap} left${c.dash?` <button class="tt-chipx" data-tt="undash" title="Undo Dash: gives the Action back">Dashing ×</button>`:''}</span></div>
       <div class="tt-pips">${pip('action','Action',c.action)}${pip('bonus','Bonus',c.bonus)}${pip('reaction','Reaction',react)}</div>
-      <div class="tt-row">${!c.dash&&!c.action?'<button class="btn sm" data-tt="dash" title="Uses your Action: double movement this turn">Dash</button>':''}${(c.log||[]).length?'<button class="btn sm" data-tt="undo">Undo move</button>':''}<button class="btn sm primary" data-tt="endturn">End turn</button></div></div>`}
+      <div class="tt-row">${window.TTX?window.TTX.turnBtns(cur):''}${!c.dash&&!c.action?'<button class="btn sm" data-tt="dash" title="Uses your Action: double movement this turn">Dash</button>':''}${(c.log||[]).length?'<button class="btn sm" data-tt="undo">Undo move</button>':''}<button class="btn sm primary" data-tt="endturn">End turn</button></div></div>`}
   else if(inCombat()&&mine&&(B.pcs||{})[mine]&&cur!==mine&&!tv){const react=(C.react||{})[mine];turnBar=`<div class="tt-turn small"><span>${esc(nameOf(cur))} is up.</span><button class="tt-pip${react?' used':''}" data-tt="use" data-v="reaction" data-on="${!react}">Reaction</button></div>`}
   // the DM's combat card
   const foesOut=Object.entries(B.foes||{}).filter(([id])=>!(C&&(C.order||[]).some(o=>o.id===id)));
@@ -434,10 +434,10 @@ function panel(){if(!el)return;const P=el.querySelector('.tt-ui');if(!P)return;i
        <div class="tt-row">${C.phase==='init'?'<button class="btn sm primary" data-tt="cbegin">Begin the fight</button>':'<button class="btn sm primary" data-tt="cnext">Next turn</button>'}<button class="btn sm" data-tt="cend">End combat</button></div>`}</div>`:'';
   // the dice tray
   const trayC=trayOpen&&!tv?trayHTML():'';
-  P.classList.toggle('tray-on',!!trayC);P.innerHTML=`${strip}<div class="tt-banner"></div>${turnBar}${trayC}<div class="tt-title"><b>${esc(MAP.name)}</b><span>${esc(MAP.sub)}</span></div><div class="tt-top"><span></span>
-    <div class="tt-tools"><button class="btn sm${mode==='measure'?' on':''}" data-tt="measure" title="Click two squares">Measure</button><button class="btn sm${gridOn?' on':''}" data-tt="grid">Grid</button><button class="btn sm" data-tt="top">Top view</button><button class="btn sm" data-tt="reset">Reset view</button>${me&&(B.pcs||{})[me]?'<button class="btn sm" data-tt="me">Find me</button>':''}<button class="btn sm${trayOpen?' on':''}" data-tt="tray">Dice</button><button class="btn sm${tv?' on':''}" data-tt="tv" title="Full screen with nothing hidden on show">TV view</button></div></div>
+  P.classList.toggle('tray-on',!!trayC);P.innerHTML=`${strip}<div class="tt-banner"></div>${turnBar}${window.TTX?window.TTX.over():''}${trayC}<div class="tt-title"><b>${esc(MAP.name)}</b><span>${esc(MAP.sub)}</span></div><div class="tt-top"><span></span>
+    <div class="tt-tools"><button class="btn sm${mode==='measure'?' on':''}" data-tt="measure" title="Click two squares">Measure</button><button class="btn sm${gridOn?' on':''}" data-tt="grid">Grid</button><button class="btn sm" data-tt="top">Top view</button><button class="btn sm" data-tt="reset">Reset view</button>${me&&(B.pcs||{})[me]?'<button class="btn sm" data-tt="me">Find me</button>':''}${window.TTX?TTX.tools():''}<button class="btn sm${trayOpen?' on':''}" data-tt="tray">Dice</button><button class="btn sm${tv?' on':''}" data-tt="tv" title="Full screen with nothing hidden on show">TV view</button></div></div>
     ${err?`<div class="tt-err">${esc(err)}</div>`:''}
-    <div class="tt-side">${initCard}${swapCard}${circ}${dmC}${me&&!(B.pcs||{})[me]?`<button class="btn primary" data-tt="placeme">Put ${esc(name(me))} on the table</button>`:''}
+    <div class="tt-side">${initCard}${swapCard}${window.TTX?window.TTX.side():''}${circ}${dmC}${me&&!(B.pcs||{})[me]?`<button class="btn primary" data-tt="placeme">Put ${esc(name(me))} on the table</button>`:''}
       ${off.length&&isDM()&&!tv?`<div class="tt-off"><span class="sub">Not on the table: ${esc(off.map(c=>name(c.id)).join(', '))}</span><button class="btn sm" data-tt="placeall">Place the party at the west road</button></div>`:''}
       ${selBox}
       ${isDM()&&!tv?`<details class="tt-dm"${dmOpen?' open':''}><summary>DM · monsters and the table</summary><div class="tt-row">${PRESET.map((p,i)=>`<button class="btn sm" data-tt="add" data-i="${i}">+ ${esc(p.name)}</button>`).join('')}</div>
@@ -490,7 +490,7 @@ function trayRoll(){readTray();const t=tray;const who=isDM()&&t.as?t.as:myId();c
   t.real='';const ri=el.querySelector('#tt-real');if(ri)ri.value='';pOp('roll',{roll:r});panel()}
 function groundAt(node){const r=node.getBoundingClientRect(),c=cv.getBoundingClientRect();const ev={clientX:Math.max(c.left+20,Math.min(c.right-20,r.left+r.width/2)),clientY:Math.max(c.top+20,Math.min(c.bottom-20,r.top-10))};const rc=ray();rc.setFromCamera(ndc(ev),cam);const v=new T.Vector3();if(!rc.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),v))return null;return {x:Math.max(.5,Math.min(W-.5,v.x)),z:Math.max(.5,Math.min(D-.5,v.z))}}
 function freeNear(sx,sz){const occ=occupied();for(let r=0;r<8;r++)for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){const x=sx+dx,z=sz+dz;if(canStand(x,z,1)&&!occ[key(x,z)])return {x,z}}return {x:sx,z:sz}}
-function onUI(ev){const b=ev.target.closest('[data-tt]');if(!b)return;const a=b.dataset.tt,id=b.dataset.id;
+function onUI(ev){const b=ev.target.closest('[data-tt]');if(!b)return;const a=b.dataset.tt,id=b.dataset.id;if(window.TTX&&window.TTX.ui(a,b,ev))return;
   if(a==='measure'){mode=mode==='measure'?'move':'measure';meas=null;measObj=clearObj(measObj);if(mode==='measure')deselect();panel()}
   else if(a==='tray'){readTray&&trayOpen&&readTray();trayOpen=!trayOpen;panel()}
   else if(a==='tadd'){readTray();tray.dice[b.dataset.v]=Math.min(12,(tray.dice[b.dataset.v]||0)+1);panel()}
@@ -633,6 +633,7 @@ let lastT=0,actRing=null;function loop(t){raf=requestAnimationFrame(loop);if(!vi
   {const id=curId(),m=id&&minis[id];if(m){if(!actRing){actRing=new T.Mesh(new T.RingGeometry(.5,.62,40),new T.MeshBasicMaterial({color:'#7dff9a',transparent:true,depthWrite:false}));actRing.rotation.x=-Math.PI/2;root.add(actRing)}
     const big=m.big||1;actRing.visible=true;actRing.scale.setScalar(big);actRing.position.set(m.g.position.x,.07,m.g.position.z);actRing.material.opacity=.55+.35*Math.sin(t/260);dirty=true}else if(actRing&&actRing.visible){actRing.visible=false;dirty=true}}
   if(rolling.length||Object.values(minis).some(m=>m.wob))stepDice(dt);
+  if(window.TTX&&window.TTX.tick(dt,t))dirty=true;
   if(dirty){placeTags();ren.render(scene,cam);dirty=false}}
 
 /* ---------------- start up ---------------- */
@@ -658,17 +659,20 @@ async function boot(){if(ready||booting)return;booting=true;
   const R2=rng(5);for(let i=0;i<90;i++){const a=R2()*Math.PI*2,rad=19+R2()*10;const x=W/2+Math.cos(a)*rad*1.25,z=D/2+Math.sin(a)*rad;if(x>-1&&x<W+1&&z>-1&&z<D+1)continue;root.add(tree(Math.floor(x),Math.floor(z),R2))}
   cv.addEventListener('pointerdown',onDown);cv.addEventListener('pointermove',onMove);cv.addEventListener('pointerup',onUp);cv.addEventListener('wheel',onWheel,{passive:false});cv.addEventListener('contextmenu',e=>e.preventDefault());
   cv.addEventListener('pointerleave',()=>{if(tipEl)tipEl.hidden=true});
-  window.addEventListener('resize',resize);document.addEventListener('keydown',e=>{if(!visible)return;if(e.key==='Escape'){deselect();if(mode==='measure'){mode='move';measObj=clearObj(measObj);panel()}}});
+  window.addEventListener('resize',resize);document.addEventListener('keydown',e=>{if(!visible)return;if(e.key==='Escape'){if(window.TTX&&window.TTX.esc())return;deselect();if(mode==='measure'){mode='move';measObj=clearObj(measObj);panel()}}});
   document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&tv){tv=false;el.classList.remove('tv');syncMinis();panel()}setTimeout(resize,100)});
   ready=true;booting=false;resize();placeCam();await poll(true);panel();raf=requestAnimationFrame(loop)}
 function mount(){if(el)return;el=document.createElement('div');el.id='tt';el.innerHTML='<div class="tt-ui"></div><div class="tt-tip" hidden></div><div class="tt-load">Setting up the table…</div>';document.body.appendChild(el);
-  tipEl=el.querySelector('.tt-tip');el.addEventListener('click',onUI);el.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.tt==='tdt'){tray.dt[t.dataset.v]=t.value}else if(t.id==='tt-tgt'||t.id==='tt-as'){readTray();tray.why='';panel()}});el.addEventListener('contextmenu',e=>{const d=e.target.closest('[data-tt=tadd]');if(d){e.preventDefault();readTray();tray.dice[d.dataset.v]=Math.max(0,(tray.dice[d.dataset.v]||0)-1);panel()}});el.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('tt-dm'))dmOpen=e.target.open},true)}
+  tipEl=el.querySelector('.tt-tip');el.addEventListener('click',onUI);el.addEventListener('change',e=>{const t=e.target;if(window.TTX&&TTX.change&&TTX.change(e))return;if(t.dataset&&t.dataset.tt==='tdt'){tray.dt[t.dataset.v]=t.value}else if(t.id==='tt-tgt'||t.id==='tt-as'){readTray();tray.why='';panel()}});el.addEventListener('contextmenu',e=>{const d=e.target.closest('[data-tt=tadd]');if(d){e.preventDefault();readTray();tray.dice[d.dataset.v]=Math.max(0,(tray.dice[d.dataset.v]||0)-1);panel()}});el.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('tt-dm'))dmOpen=e.target.open},true)}
 function place(){if(!el)return;const h=document.querySelector('header.top');el.style.top=(h?Math.round(h.getBoundingClientRect().bottom):0)+'px';resize()}
 window.Tabletop={
   show(){mount();visible=true;el.hidden=false;document.body.classList.add('tt-on');place();if(!ready)boot().then(()=>{const l=el.querySelector('.tt-load');l&&l.remove()});else{poll(true);dirty=true}
     clearInterval(pollT);pollT=setInterval(()=>poll(false),1200)},
   hide(){visible=false;if(el)el.hidden=true;document.body.classList.remove('tt-on');clearInterval(pollT)},
   refresh(){if(visible){place();poll(true)}},
-  _cam(o){Object.assign(cam3,o);placeCam()}
+  _cam(o){Object.assign(cam3,o);placeCam()},
+  _k:{get T(){return T},get root(){return root},get scene(){return scene},get cam(){return cam},get cv(){return cv},get el(){return el},get B(){return B},get HID(){return HID},get MAP(){return MAP},get sel(){return sel},get tv(){return tv},get ready(){return ready},
+    minis,TER,W,D,H,BID,cam3,posOf,allFoes,isDM,myId,nameOf,isPC,curId,inCombat,CB,send,pOp,pMove,labelSprite,rollAndSend,rollValues,finishRoll,rollText,throwDice,panel,cellAt,miniAt,occupied,canStand,reachFrom,reachFly,pathTo,dist,key,baseSpeed,leftFt,animateTo,
+    dirty(){dirty=true},banner,esc,sg,select,deselect,ndc,ray,poll,speedOf,clearObj,syncMinis,hpWord,placeCam,setLocal(id,p){const local=(B.pcs||{})[id]?B.pcs:(B.foes||{})[id]?B.foes:HID.foes;if(local&&local[id])local[id]={...local[id],...p};const m=minis[id];if(m)m.p={...m.p,...p}}}
 };
 })();
