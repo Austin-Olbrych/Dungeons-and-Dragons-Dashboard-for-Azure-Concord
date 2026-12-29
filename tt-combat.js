@@ -54,6 +54,7 @@ function saveAdv(id,ab){const out={adv:[],dis:[]};const c=conds(id),m=marks(id);
   return out}
 function saveBonus(id,ab){const pc=pcOf(id);if(pc&&!foeOf(id)){const sv=(pc.saves||{})[ab];return sv!=null?+sv:R.abMod(pc,ab)}const f=foeOf(id);if(f)return R.monSave(f,ab);const t=tokOf(id);if(t&&t.saves)return +(t.saves[ab]||0);return 0}
 function acOf(id){const pc=pcOf(id),m=marks(id);let ac;if(pc&&!foeOf(id)){ac=+pc.ac||10}else{const f=foeOf(id);ac=f?+f.ac||10:(tokOf(id)||{}).ac||10}
+  if(pc&&!foeOf(id)&&(pc.entries||[]).some(e=>/Twin King/i.test(e.name)&&e.active!==false)&&circle())ac+=1;
   if(m.has('hasted'))ac+=2;if(m.has('barkskin'))ac=Math.max(ac,17);if(m.has('magearmor')&&pc)ac=Math.max(ac,13+R.abMod(pc,'dex'));return ac}
 // damage the creature shrugs off: from the site's gear and features, or the DM's monster stats
 function defenses(id){const out={res:new Set(),imm:new Set(),vul:new Set(),reduce:0,notes:[]};const pc=pcOf(id);
