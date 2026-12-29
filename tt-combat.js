@@ -227,7 +227,7 @@ function moreMenu(a){const pc=pcOf(a)&&!foeOf(a)?pcOf(a):null;const b=[];
     feat(/Draconic Flight/i,'dflight','Draconic Flight','Bonus action: spectral wings, fly speed equal to your speed.');
     feat(/Breath Weapon/i,'breath','Breath Weapon','Replaces an attack: 15-ft cone or 30-ft line, DEX save.');
     feat(/Eldritch Cannon/i,'cannon','Eldritch Cannon','Create or command the cannon (Flamethrower, Force Ballista, Protector).');
-    feat(/Spell-Storing Item/i,'storing','Spell-Storing Item','Stored spell: unknown. Needs updating on the sheet.');
+    feat(/Spell-Storing Item/i,'storing','Spell-Storing Item','Need to know: which spell is stored.');
     feat(/Font of Magic|Sorcery Points/i,'font','Font of Magic','Turn a spell slot into Sorcery Points, or Sorcery Points into a slot (bonus action).');
     if(JSON.stringify((pc.dnd||{}).acts||[]).includes('Regain Bardic Inspiration'))b.push(btn('regainbi','Regain Bardic Inspiration','Spend a spell slot (no action) to get one Bardic Inspiration back.'));
     if(JSON.stringify((pc.dnd||{}).acts||[]).match(/"Countercharm","t":"action"/))b.push(btn('countercharm','Countercharm','Action: allies within 30 ft get Advantage on saves against Charmed and Frightened.'));
@@ -236,16 +236,15 @@ function moreMenu(a){const pc=pcOf(a)&&!foeOf(a)?pcOf(a):null;const b=[];
     feat(/Deflect Attack/i,'deflect','Deflect Attacks','Reaction: reduce bludgeoning, piercing or slashing damage.');
     feat(/Parry/i,'parry','Parry','Reaction: reduce melee damage by a superiority die + STR.');
     feat(/Relentless Endurance/i,'relentless','Relentless Endurance','Drop to 1 HP instead of 0, once per long rest.');
-    feat(/Dark Bargain/i,'bargain','Dark Bargain','DM-granted. Its effect isn’t written down yet.');
     feat(/Cinder Vial/i,'cinder','Cinder Vial','Action, 60 ft: 20-ft radius, DC 17 DEX save, 8d6 fire and Blinded.')}
   if(pc&&marks(a).has('dragonbreath'))b.push(btn('exhale','Exhale (Dragon’s Breath)','Action: 15-ft cone, DEX save, 3d6.'));
   if(pc&&/Repulsion Shield/i.test(JSON.stringify(pc.entries||[])))b.push(btn('repulse','Repulsion Shield','Reaction when hit by a melee attack: push the attacker up to 15 ft.'));
-  if(pc&&R.has(pc,/^Infusions/i))b.push(btn('infusions','Infusions','Repulsion Shield is known. The other infused items aren’t on the sheet yet.'));
+  if(pc&&R.has(pc,/^Infusions/i))b.push(btn('infusions','Infusions','Known: Enhanced Defense (Scale Mail, +2 AC) and Repulsion Shield. The other two infusions: need to know.'));
   if(pc&&R.slotsOf(pc).length)b.push(btn('longrest','Long rest: refill spell slots','Marks every slot as unused.'));
   if(K.isDM()&&foeOf(a))b.push(btn('stats','Monster stats','AC, HP, speed, saves, resistances and immunities.'));
   if(pc)(pc.entries||[]).filter(e=>(e.kind||'item')==='item'&&+e.uses>0&&(e.left==null?+e.uses:+e.left)>0&&!/Twin King|Cinder Vial|Compass/i.test(e.name)&&/heal|temp HP|Action|plant|drink/i.test((e.desc||'')+JSON.stringify(e.fx||[]))).forEach(e=>{b.push(btn('item:'+e.id,esc(e.name),(e.desc||((e.fx||[])[0]||{}).n||'').slice(0,140)));CAT['item:'+e.id]='A'});
   if(K.isDM())b.push(btn('heal','Heal / damage by hand','Change HP directly.'));
-  const REACT=['opp','genius','cutting','deflect','parry','repulse','relentless','storing','bargain','infusions'];const off=!K.isDM()&&(initPhase()||(K.inCombat()&&!myTurn(a)));
+  const REACT=['opp','genius','cutting','deflect','parry','repulse','relentless','storing','infusions'];const off=!K.isDM()&&(initPhase()||(K.inCombat()&&!myTurn(a)));
   const list=off?b.filter(x=>REACT.some(k=>x.includes(`data-v="${k}"`))):b;
   return `<div class="tx-menu">${off?'<span class="sub">Off your turn: reactions only.</span>':''}${list.join('')}</div>`}
 let moreItems=[];
@@ -591,7 +590,7 @@ function resultHTML(a){const r=a.res;if(!r)return '';
     return `<b>${r.hit?(r.crit?'CRITICAL HIT':'HIT'):'MISS'}</b><span>${r.typed?'d20 '+r.kept:'Rolled '+r.kept}${r.mode?` (${r.mode==='adv'?'advantage':'disadvantage'}: ${r.vals.map(v=>v.v).join(', ')})`:''} ${sg(r.total-r.kept)} = <b>${r.total}</b>${K.isDM()||!isFoe(t)?` vs AC ${r.ac}`:''}</span>
       ${d?`<div class="tx-dmg">${res.lines.map((l,i)=>`<label>${esc(cap(l.t))} <input class="tx-num" data-dp="${i}" value="${l.raw}">${l.why?`<em>${esc(l.why)} → ${l.v}</em>`:''}</label>`).join('')}<span>Total <b>${res.total}</b>${d.graze?' (Graze)':''}${d.minus?` (−${d.minus} weakened)`:''}</span></div>`:''}
       ${r.hit?riderNotes(a):''}
-      <div class="tt-row">${!r.hit&&!r.typed&&pcOf(a.who)&&R.has(pcOf(a.who),/Heroic Warrior|Heroic Inspiration/i)&&!atkCount().once.heroic&&!a.reroll?'<button class="btn sm" data-tt="x-heroic" title="Heroic Inspiration: reroll the d20">Reroll (Heroic Inspiration)</button>':''}<button class="btn primary" data-tt="x-apply">${r.hit||d?'Apply':'Done'}</button>${r.hit?'<button class="btn sm" data-tt="x-reroll">Reroll damage</button>':''}<button class="btn sm" data-tt="x-cancel">Discard</button></div>`}
+      <div class="tt-row">${!r.hit&&pcOf(a.who)&&R.has(pcOf(a.who),/Heroic Warrior|Heroic Inspiration/i)&&!atkCount().once.heroic&&!a.reroll?'<button class="btn sm" data-tt="x-heroic" title="Heroic Inspiration: reroll the d20">Reroll (Heroic Inspiration)</button>':''}<button class="btn primary" data-tt="x-apply">${r.hit||d?'Apply':'Done'}</button>${r.hit?'<button class="btn sm" data-tt="x-reroll">Reroll damage</button>':''}<button class="btn sm" data-tt="x-cancel">Discard</button></div>`}
   if(a.type==='spell')return spellResultHTML(a);return ''}
 function riderNotes(a){const rd=a.riders||{},w=a.w,t=a.tg[0];const L=[];const pc=pcOf(a.who);
   if(rd.mastery&&w.mastery&&w.mastery!=='graze'){const dc=pc?8+R.profOf(pc)+R.abMod(pc,w.ability||'str'):10;L.push(w.mastery==='topple'?`Topple: ${nameOf(t)} makes a CON save DC ${dc} or falls Prone.`:R.MASTERY[w.mastery])}
@@ -803,15 +802,14 @@ async function more(k,who){const pc=pcOf(who);const rd=round();const mk=(kk,o={}
     case 'detonate':{const t=tokOf(who);const own=pcOf(t.owner);act0={type:'spell',who:t.owner,sp:{n:'Detonate Eldritch Cannon',l:0,r:0,save:'dex',half:true,dmg:[['3d8','force']],anim:'fireball',col:'#ff8a3a'},slot:0,title:'Detonate',step:'confirm',tg:inside({t:'sphere',ox:t.x+.5,oz:t.z+.5,L:4}).filter(id=>id!==who),col:'#ff8a3a',detonate:who};goConfirm();return}
     case 'tokgone':{const t=tokOf(who);actorPick=null;return act({who:t.owner||who,label:`${t.n} is dismissed`,fx:{del:[who]}})}
     case 'repulse':{act0={type:'repulse',who,title:'Repulsion Shield: pick the attacker',step:'aim',tg:[],col:'#80a0d0',w:{reach:5,name:'Repulsion Shield'}};K.panel();return}
-    case 'infusions':H().toast('Infusions: Repulsion Shield (on her shield). The other three infused items need updating on the sheet.');return;
+    case 'infusions':H().toast('Infusions known: Enhanced Defense on her Scale Mail (+2 AC) and Repulsion Shield. The other two: need to know.');return;
     case 'longrest':{const pc2=pcOf(who);const used=pc2.slotUsed||{};const lv=Object.keys(used).filter(l=>+used[l]>0);for(const l of lv)await act({who,slot:{lvl:+l,d:-9},noundo:true});return act({who,label:`${nameOf(who)} finishes a long rest: spell slots back`,noundo:true})}
     case 'stats':menu='stats';K.panel();return;
     case 'font':{const tot=R.slotsOf(pc),u=pc.slotUsed||{};const sp=usesLeft(pc,/Sorcery Points/i)||0;const ans=prompt(`Font of Magic (${sp} Sorcery Points).\nType "slot 3" to turn a level 3 slot into 3 points, or "make 2" to spend points on a level 2 slot (costs 2/3/5/6/7 for levels 1-5).`,'');if(!ans)return;
       const m1=ans.match(/slot\s*(\d)/i),m2=ans.match(/make\s*(\d)/i);if(m1){const l=+m1[1];if((tot[l-1]||0)-(+u[l]||0)<=0){H().toast('No slot of that level left.',true);return}await act({who,slot:{lvl:l,d:1},noundo:true,label:''});const e=useEntry(pc,/Sorcery Points/i);if(e)await setUse(pc,/Sorcery Points/i,Math.min(+e.uses,(e.left==null?+e.uses:+e.left)+l));return act({who,label:`${nameOf(who)} turns a level ${l} slot into ${l} Sorcery Points`,noundo:true})}
       if(m2){const l=+m2[1];const cost=[0,2,3,5,6,7][l];if(!cost){H().toast('Levels 1 to 5 only.',true);return}if(!(await spendUse(pc,/Sorcery Points/i,cost)))return;if(!(+u[l]>0)){H().toast(`All level ${l} slots are already full.`,true);return}return act({who,label:`${nameOf(who)} spends ${cost} Sorcery Points on a level ${l} slot`,slot:{lvl:l,d:-1},use:K.inCombat()?['bonus']:[]})}return}
     case 'regainbi':{const tot=R.slotsOf(pc),u=pc.slotUsed||{};const l=tot.findIndex((n,i)=>n-(+u[i+1]||0)>0)+1;if(!l){H().toast('No spell slots left.',true);return}const e=useEntry(pc,/^Bardic Inspiration/i);if(!e)return;await act({who,slot:{lvl:l,d:1},noundo:true,label:''});await setUse(pc,/^Bardic Inspiration/i,(e.left==null?+e.uses:+e.left)+1);return act({who,label:`${nameOf(who)} spends a level ${l} slot to regain a Bardic Inspiration`,noundo:true})}
-    case 'storing':H().toast('The stored spell isn’t on the sheet yet. Add it on the site and it will show here.');return;
-    case 'bargain':H().toast('Dark Bargain: DM-granted on D&D Beyond. Its effect isn’t written down on the site yet.');return;
+    case 'storing':H().toast('Spell-Storing Item: need to know which spell is stored. Ask Rina’s player, then add it on the site.');return;
     case 'genius':if(!(await spendUse(pc,/^Flash of Genius/i,1)))return;return act({who,label:`${nameOf(who)} uses Flash of Genius: +${R.abMod(pc,'int')} to a check or save within 30 ft`,use:['reaction']});
     case 'cutting':case 'deflect':case 'parry':case 'relentless':return act({who,label:`${nameOf(who)} uses ${({genius:'Flash of Genius',cutting:'Cutting Words',deflect:'Deflect Attacks',parry:'Parry',relentless:'Relentless Endurance'})[k]}`,use:k==='relentless'?[]:['reaction']});
     case 'heal':{const v=prompt('HP change for '+nameOf(who)+' (−8 for damage, +8 for healing):');const n=+v;if(!n)return;return act({who,label:`DM: ${nameOf(who)} ${n<0?'takes '+(-n):'heals '+n}`,hp:[n<0?{id:who,dmg:-n}:{id:who,heal:n}],fx:{add:concChecks(n<0?[{id:who,dmg:-n}]:[])}})}
@@ -1014,11 +1012,10 @@ function tipExtra(c){if(!c)return '';const out=[];Object.values(fxAll()).forEach
 function key(e){const tag=(e.target&&e.target.tagName)||'';if(/INPUT|TEXTAREA|SELECT/.test(tag)||e.ctrlKey||e.metaKey||e.altKey)return false;const k=e.key.toLowerCase();const c3=K.cam3;const step=Math.max(.4,c3.dist*.05);
   const fx=-Math.sin(c3.yaw),fz=-Math.cos(c3.yaw);const click=sel=>{const b=K.el.querySelector(sel);if(b){b.click();return true}return false};
   switch(k){
-    case 'w':c3.tx+=fx*step;c3.tz+=fz*step;K.placeCam();break;case 's':c3.tx-=fx*step;c3.tz-=fz*step;K.placeCam();break;
-    case 'a':c3.tx+=fz*step;c3.tz-=fx*step;K.placeCam();break;case 'd':c3.tx-=fz*step;c3.tz+=fx*step;K.placeCam();break;
-    case 'q':c3.yaw+=.09;K.placeCam();break;case 'e':c3.yaw-=.09;K.placeCam();break;
+    case 'w':K.camSlide(0,60);break;case 's':K.camSlide(0,-60);break;case 'a':K.camSlide(60,0);break;case 'd':K.camSlide(-60,0);break;
+    case 'q':if(!e.repeat)K.camTurn(-Math.PI/4);break;case 'e':if(!e.repeat)K.camTurn(Math.PI/4);break;
     case ' ':{e.preventDefault();const cur=K.curId();if(!cur||!K.inCombat())return true;if(K.isDM()){H().rpc('dm_board',{pin:H().pin(),bid:K.BID(),op:'next',a:{}}).then(()=>K.poll(true)).catch(x=>H().toast(String(x.message||x),true))}else if(cur===K.myId())K.pOp('end',{});else H().toast('It isn’t your turn.',true);break}
-    case 'f':{const id=actor()||K.curId();const c=id&&center(id);if(c){c3.tx=c.x;c3.tz=c.z;K.placeCam()}break}
+    case 'f':{const id=actor()||K.curId();const c=id&&center(id);if(c)K.flyTo(c.x,c.z);break}
     case 'r':click('[data-tt="reset"]');break;case 't':click('[data-tt="top"]');break;case 'g':click('[data-tt="grid"]');break;case 'm':click('[data-tt="measure"]');break;
     case 'x':click('[data-tt="tray"]');break;
     case '1':menu=menu==='attack'?null:'attack';K.panel();break;case '2':menu=menu==='castA'?null:'castA';K.panel();break;case '3':menu=menu==='castB'?null:'castB';K.panel();break;
@@ -1088,7 +1085,7 @@ function ui(a,b,ev){if(!a.startsWith('x-'))return false;const who=actor();
     case 'x-untg':if(act0){act0.tg.splice(+b.dataset.i,1);K.panel();preview3d()}break;
     case 'x-go':if(act0&&act0.tg.length){if(act0.sp&&act0.sp.tg&&act0.sp.tg.rep&&act0.tg.length<act0.tgN){const base=[...new Set(act0.tg)];let i=0;while(act0.tg.length<act0.tgN)act0.tg.push(base[i++%base.length])}goConfirm()}break;
     case 'x-mswap':if(act0){act0.mswap=b.dataset.v===act0.w.mastery?null:b.dataset.v;K.panel()}break;
-    case 'x-heroic':if(act0&&act0.res){atkCount().once.heroic=1;act0.reroll=1;act0.step='confirm';rollAttack()}break;
+    case 'x-heroic':if(act0&&act0.res){atkCount().once.heroic=1;act0.reroll=1;act0.step='confirm';if(act0.res.typed){act0.res=null;K.panel();H().toast('Heroic Inspiration: roll the d20 again and type the new number.')}else rollAttack()}break;
     case 'x-umode':if(act0){act0.umode=b.dataset.v;K.panel()}break;
     case 'x-utype':if(act0){act0.utype=b.dataset.v;K.panel()}break;
     case 'x-adv':if(act0){act0.adv=b.dataset.v;K.panel()}break;
@@ -1129,7 +1126,7 @@ function watchOpps(){if(!K.inCombat()){prevPos={};opps=[];return}const C=K.CB();
 function oppsHTML(){if(!opps.length)return '';return opps.map((o,i)=>`<div class="tx-prompt"><span>${esc(nameOf(o.tgt))} moved out of ${esc(nameOf(o.att))}’s reach. Opportunity attack?</span><div class="tt-row"><button class="btn sm primary" data-tt="x-opp" data-i="${i}">Attack</button><button class="btn sm" data-tt="x-oppno" data-i="${i}">Let it go</button></div></div>`).join('')}
 let lastCur=null;
 function onTurnChange(){const cur=K.curId();if(cur===lastCur)return;lastCur=cur;if(!cur)return;actorPick=null;menu=null;
-  if(K.isDM()||K.tv||canControl(cur)){const c=center(cur);if(c){K.cam3.tx=c.x;K.cam3.tz=c.z;K.placeCam()}}}
+  if(K.isDM()||K.tv||canControl(cur)){const c=center(cur);if(c)K.flyTo(c.x,c.z)}}
 async function sync(wasCur){if(!K.ready)return;onTurnChange();
   // party HP and spell slots live on the character sheets
   try{const r=await H().api('/rest/v1/docs?kind=eq.char&select=id,hp:data->hp,slotUsed:data->slotUsed');(r||[]).forEach(x=>{const c=pcOf(x.id);if(c){if(x.hp!=null)c.hp=x.hp;c.slotUsed=x.slotUsed||{}}});K.syncMinis()}catch(e){}
