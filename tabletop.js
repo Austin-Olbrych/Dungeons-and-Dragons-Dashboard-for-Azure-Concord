@@ -432,7 +432,7 @@ function posTip(){}
 /* ---------------- the panels ---------------- */
 const esc=s=>String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 const PRESET=[{name:'Wolf',kind:'beast',size:'M',hp:11,ac:13,speed:40,init:2,col:'#6b6258'},{name:'Dire wolf',kind:'beast',size:'L',hp:37,ac:14,speed:50,init:2,col:'#4e4840'},{name:'Bandit',kind:'humanoid',size:'M',hp:11,ac:12,speed:30,init:1,col:'#6a3a2a'},{name:'Bandit captain',kind:'humanoid',size:'M',hp:65,ac:15,speed:30,init:3,col:'#3a2a4a'},{name:'Owlbear',kind:'brute',size:'L',hp:59,ac:13,speed:40,init:1,col:'#7a5a3a'}];
-let trayOpen=false,tray={why:'',kind:'check',adv:'',crit:false,dice:{d4:0,d6:0,d8:0,d10:0,d12:0,d20:0},dt:{},mod:0,vs:'',target:'',as:'',real:''};
+let trayOpen=false,tray={purpose:'skill',sub:'',why:'',kind:'check',adv:'',advSet:false,crit:false,dice:{d4:0,d6:0,d8:0,d10:0,d12:0,d20:1},dt:{},mod:0,vs:'',target:'',as:'',real:'',key:''};
 // what a character has that touches initiative: from their gear, feats and features on the site
 function initNotes(c){const out=[];(c.entries||[]).filter(e=>e.active!==false||(e.kind&&e.kind!=='item')).forEach(e=>{const fx=(e.fx||[]).filter(x=>/initiative|surpris/i.test(x.n||''));
     if(fx.length)fx.forEach(x=>out.push({from:e.name,t:x.n}));else if(/initiative|surpris/i.test(e.desc||''))out.push({from:e.name,t:e.desc})});
@@ -456,7 +456,7 @@ function panel(){if(!el)return;const P=el.querySelector('.tt-ui');if(!P)return;i
       ${isDM()&&fo&&!tv?`<div class="tt-row">${fo.hidden?`<button class="btn sm primary" data-tt="reveal" data-id="${esc(sel)}">Reveal</button>`:`<button class="btn sm" data-tt="hide" data-id="${esc(sel)}">Hide</button>`}<button class="btn sm" data-tt="hp" data-d="-5" data-id="${esc(sel)}">−5 HP</button><button class="btn sm" data-tt="hp" data-d="-1" data-id="${esc(sel)}">−1</button><button class="btn sm" data-tt="hp" data-d="1" data-id="${esc(sel)}">+1</button><button class="btn sm" data-tt="del" data-id="${esc(sel)}">Remove</button></div>`:''}</div>`}
   const C=CB(),cur=curId(),mine=myId();
   const order=C&&C.order?C.order.filter(o=>(B.pcs||{})[o.id]||f[o.id]):[];
-  const strip=!C&&window.TTX&&TTX.partyStrip?TTX.partyStrip():C?`<div class="tt-order">${C.phase==='init'?'<span class="tt-ord-h">Roll initiative</span>':`<span class="tt-ord-h">Round ${C.round||1}</span>`}${order.map(o=>{const pc=o.kind==='pc',col=pc?(H().crestCol&&H().crestCol(o.id))||'#888':'#b8423a';return `<span class="tt-ochip${o.id===cur?' on':''}${o.id===mine?' me':''}${pc&&window.TTX&&TTX.isLive?(TTX.isLive(o.id)?' live':' away'):''}" style="--oc:${col}" title="${pc&&window.TTX&&TTX.isLive?(TTX.isLive(o.id)?'Watching the map':'Not on the map: the DM moves and rolls for them'):''}"><b>${esc(nameOf(o.id))}</b><i>${o.init}</i>${isDM()&&!tv?`<button class="tt-ox" data-tt="initdel" data-id="${esc(o.id)}" title="Take out of the order">×</button>`:''}</span>`}).join('')}
+  const strip=!C&&window.TTX&&TTX.partyStrip?TTX.partyStrip():C?`<div class="tt-order">${C.phase==='init'?'<span class="tt-ord-h">Roll initiative</span>':`<span class="tt-ord-h">Round ${C.round||1}</span>`}${order.filter(o=>!(window.TTX&&TTX.hideInOrder&&TTX.hideInOrder(o.id))).map(o=>{const pc=o.kind==='pc',col=pc?(H().crestCol&&H().crestCol(o.id))||'#888':'#b8423a';return `<span class="tt-ochip${o.id===cur?' on':''}${o.id===mine?' me':''}${pc&&window.TTX&&TTX.isLive?(TTX.isLive(o.id)?' live':' away'):''}" style="--oc:${col}" title="${pc&&window.TTX&&TTX.isLive?(TTX.isLive(o.id)?'Watching the map':'Not on the map: the DM moves and rolls for them'):''}"><b>${esc(nameOf(o.id))}</b><i>${o.init}</i>${isDM()&&!tv?`<button class="tt-ox" data-tt="initdel" data-id="${esc(o.id)}" title="Take out of the order">×</button>`:''}</span>`}).join('')}
       ${C.phase==='init'?(()=>{const miss=party.filter(c=>(B.pcs||{})[c.id]&&!order.some(o=>o.id===c.id));return miss.length?`<span class="tt-ord-w">Waiting: ${esc(miss.map(c=>name(c.id)).join(', '))}</span>`:''})():''}</div>`:'';
   // your initiative, rolled here or typed from a real die
   const needInit=C&&mine&&(B.pcs||{})[mine]&&!(C.order||[]).some(o=>o.id===mine)&&!tv;const meC=party.find(c=>c.id===mine)||{};
@@ -467,7 +467,7 @@ function panel(){if(!el)return;const P=el.querySelector('.tt-ui');if(!P)return;i
   // the turn bar: yours on your turn, the DM's for whoever is up
   let turnBar='';if(inCombat()&&cur&&(cur===mine||isDM())&&!tv){const c=C.cur,cap=baseSpeed(cur)*(c.dash?2:1),used=c.move||0,pct=cap?Math.min(100,used/cap*100):100,react=(C.react||{})[cur];
     const pip=(k,l,on)=>`<button class="tt-pip${on?' used':''}" data-tt="use" data-v="${k}" data-on="${!on}" title="${on?'Used':'Click to mark used'}">${l}</button>`;
-    turnBar=`<div class="tt-turn"><div class="tt-tn"><b>${cur===mine?'Your turn':esc(nameOf(cur))+'’s turn'}</b><span>Round ${C.round||1}</span></div>
+    turnBar=`<div class="tt-turn"><div class="tt-tn"><b>${cur===mine?'Your turn':window.TTX&&TTX.hideInOrder&&TTX.hideInOrder(cur)?'Something unseen is taking its turn':esc(nameOf(cur))+'’s turn'}</b><span>Round ${C.round||1}</span></div>
       <div class="tt-mv"><div class="tt-mvbar"><i style="width:${100-pct}%"></i></div><span><b>${cap-used} ft</b> of ${cap} left${c.dash?` <button class="tt-chipx" data-tt="undash" title="Undo Dash: gives the Action back">Dashing ×</button>`:''}</span></div>
       <div class="tt-pips">${pip('action','Action',c.action)}${pip('bonus','Bonus',c.bonus)}${pip('reaction','Reaction',react)}</div>
       <div class="tt-row">${window.TTX?window.TTX.turnBtns(cur):''}${!c.dash&&!c.action?'<button class="btn sm" data-tt="dash" title="Uses your Action: double movement this turn">Dash</button>':''}${(c.log||[]).length?'<button class="btn sm" data-tt="undo">Undo move</button>':''}<button class="btn sm primary" data-tt="endturn">End turn</button></div></div>`}
@@ -502,37 +502,47 @@ function sheetMods(id,kind){const c=(H().party()||[]).find(x=>x.id===id);if(!c)r
   if(kind==='save')return ABL.filter(([k])=>sv[k]!=null).map(([k,l])=>({l:l+' save',v:+sv[k]}));
   if(kind==='check'){const o=ABL.filter(([k])=>am(k)!=null).map(([k,l])=>({l,v:am(k)}));if(c.init!=null)o.push({l:'Initiative',v:+c.init});return o}
   return []}
-function trayHTML(){const t=tray,party=H().party()||[];const kinds=[['check','Check'],['hit','To hit'],['save','Save'],['dmg','Damage']];
-  const who=isDM()&&t.as?t.as:myId();const mods=sheetMods(who,t.kind);
-  const usesD20=t.kind!=='dmg';const tgtOpts=Object.entries(B.foes||{}).map(([id,x])=>[id,x.name,x.ac]).concat(isDM()?party.filter(c=>(B.pcs||{})[c.id]).map(c=>[c.id,nameOf(c.id),c.ac]):[]);
-  const picked=Object.entries(t.dice).filter(([,n])=>n);
+const PURPOSES=[['skill','Skill check'],['ability','Ability check'],['save','Saving throw'],['attack','Attack roll'],['damage','Damage'],['init','Initiative'],['plain','Just dice']];
+function trayWho(){return isDM()&&tray.as?tray.as:myId()}
+function trayInfoNow(){const t=tray;return window.TTX&&TTX.trayInfo?TTX.trayInfo(trayWho(),t.purpose,t.sub,t.target):{parts:[],dice:[],opt:[],adv:[],dis:[],subs:[],base:[{t:'d20',n:1}],kind:'check',dt:{},label:'Roll',total:0}}
+// a new purpose: set the dice it uses, clear the extra bonus
+function traySet(){const t=tray,info=trayInfoNow();t.sub=info.sub;const key=t.purpose+'|'+info.sub+'|'+trayWho();if(t.key===key)return info;t.key=key;
+  Object.keys(t.dice).forEach(k=>t.dice[k]=0);info.base.concat(info.dice).forEach(d=>t.dice[d.t]=(t.dice[d.t]||0)+d.n);t.dt={...info.dt};t.mod=0;t.real='';t.crit=false;t.advSet=false;
+  t.adv=info.adv.length&&!info.dis.length?'adv':info.dis.length&&!info.adv.length?'dis':'';return info}
+function trayHTML(){const t=tray,party=H().party()||[];const info=traySet();const who=trayWho();const d20k=info.kind!=='dmg'&&info.kind!=='plain';
+  if(!t.advSet)t.adv=info.adv.length&&!info.dis.length?'adv':info.dis.length&&!info.adv.length?'dis':'';
+  const tgtOpts=Object.entries(B.foes||{}).map(([id,x])=>[id,x.name,x.ac]).concat(party.filter(c=>(B.pcs||{})[c.id]&&c.id!==who).map(c=>[c.id,nameOf(c.id),c.ac]));
+  const tot=info.total+(+t.mod||0);const picked=Object.entries(t.dice).filter(([,n])=>n);
+  const dsum=picked.map(([d,n])=>`${d==='d20'&&d20k&&t.adv?'d20 ('+(t.adv==='adv'?'Advantage':'Disadvantage')+')':(n*(t.crit?2:1))+d}`).join(' + ')||'no dice';
   return `<div class="tt-wtray"><div class="tt-wt-rim">
     <div class="tt-wt-a"><div class="tt-wt-head"><b>Dice tray</b><button class="tt-wt-x" data-tt="tray" title="Close">×</button></div>
-      ${isDM()?`<label class="tt-in">Roll as <select id="tt-as" data-tt="tas"><option value="">DM</option>${party.map(c=>`<option value="${esc(c.id)}"${t.as===c.id?' selected':''}>${esc(nameOf(c.id))}</option>`).join('')}${Object.entries(B.foes||{}).map(([id,x])=>`<option value="${esc(id)}"${t.as===id?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`:''}
-      <div class="tt-seg">${kinds.map(([k,l])=>`<button class="${t.kind===k?'on':''}" data-tt="tkind" data-v="${k}">${l}</button>`).join('')}</div>
-      ${usesD20?`<div class="tt-seg">${[['','Normal'],['adv','Advantage'],['dis','Disadv.']].map(([k,l])=>`<button class="${t.adv===k?'on':''}" data-tt="tadv" data-v="${k}">${l}</button>`).join('')}</div>`
-        :`<label class="tt-chk"><input type="checkbox" data-tt="tcrit"${t.crit?' checked':''}> Critical hit (dice ×2)</label>`}</div>
-    <div class="tt-felt">${usesD20?`<div class="tt-dicerow one"><div class="tt-wd on big"><svg viewBox="0 0 24 24">${DSHAPE.d20}</svg><span>${t.adv?'2d20':'d20'}</span></div></div>`
-      :`<div class="tt-dicerow">${Object.keys(DIE).map(d=>`<button class="tt-wd${t.dice[d]?' on':''}" data-tt="tadd" data-v="${d}" title="Click to add, right-click to remove"><svg viewBox="0 0 24 24">${DSHAPE[d]}</svg><span>${d}</span>${t.dice[d]?`<i>${t.dice[d]}</i>`:''}</button>`).join('')}</div>
-        ${picked.length?`<div class="tt-dts">${picked.map(([d,n])=>`<label class="tt-dt"><span>${n*(t.crit?2:1)}${d}</span><select data-tt="tdt" data-v="${d}">${DTYPES.map(x=>`<option${(t.dt[d]||'slashing')===x?' selected':''}>${x}</option>`).join('')}</select></label>`).join('')}</div>`:'<div class="tt-feltnote">Tap dice to add them</div>'}`}</div>
-    <div class="tt-wt-c">${mods.length?`<div class="tt-mods"><span>From ${who?esc(nameOf(who)):'the'} sheet:</span>${mods.map(m=>`<button class="tt-mod${+t.mod===m.v&&t.why===m.l?' on':''}" data-tt="tmod" data-v="${m.v}" data-l="${esc(m.l)}">${esc(m.l)} ${sg(m.v)}</button>`).join('')}</div>`:''}
-      <div class="tt-row"><label class="tt-in">Bonus <input type="number" id="tt-mod" value="${t.mod}"></label>
-      ${t.kind==='hit'?`<label class="tt-in">Target <select id="tt-tgt"><option value="">Pick one</option>${tgtOpts.map(([id,n,ac])=>`<option value="${esc(id)}"${t.target===id?' selected':''}>${esc(n)}${isDM()?` (AC ${ac})`:''}</option>`).join('')}<option value="ac"${t.target==='ac'?' selected':''}>Type an AC</option></select></label>${t.target==='ac'?`<input type="number" id="tt-vs" value="${esc(t.vs)}" placeholder="AC" class="tt-small">`:''}`:''}
-      ${t.kind==='save'?`<label class="tt-in">DC <input type="number" id="tt-vs" value="${esc(t.vs)}" class="tt-small"></label>`:''}</div>
-      <div class="tt-row"><label class="tt-in tt-grow">Real dice <input id="tt-real" value="${esc(t.real)}" placeholder="${usesD20?(t.adv?'both d20s: 14, 6':'your d20'):'each die: 3, 5, 6'}"></label><button class="btn sm" data-tt="tclear">Clear</button><button class="btn primary" data-tt="troll">${(t.real||'').trim()?'Show it':'Roll'}</button></div></div>
+      ${isDM()?`<label class="tt-in">Roll as <select id="tt-as"><option value="">DM</option>${party.map(c=>`<option value="${esc(c.id)}"${t.as===c.id?' selected':''}>${esc(nameOf(c.id))}</option>`).join('')}${Object.entries(B.foes||{}).map(([id,x])=>`<option value="${esc(id)}"${t.as===id?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`:''}
+      <label class="tt-in">Rolling for <select id="tt-for">${PURPOSES.map(([k,l])=>`<option value="${k}"${t.purpose===k?' selected':''}>${l}</option>`).join('')}</select></label>
+      ${info.subs.length?`<select id="tt-sub" class="tt-sub">${info.subs.map(([k,l])=>`<option value="${esc(k)}"${info.sub===k?' selected':''}>${esc(l)}</option>`).join('')}</select>`:''}
+      ${info.kind==='hit'?`<label class="tt-in">Target <select id="tt-tgt"><option value="">Pick one</option>${tgtOpts.map(([id,n,ac])=>`<option value="${esc(id)}"${t.target===id?' selected':''}>${esc(n)}${isDM()?` (AC ${ac})`:''}</option>`).join('')}<option value="ac"${t.target==='ac'?' selected':''}>Type an AC</option></select>${t.target==='ac'?`<input type="number" id="tt-vs" value="${esc(t.vs)}" placeholder="AC" class="tt-small">`:''}</label>`:''}
+      ${info.kind==='save'&&info.sub!=='death'?`<label class="tt-in">DC <input type="number" id="tt-vs" value="${esc(t.vs)}" class="tt-small" placeholder="if you know it"></label>`:''}</div>
+    <div class="tt-felt"><div class="tt-dicerow">${Object.keys(DIE).map(d=>`<button class="tt-wd${t.dice[d]?' on':''}" data-tt="tadd" data-v="${d}" title="Click to add, right-click to remove"><svg viewBox="0 0 24 24">${DSHAPE[d]}</svg><span>${d}</span>${t.dice[d]?`<i>${d==='d20'&&d20k&&t.adv&&t.dice[d]===1?2:t.dice[d]}</i>`:''}</button>`).join('')}</div>
+      ${info.kind==='dmg'&&picked.length?`<div class="tt-dts">${picked.map(([d,n])=>`<label class="tt-dt"><span>${n*(t.crit?2:1)}${d}</span><select data-tt="tdt" data-v="${d}">${DTYPES.map(x=>`<option${(t.dt[d]||'slashing')===x?' selected':''}>${x}</option>`).join('')}</select></label>`).join('')}</div>`:''}
+      ${d20k?`<div class="tt-seg">${[['','Normal'],['adv','Advantage'],['dis','Disadv.']].map(([k,l])=>`<button class="${t.adv===k?'on':''}" data-tt="tadv" data-v="${k}">${l}</button>`).join('')}</div>`:info.kind==='dmg'?`<label class="tt-chk"><input type="checkbox" data-tt="tcrit"${t.crit?' checked':''}> Critical hit (dice ×2)</label>`:''}</div>
+    <div class="tt-wt-c"><div class="tt-sum"><b>${esc(info.label)}</b>: ${esc(dsum)}${info.parts.map(p=>` <span class="tt-pt">${p.v<0?'−':'+'} ${Math.abs(p.v)} ${esc(p.l)}</span>`).join('')}${+t.mod?` <span class="tt-pt">${t.mod<0?'−':'+'} ${Math.abs(t.mod)} other</span>`:''} <b class="tt-tot">= ${esc(dsum)} ${tot<0?'−':'+'} ${Math.abs(tot)}</b></div>
+      ${info.adv.length||info.dis.length?`<div class="tt-why">${info.adv.length?`Advantage: ${esc(info.adv.join(', '))}. `:''}${info.dis.length?`Disadvantage: ${esc(info.dis.join(', '))}.`:''}</div>`:''}
+      ${info.note?`<div class="tt-why">${esc(info.note)}</div>`:''}
+      ${info.opt.length?`<div class="tt-mods">${info.opt.map((x,i)=>`<button class="tt-mod" data-tt="topt" data-v="${i}" title="${x.t?'Adds a '+x.t:'Turns on Advantage'}">${esc(x.l)}${x.t?' +'+x.t:''}</button>`).join('')}</div>`:''}
+      <div class="tt-row"><label class="tt-in">Other bonus <input type="number" id="tt-mod" value="${t.mod}" class="tt-small"></label><label class="tt-in tt-grow">Real dice <input id="tt-real" value="${esc(t.real)}" placeholder="${d20k?(t.adv?'both d20s: 14, 6':'your d20'):'each die: 3, 5, 6'}"></label><button class="btn primary" data-tt="troll">${(t.real||'').trim()?'Add it up':'Roll'}</button></div></div>
   </div></div>`}
-function readTray(){const q=s=>el.querySelector(s);const v=x=>q(x)?q(x).value:undefined;if(v('#tt-mod')!==undefined){const m=+v('#tt-mod')||0;if(m!==+tray.mod)tray.why='';tray.mod=m}if(v('#tt-vs')!==undefined)tray.vs=v('#tt-vs');if(v('#tt-tgt')!==undefined)tray.target=v('#tt-tgt');if(v('#tt-as')!==undefined)tray.as=v('#tt-as');if(v('#tt-real')!==undefined)tray.real=v('#tt-real')}
-function trayRoll(){readTray();const t=tray;const who=isDM()&&t.as?t.as:myId();const party=H().party()||[];
-  let spec=t.kind==='dmg'?Object.entries(t.dice).filter(([,n])=>n).map(([d,n])=>({t:d,n:n*(t.crit?2:1)})):[{t:'d20',n:t.adv?2:1}];
+function readTray(){const q=s=>el.querySelector(s);const v=x=>q(x)?q(x).value:undefined;if(v('#tt-mod')!==undefined)tray.mod=+v('#tt-mod')||0;if(v('#tt-vs')!==undefined)tray.vs=v('#tt-vs');if(v('#tt-tgt')!==undefined)tray.target=v('#tt-tgt');if(v('#tt-as')!==undefined)tray.as=v('#tt-as');if(v('#tt-real')!==undefined)tray.real=v('#tt-real');if(v('#tt-for')!==undefined)tray.purpose=v('#tt-for');if(v('#tt-sub')!==undefined)tray.sub=v('#tt-sub')}
+function trayRoll(){readTray();const t=tray;const who=trayWho();const party=H().party()||[];const info=trayInfoNow();const d20k=info.kind!=='dmg'&&info.kind!=='plain';
+  let spec=Object.entries(t.dice).filter(([,n])=>n).map(([d,n])=>({t:d,n:d==='d20'&&d20k&&t.adv&&n===1?2:n*(info.kind==='dmg'&&t.crit?2:1)}));
   if(!spec.length){H().toast('Add some dice first.',true);return}
-  let vs=null,target='';if(t.kind==='hit'){if(t.target==='ac')vs=+t.vs||null;else if(t.target){const f=(B.foes||{})[t.target];const c=party.find(x=>x.id===t.target);vs=f?f.ac:c?+c.ac:null;target=nameOf(t.target)}}
-  if(t.kind==='save')vs=+t.vs||null;if((t.kind==='save')&&!vs){H().toast('Type the save DC.',true);return}
-  let values=null;const real=(t.real||'').trim();if(real){const nums=real.split(/[ ,]+/).map(Number).filter(n=>n>0);const need=spec.reduce((a,x)=>a+x.n,0);if(nums.length!==need){H().toast(`Type ${need} number${need>1?'s':''}, one for each die.`,true);return}
+  let vs=null,target='';if(info.kind==='hit'){if(t.target==='ac')vs=+t.vs||null;else if(t.target){const f=(B.foes||{})[t.target];const c=party.find(x=>x.id===t.target);vs=f?f.ac:c?+c.ac:null;target=nameOf(t.target)}}
+  if(info.kind==='save')vs=+t.vs||null;if(info.sub==='death')vs=10;
+  let values=null;const real=(t.real||'').trim();if(real){const nums=real.split(/[ ,]+/).map(Number).filter(n=>n>0);const need=spec.reduce((a,x)=>a+x.n,0);if(nums.length!==need){H().toast(`Type ${need} number${need>1?'s':''}, one for each die (${spec.map(x=>x.n+x.t).join(' + ')}).`,true);return}
     let i=0;values=[];spec.forEach(x=>{for(let k=0;k<x.n;k++)values.push({t:x.t,v:Math.min(DIE[x.t].n,nums[i++])})})}
-  const dice=values||rollValues(spec);dice.forEach(d=>{if(t.kind==='dmg')d.dt=t.dt[d.t]||'slashing'});
+  const dice=values||rollValues(spec);dice.forEach(d=>{if(info.kind==='dmg')d.dt=t.dt[d.t]||'slashing'});
   const tr=el.querySelector('.tt-wtray'),from=tr?groundAt(tr):null;const tgtPos=t.target&&t.target!=='ac'?posOf(t.target):null;
-  const col=who&&isPC(who)&&H().crestCol?H().crestCol(who):'#7a2a2a';
-  const r=rollAndSend([],t.mod,t.why||'',{values:dice,kind:t.kind,adv:t.adv,vs,target,crit:t.crit,who:who?nameOf(who):'DM',whoId:who||'',col,typed:!!values,from,at:tgtPos||(who&&posOf(who))||null});
+  const col=who&&isPC(who)&&H().crestCol?H().crestCol(who):'#7a2a2a';const mod=info.total+(+t.mod||0);
+  const why=info.label+(info.parts.length||+t.mod?' ('+info.parts.map(p=>`${sg(p.v)} ${p.l}`).concat(+t.mod?[`${sg(+t.mod)} other`]:[]).join(', ')+')':'');
+  const r=rollAndSend([],mod,why,{values:dice,kind:info.kind==='plain'?'check':info.kind,adv:d20k?t.adv:'',vs,target,crit:t.crit,who:who?nameOf(who):'DM',whoId:who||'',col,typed:!!values,from,at:tgtPos||(who&&posOf(who))||null});
   t.real='';const ri=el.querySelector('#tt-real');if(ri)ri.value='';pOp('roll',{roll:r});panel()}
 function groundAt(node){const r=node.getBoundingClientRect(),c=cv.getBoundingClientRect();const ev={clientX:Math.max(c.left+20,Math.min(c.right-20,r.left+r.width/2)),clientY:Math.max(c.top+20,Math.min(c.bottom-20,r.top-10))};const rc=ray();rc.setFromCamera(ndc(ev),cam);const v=new T.Vector3();if(!rc.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),v))return null;return {x:Math.max(.5,Math.min(W-.5,v.x)),z:Math.max(.5,Math.min(D-.5,v.z))}}
 function freeNear(sx,sz){const occ=occupied();for(let r=0;r<8;r++)for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){const x=sx+dx,z=sz+dz;if(canStand(x,z,1)&&!occ[key(x,z)])return {x,z}}return {x:sx,z:sz}}
@@ -540,8 +550,8 @@ function onUI(ev){const b=ev.target.closest('[data-tt]');if(!b)return;const a=b.
   if(a==='measure'){mode=mode==='measure'?'move':'measure';meas=null;measObj=clearObj(measObj);if(mode==='measure')deselect();panel()}
   else if(a==='tray'){readTray&&trayOpen&&readTray();trayOpen=!trayOpen;panel()}
   else if(a==='tadd'){readTray();tray.dice[b.dataset.v]=Math.min(12,(tray.dice[b.dataset.v]||0)+1);panel()}
-  else if(a==='tkind'){readTray();tray.kind=b.dataset.v;tray.why='';panel()}
-  else if(a==='tmod'){readTray();tray.mod=+b.dataset.v;tray.why=b.dataset.l;const mi=el.querySelector('#tt-mod');if(mi)mi.value=tray.mod;panel()}else if(a==='tadv'){readTray();tray.adv=b.dataset.v;panel()}
+  else if(a==='topt'){readTray();const x=trayInfoNow().opt[+b.dataset.v];if(x){if(x.t)tray.dice[x.t]=(tray.dice[x.t]||0)+1;if(x.adv){tray.adv='adv';tray.advSet=true}}panel()}
+  else if(a==='tmod'){readTray();tray.mod=+b.dataset.v;tray.why=b.dataset.l;const mi=el.querySelector('#tt-mod');if(mi)mi.value=tray.mod;panel()}else if(a==='tadv'){readTray();tray.advSet=true;tray.adv=b.dataset.v;panel()}
   else if(a==='tcrit'){readTray();tray.crit=b.checked;panel()}
   else if(a==='tclear'){Object.keys(tray.dice).forEach(k=>tray.dice[k]=0);tray.real='';tray.mod=0;tray.vs='';tray.crit=false;panel()}
   else if(a==='troll')trayRoll();
@@ -575,7 +585,7 @@ function onUI(ev){const b=ev.target.closest('[data-tt]');if(!b)return;const a=b.
   else if(a==='reveal')dm('reveal',{id},'Revealed');else if(a==='revealall')dm('reveal',{id:'*'},'All revealed');else if(a==='hide')dm('hide',{id},'Hidden again');
   else if(a==='del'){dm('foe_del',{id},'Removed');deselect()}
   else if(a==='hp'){const f=allFoes()[id];if(f)dm('foe_hp',{id,hp:Math.max(0,Math.min(f.max,f.hp+(+b.dataset.d)))})}
-  else if(a==='roof')dm('roof',{on:B.roof===false});else if(a==='clear'){if(confirmClear())dm('reset',{},'Table cleared')}
+  else if(a==='roof')dm('roof',{on:B.roof===false});else if(a==='clear'){if(confirmClear())Promise.resolve(window.TTX&&TTX.afterClear?TTX.afterClear():0).then(()=>dm('reset',{},'Table cleared'))}
   else if(a==='pick'){select(id);const p=posOf(id);if(p)flyTo(p.x+.5,p.z+.5)}}
 let clearArm=0;function confirmClear(){if(Date.now()-clearArm<4000)return true;clearArm=Date.now();H().toast('Click Clear the table again to take every mini off.');return false}
 
@@ -722,7 +732,7 @@ async function boot(){if(ready||booting)return;booting=true;
   document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&tv){tv=false;el.classList.remove('tv');syncMinis();panel()}setTimeout(resize,100)});
   ready=true;booting=false;resize();placeCam();await poll(true);panel();raf=requestAnimationFrame(loop)}
 function mount(){if(el)return;el=document.createElement('div');el.id='tt';el.innerHTML='<div class="tt-ui"></div><div class="tt-tip" hidden></div><div class="tt-load">Setting up the table…</div>';document.body.appendChild(el);
-  tipEl=el.querySelector('.tt-tip');el.addEventListener('click',onUI);el.addEventListener('change',e=>{const t=e.target;if(window.TTX&&TTX.change&&TTX.change(e))return;if(t.dataset&&t.dataset.tt==='tdt'){tray.dt[t.dataset.v]=t.value}else if(t.id==='tt-tgt'||t.id==='tt-as'){readTray();tray.why='';panel()}});el.addEventListener('contextmenu',e=>{const d=e.target.closest('[data-tt=tadd]');if(d){e.preventDefault();readTray();tray.dice[d.dataset.v]=Math.max(0,(tray.dice[d.dataset.v]||0)-1);panel()}});el.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('tt-dm'))dmOpen=e.target.open},true)}
+  tipEl=el.querySelector('.tt-tip');el.addEventListener('click',onUI);el.addEventListener('change',e=>{const t=e.target;if(window.TTX&&TTX.change&&TTX.change(e))return;if(t.dataset&&t.dataset.tt==='tdt'){tray.dt[t.dataset.v]=t.value}else if(t.id==='tt-tgt'||t.id==='tt-as'||t.id==='tt-for'||t.id==='tt-sub'){readTray();if(t.id!=='tt-tgt')tray.key='';if(t.id==='tt-for')tray.sub='';tray.advSet=false;panel()}});el.addEventListener('contextmenu',e=>{const d=e.target.closest('[data-tt=tadd]');if(d){e.preventDefault();readTray();tray.dice[d.dataset.v]=Math.max(0,(tray.dice[d.dataset.v]||0)-1);panel()}});el.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('tt-dm'))dmOpen=e.target.open},true)}
 function place(){if(!el)return;const h=document.querySelector('header.top');el.style.top=(h?Math.round(h.getBoundingClientRect().bottom):0)+'px';resize()}
 window.Tabletop={
   show(){mount();visible=true;el.hidden=false;document.body.classList.add('tt-on');place();if(!ready)boot().then(()=>{const l=el.querySelector('.tt-load');l&&l.remove()});else{poll(true);dirty=true}

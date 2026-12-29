@@ -93,13 +93,13 @@ const SPELLS=[
   S('Sorcerous Burst',{l:0,r:120,atk:'r',tg:{n:1,side:'foe'},dmg:[['1d8','choose']],cant:1,explode:8,types:['acid','cold','fire','lightning','necrotic','poison','psychic','thunder'],anim:'bolt',col:'#d07aff',note:'Each 8 rolls another d8 (up to your spellcasting modifier).'}),
   S('Spare the Dying',{l:0,r:60,tg:{n:1,side:'ally'},stabilize:1,anim:'heal',col:'#a0ffa0'}),
   S('True Strike',{l:0,r:0,weapon:1,extra:[['1d6','radiant']],cant:1,anim:'swing',col:'#fff0a0',note:'A weapon attack using your spellcasting modifier; it can deal radiant instead.'}),
-  S('Vicious Mockery',{l:0,r:60,save:'wis',half:false,tg:{n:1,side:'foe'},dmg:[['1d6','psychic']],cant:1,mark:{k:'disnext',dur:1,fail:1},anim:'mock',col:'#f080c0'}),
+  S('Vicious Mockery',{hear:1,l:0,r:60,save:'wis',half:false,tg:{n:1,side:'foe'},dmg:[['1d6','psychic']],cant:1,mark:{k:'disnext',dur:1,fail:1},anim:'mock',col:'#f080c0'}),
   // 1st
   S('Burning Hands',{l:1,r:0,area:{t:'cone',s:15},save:'dex',half:true,dmg:[['3d6','fire']],up:[['1d6','fire']],anim:'cone',col:'#ff7a2a'}),
   S('Catapult',{l:1,r:60,save:'dex',half:false,tg:{n:1,side:'foe'},dmg:[['3d8','bludgeoning']],up:[['1d8','bludgeoning']],anim:'throw',col:'#a08060'}),
   S('Charm Person',{l:1,r:30,save:'wis',tg:{n:1,up:1,side:'foe'},cond:{k:'charmed',dur:600,fail:1},anim:'charm',col:'#f080c0',note:'Advantage on the save if you or allies are fighting it.'}),
   S('Chromatic Orb',{l:1,r:90,atk:'r',tg:{n:1,side:'foe'},dmg:[['3d8','choose']],up:[['1d8','choose']],types:['acid','cold','fire','lightning','poison','thunder'],leap:30,anim:'bolt',col:'#7ad0ff',note:'If two d8s match, the orb leaps to another creature within 30 ft.'}),
-  S('Command',{l:1,r:60,save:'wis',tg:{n:1,up:1,side:'foe'},opts:['Approach','Drop','Flee','Grovel','Halt'],mark:{k:'commanded',dur:1,fail:1},anim:'mock',col:'#d0a040'}),
+  S('Command',{hear:1,l:1,r:60,save:'wis',tg:{n:1,up:1,side:'foe'},opts:['Approach','Drop','Flee','Grovel','Halt'],mark:{k:'commanded',dur:1,fail:1},anim:'mock',col:'#d0a040'}),
   S('Cure Wounds',{l:1,r:5,tg:{n:1,side:'ally'},heal:{d:'2d8',mod:1,up:'2d8'},anim:'heal',col:'#7aff9a'}),
   S('Detect Magic',{l:1,r:0,c:1,zone:{t:'aura',s:30,dur:100,n:'Detect Magic'},anim:'buff',col:'#c0a0ff',util:1}),
   S('Faerie Fire',{l:1,r:60,c:1,area:{t:'cube',s:20},save:'dex',mark:{k:'outlined',dur:10,fail:1},anim:'sparkle',col:'#e0b8ff'}),
@@ -122,7 +122,7 @@ const SPELLS=[
   S('Phantasmal Force',{l:2,r:60,c:1,save:'int',tg:{n:1,side:'foe'},mark:{k:'phantasm',dur:10,fail:1,tick:{when:'caster',dmg:[['2d8','psychic']]}},anim:'mind',col:'#9a7ad0',note:'The phantasm deals 2d8 psychic on each of your turns if the target is in or within 5 ft of it.'}),
   S('Ray of Enfeeblement',{l:2,r:60,c:1,save:'con',tg:{n:1,side:'foe'},mark:{k:'enfeebled',dur:10,fail:1,rs:'con'},markOk:{k:'disnext',dur:1},anim:'ray',col:'#6a5a4a'}),
   S('Scorching Ray',{l:2,r:120,atk:'r',tg:{n:3,up:1,side:'foe',rep:1},dmg:[['2d6','fire']],per:1,anim:'ray',col:'#ff7a2a',note:'Each ray is its own attack roll.'}),
-  S('Suggestion',{l:2,r:30,c:1,save:'wis',tg:{n:1,side:'foe'},mark:{k:'suggested',dur:4800,fail:1},anim:'charm',col:'#d0569a'}),
+  S('Suggestion',{hear:1,l:2,r:30,c:1,save:'wis',tg:{n:1,side:'foe'},mark:{k:'suggested',dur:4800,fail:1},anim:'charm',col:'#d0569a'}),
   // 3rd
   S('Blink',{l:3,r:0,tg:{n:1,side:'self'},mark:{k:'blinking',dur:10,tick:{when:'end',blink:1}},anim:'fade',col:'#c0a0ff'}),
   S('Dispel Magic',{l:3,r:120,tg:{n:1,side:'any'},dispel:1,anim:'burst',col:'#e0e0ff',note:'Ends spells of 3rd level or lower on the target. Higher: a spellcasting check, DC 10 + the spell’s level.'}),
@@ -240,13 +240,13 @@ function critRange(c){const e=(c.entries||[]).find(x=>(x.fx||[]).some(f=>f.t==='
 /* ---------------- monsters ---------------- */
 // stat blocks for the DM's quick-add monsters (2024 Monster Manual where reprinted)
 const MON={
-  'wolf':{saves:{},scores:{str:14,dex:15,con:12,int:3,wis:12,cha:6},atks:[{n:'Bite',hit:4,dmg:'1d6+2',type:'piercing',rider:'prone',dc:null,note:'If the target is Medium or smaller, it has the Prone condition.'}],traits:'Pack Tactics: Advantage on attacks if an ally is within 5 ft of the target.'},
-  'dire wolf':{scores:{str:17,dex:15,con:15,int:3,wis:12,cha:7},atks:[{n:'Bite',hit:5,dmg:'1d10+3',type:'piercing',rider:'prone',note:'If the target is Large or smaller, it has the Prone condition.'}],traits:'Pack Tactics.'},
+  'wolf':{dv:60,saves:{},scores:{str:14,dex:15,con:12,int:3,wis:12,cha:6},atks:[{n:'Bite',hit:4,dmg:'1d6+2',type:'piercing',rider:'prone',dc:null,note:'If the target is Medium or smaller, it has the Prone condition.'}],traits:'Pack Tactics: Advantage on attacks if an ally is within 5 ft of the target.'},
+  'dire wolf':{dv:60,scores:{str:17,dex:15,con:15,int:3,wis:12,cha:7},atks:[{n:'Bite',hit:5,dmg:'1d10+3',type:'piercing',rider:'prone',note:'If the target is Large or smaller, it has the Prone condition.'}],traits:'Pack Tactics.'},
   'bandit':{scores:{str:11,dex:12,con:12,int:10,wis:10,cha:10},atks:[{n:'Scimitar',hit:3,dmg:'1d6+1',type:'slashing'},{n:'Light Crossbow',hit:3,dmg:'1d8+1',type:'piercing',range:[80,320]}]},
   'bandit captain':{scores:{str:15,dex:16,con:14,int:14,wis:11,cha:14},saves:{str:4,dex:5,wis:2},atks:[{n:'Scimitar',hit:5,dmg:'1d6+3',type:'slashing',multi:2},{n:'Pistol',hit:5,dmg:'1d10+3',type:'piercing',range:[30,90]}],traits:'Multiattack: two attacks. Parry reaction: +2 AC against one melee attack.'},
-  'owlbear':{scores:{str:20,dex:12,con:17,int:3,wis:12,cha:7},atks:[{n:'Rend',hit:7,dmg:'2d8+5',type:'slashing',multi:2}],traits:'Multiattack: two Rend attacks.'}
+  'owlbear':{dv:60,scores:{str:20,dex:12,con:17,int:3,wis:12,cha:7},atks:[{n:'Rend',hit:7,dmg:'2d8+5',type:'slashing',multi:2}],traits:'Multiattack: two Rend attacks.'}
 };
-function monOf(f){const b=MON[String(f.name||'').toLowerCase().replace(/\s*\d+$/,'')]||{};return {scores:f.scores||b.scores||{},saves:f.saves||b.saves||{},atks:(f.atks&&f.atks.length?f.atks:b.atks)||[],res:f.res||[],imm:f.imm||[],vul:f.vul||[],cimm:f.cimm||[],traits:f.notes||b.traits||''}}
+function monOf(f){const b=MON[String(f.name||'').toLowerCase().replace(/\s*\d+$/,'')]||{};return {dv:+(f.dv||b.dv||0),senses:f.senses||'',scores:f.scores||b.scores||{},saves:f.saves||b.saves||{},atks:(f.atks&&f.atks.length?f.atks:b.atks)||[],res:f.res||[],imm:f.imm||[],vul:f.vul||[],cimm:f.cimm||[],traits:f.notes||b.traits||''}}
 function monSave(f,a){const m=monOf(f);if(m.saves[a]!=null)return +m.saves[a];return mod(m.scores[a]||10)}
 
 // a beast list for Polymorph (CR within reach at the party's level)
