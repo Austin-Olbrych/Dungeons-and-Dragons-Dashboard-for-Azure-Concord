@@ -208,7 +208,7 @@ function weaponsOf(c){const out=[],seen=new Set();const ents=(c.entries||[]).fil
   ents.filter(isWeap).forEach(e=>{const w=fromEntry(c,e);if(w&&!seen.has(w.key)){seen.add(w.key);out.push(w)}});
   ((c.dnd&&c.dnd.weapons)||[]).forEach(dw=>{const k=weaponKind(dw.n)||dw.n.toLowerCase();if([...seen].some(s=>s.startsWith(k+'|')||s===dw.n.toLowerCase()))return;
     const w=build(c,{name:dw.n,kind:weaponKind(dw.n),dice:dw.dmg,type:String(dw.dt||'').toLowerCase(),props:String(dw.props||'').toLowerCase(),range:dw.range,src:'D&D Beyond'});if(w){seen.add(w.key);out.push(w)}});
-  out.sort((a,b)=>(b.held-a.held));return out}
+  out.sort((a,b)=>(b.held-a.held)||(a.off-b.off));return out}
 function fromEntry(c,e){const d=e.desc||'';const k=weaponKind(e.name)||weaponKind(d.slice(0,60));
   const m=d.match(/(\d+d\d+)(?:\s*\+\s*(\d+))?\s*(slashing|piercing|bludgeoning)/i);const hitX=d.match(/\+(\d+)\s*to hit/i);const dX=hitX?d.match(/(\d+d\d+)(?:\s*\+\s*(\d+))?/):null;const tX=(d.match(/(slashing|piercing|bludgeoning)/i)||[])[1];
   const b=k?BASE[k]:null;

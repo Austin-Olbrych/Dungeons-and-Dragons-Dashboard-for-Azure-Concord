@@ -102,6 +102,7 @@ function d20(mode,typed){if(typed&&typed.length)return {vals:typed.map(v=>({t:'d
   const vals=K.rollValues([{t:'d20',n:mode?2:1}]);const vs=vals.map(v=>v.v);return {vals,kept:mode==='adv'?Math.max(...vs):mode==='dis'?Math.min(...vs):vs[0]}}
 
 /* ======================= sending ======================= */
+async function sendFoe(id,patch,ok){try{const r=await H().rpc('dm_board_act',{pin:H().pin(),bid:K.BID(),a:{foeset:{id,patch}}});if(typeof r==='string'&&r!=='ok')throw new Error(r);if(ok)H().toast(ok);await K.poll(true)}catch(e){H().toast(String(e.message||e),true)}}
 async function act(a,ok){if(a.hp&&a.hp.length){const keep=[];a.fx=a.fx||{};a.fx.add=a.fx.add||[];a.hp.forEach(h=>{const t=tokOf(h.id);if(!t){keep.push(h);return}let hp=+t.hp||0;if(h.dmg)hp=Math.max(0,hp-h.dmg);if(h.heal)hp=Math.min(+t.max||hp,hp+h.heal);a.fx.add.push({...t,id:h.id,hp})});a.hp=keep}const fn=K.isDM()?'dm_board_act':'p_board_act';const args=K.isDM()?{pin:H().pin(),bid:K.BID(),a}:{bid:K.BID(),actor:K.myId(),a};
   try{const r=await H().rpc(fn,args);if(typeof r==='string'&&r!=='ok')throw new Error(r);if(ok)H().toast(ok);await K.poll(true);return true}
   catch(e){const m=String(e.message||e);H().toast(/p_board_act|dm_board_act|function/i.test(m)?'Run fix-27 in Supabase to turn on attacks and spells.':m,true);await K.poll(true);return false}}
@@ -156,7 +157,13 @@ function deathSaves(id){const pc=pcOf(id);if(!pc||foeOf(id))return '';const h=hp
   return `<div class="tx-ds"><span>Death saves</span><span class="tx-dots">${dot(ds.s,1,'#3aa55a')}</span><span class="tx-dots">${dot(ds.f,1,'#c0392b')}</span>${canControl(id)?`<button class="btn sm" data-tt="x-ds" data-id="${esc(id)}">Roll</button><input class="tx-num" id="tx-ds-${esc(id)}" placeholder="d20">`:''}</div>`}
 
 /* ----- menus ----- */
-function menuHTML(a){if(menu==='attack')return attackMenu(a);if(menu==='cast')return castMenu(a);if(menu==='more')return moreMenu(a);if(menu==='cond')return condMenu(a);return ''}
+function statsHTML(a){const f=foeOf(a);if(!f)return '';const m=R.monOf(f);const chip=(k,t)=>`<button class="tx-cb${(m[k]||[]).includes(t)?' on':''}" style="--bc:${k==='imm'?'#3a3a3a':k==='vul'?'#c0392b':'#3a7ab8'}" data-tt="x-stat" data-k="${k}" data-v="${t}">${t}</button>`;
+  return `<div class="tx-menu"><div class="tt-row"><label class="tt-in">AC <input class="tx-num" id="tx-st-ac" value="${f.ac}"></label><label class="tt-in">Max HP <input class="tx-num" id="tx-st-max" value="${f.max}"></label><label class="tt-in">Speed <input class="tx-num" id="tx-st-speed" value="${f.speed||30}"></label></div>
+    <span class="sub">Save bonuses</span><div class="tt-row">${R.ABIL.map(x=>`<label class="tt-in">${AB[x]} <input class="tx-num" id="tx-st-sv-${x}" value="${R.monSave(f,x)}"></label>`).join('')}</div>
+    <span class="sub">Resistant (blue) · immune (black) · vulnerable (red): click to toggle</span>${['res','imm','vul'].map(k=>`<div class="tx-cbs">${DT.map(t=>chip(k,t)).join('')}</div>`).join('')}
+    <span class="sub">Condition immunities</span><div class="tx-cbs">${Object.keys(R.COND).map(k=>`<button class="tx-cb${(m.cimm||[]).includes(k)?' on':''}" style="--bc:#555" data-tt="x-stat" data-k="cimm" data-v="${k}">${R.COND[k].n}</button>`).join('')}</div>
+    <div class="tt-row"><button class="btn sm primary" data-tt="x-statsave">Save stats</button></div></div>`}
+function menuHTML(a){if(menu==='stats')return statsHTML(a);if(menu==='attack')return attackMenu(a);if(menu==='cast')return castMenu(a);if(menu==='more')return moreMenu(a);if(menu==='cond')return condMenu(a);return ''}
 function weaponList(a){const pc=pcOf(a);if(pc&&!foeOf(a)){const ws=R.weaponsOf(pc);const ua=R.unarmedOf(pc);return ws.concat([ua])}
   const f=foeOf(a);if(f)return R.monOf(f).atks.map((x,i)=>({key:'m'+i,name:x.n,dice:x.dmg,type:x.type,hit:x.hit,dmgBonus:0,reach:x.range?0:(x.reach||5),range:x.range||null,ranged:!!x.range,mon:x,held:true}));
   const t=tokOf(a);if(t&&t.atks)return t.atks.map((x,i)=>({key:'t'+i,name:x.n,dice:x.dmg,type:x.type,hit:x.hit,dmgBonus:0,reach:x.range?0:(x.reach||5),range:x.range||null,ranged:!!x.range,mon:x,held:true}));return []}
@@ -205,6 +212,10 @@ function moreMenu(a){const pc=pcOf(a)&&!foeOf(a)?pcOf(a):null;const b=[];
     feat(/Dark Bargain/i,'bargain','Dark Bargain','DM-granted. Its effect isn’t written down yet.');
     feat(/Cinder Vial/i,'cinder','Cinder Vial','Action, 60 ft: 20-ft radius, DC 17 DEX save, 8d6 fire and Blinded.')}
   if(pc&&marks(a).has('dragonbreath'))b.push(btn('exhale','Exhale (Dragon’s Breath)','Action: 15-ft cone, DEX save, 3d6.'));
+  if(pc&&/Repulsion Shield/i.test(JSON.stringify(pc.entries||[])))b.push(btn('repulse','Repulsion Shield','Reaction when hit by a melee attack: push the attacker up to 15 ft.'));
+  if(pc&&R.has(pc,/^Infusions/i))b.push(btn('infusions','Infusions','Repulsion Shield is known. The other infused items aren’t on the sheet yet.'));
+  if(pc&&R.slotsOf(pc).length)b.push(btn('longrest','Long rest: refill spell slots','Marks every slot as unused.'));
+  if(K.isDM()&&foeOf(a))b.push(btn('stats','Monster stats','AC, HP, speed, saves, resistances and immunities.'));
   if(K.isDM())b.push(btn('heal','Heal / damage by hand','Change HP directly.'));
   return `<div class="tx-menu">${b.join('')}</div>`}
 function condMenu(a){const mine=canControl(a);const cur=conds(a),mk=marks(a);
@@ -239,8 +250,8 @@ function prompts(){const out=[];const cur=K.curId(),rd=round();
   // short markers clear at the start of the creature's own turn
   if(cur&&canControl(ownerOf(cur)))Object.entries(fxAll()).forEach(([k,f])=>{if(['dodging','advnext','speed0','slowed','sapped','vexed','disnext','disweap','disengaged','goaded'].includes(f.k)&&f.r0!=null&&!f.dur&&(f.turnOf||f.src)===cur&&rd>f.r0)out.push({k,type:'expire',f,silent:1,text:''})});
   return out}
-function promptsHTML(){const P=prompts().filter(p=>!p.silent);if(!P.length)return '';
-  return `<div class="tx-prompts">${P.map((p,i)=>`<div class="tx-prompt"><span>${esc(p.text)}</span><div class="tt-row">${
+function promptsHTML(){const P=prompts().filter(p=>!p.silent);if(!P.length&&!opps.length)return '';
+  return `<div class="tx-prompts">${oppsHTML()}${P.map((p,i)=>`<div class="tx-prompt"><span>${esc(p.text)}</span><div class="tt-row">${
     p.type==='conc'||p.type==='rs'||p.type==='zone'&&p.ab?`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">Roll ${AB[p.ab||'con']} save</button><input class="tx-num" id="tx-pr-${i}" placeholder="total">`
     :p.type==='blink'?`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">Roll d20</button><input class="tx-num" id="tx-pr-${i}" placeholder="d20">`
     :p.type==='expire'?`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">OK</button>`
@@ -293,6 +304,7 @@ function startSpell(who,name,slot){const pc=pcOf(who);const s=R.spellBy(name);me
   const base=s.l;const L=slot||base;
   if(s.util&&!s.tok&&!s.mark&&!s.zone){castNow(who,s,L,[],null);return}
   const n=s.tg?(s.tg.n+(s.tg.up||0)*(L-base)):0;
+  if(s.n==='Polymorph')s.opts=R.BEASTS.map(b=>b.name);
   act0={type:'spell',who,sp:s,slot:L,title:`${s.n}${L>base&&base>0?` (level ${L})`:''}`,step:'aim',tg:[],tgN:s.tg&&!s.area?n:0,multi:!!(s.tg&&!s.area&&(n>1||s.tg.rep)),col:s.col,opt:s.opts?s.opts[0]:null,dtype:s.types?s.types[0]:null};
   if(s.tg&&s.tg.side==='self'&&!s.area){act0.tg=[who];goConfirm();return}
   if(s.zone&&s.zone.t==='aura'&&!s.area){act0.tg=[who];goConfirm();return}
@@ -305,7 +317,7 @@ function pickSlot(who,name){const pc=pcOf(who),s=R.spellBy(name);const l=s?s.l:(
   act0={type:'slot',who,name,opts,step:'confirm',col:s.col};K.panel()}
 
 /* ----- targeting from the map ----- */
-function validTarget(id){const a=act0;if(!a||!exists(id))return false;if(a.type==='attack'||a.type==='grapple'||a.type==='shove')return id!==a.who;
+function validTarget(id){const a=act0;if(!a||!exists(id))return false;if(a.type==='attack'||a.type==='grapple'||a.type==='shove'||a.type==='repulse')return id!==a.who;
   const s=a.sp;if(!s||!s.tg)return false;const side=s.tg.side;if(side==='self')return id===a.who;if(side==='ally'&&sideOf(id)!==sideOf(a.who))return false;
   if(side==='foe'&&id===a.who)return false;return true}
 function inRange(a,id){const d=gapFt(a.who,id);if(a.type==='attack'){if(a.w.ranged||a.w.range&&!a.w.reach)return d<=(a.w.range?a.w.range[1]:600);return true}
@@ -315,7 +327,7 @@ function clickTarget(id){const a=act0;if(!validTarget(id)){H().toast(a.sp&&a.sp.
     if(!a.sp.tg.rep&&a.tg.includes(id)){a.tg=a.tg.filter(x=>x!==id)}else if(a.tg.length<a.tgN)a.tg.push(id);else H().toast(`That’s all ${a.tgN}. Remove one or Confirm.`,true);
     if(!a.multi&&a.tg.length)goConfirm();else K.panel();return}
   // attacks, grapples and shoves: walk into reach first if needed
-  const reach=a.type==='attack'?(a.w.reach||0):5;const d=gapFt(a.who,id);let path=null;
+  const reach=a.type==='attack'?(a.w.reach||0):5;const d=gapFt(a.who,id);let path=null;if(a.type==='repulse'&&d>5){H().toast('It has to be within 5 ft.',true);return}
   if(reach&&d>reach){path=approach(a.who,id,reach);if(!path){H().toast(`Too far: ${nameOf(id)} is ${d} ft away${K.inCombat()&&K.curId()===a.who?` and you have ${K.leftFt(a.who)} ft of movement`:''}.`,true);return}}
   if(!reach&&a.w.range&&d>a.w.range[1]){H().toast(`Out of range (${a.w.range[1]} ft).`,true);return}
   a.tg=[id];a.path=path;goConfirm()}
@@ -358,12 +370,13 @@ function confirmHTML(a){
       <span>${sg(a.w.hit)} to hit${K.isDM()||!isFoe(t)?` vs AC ${ac}`:''} · ${esc(dmgText(a))}</span>
       ${a.path?`<span class="tx-walk">Walks ${a.path.cost} ft to get in reach first.</span>`:''}
       ${ad.adv.length||ad.dis.length?`<span class="sub">${ad.adv.length?'Advantage: '+esc(ad.adv.join(', ')):''}${ad.adv.length&&ad.dis.length?' · ':''}${ad.dis.length?'Disadvantage: '+esc(ad.dis.join(', ')):''}</span>`:''}
-      ${autoCrit(t,dist)?'<span class="sub">A hit from within 5 ft is a critical hit.</span>':''}
+      ${autoCrit(t,dist)?'<span class="sub">A hit from within 5 ft is a critical hit.</span>':''}${marks(t).has('sanctuary')?`<span class="tx-walk" style="background:#fff4c0;color:#6a5a10">Sanctuary: ${esc(nameOf(a.who))} makes a WIS save first (DC ${(Object.values(fxAll()).find(f=>f.on===t&&f.k==='sanctuary')||{}).dc||13}). On a fail, pick another target.</span>`:''}
       ${K.inCombat()&&K.curId()===a.who&&!a.opp?(a.flurry?`<span class="sub">Flurry strike ${(cnt.flurry||0)+1} of ${flurryMax(a.who)} (Bonus Action).</span>`:`<span class="sub">Attack ${cnt.n+1} of ${atkMax(a.who)} this turn${cnt.n>=atkMax(a.who)?' (that’s past your attacks: Action Surge?)':''}.</span>`):''}${a.opp?'<span class="sub">Opportunity attack: uses your Reaction.</span>':''}
       <div class="tx-seg">${[['','Normal'],['adv','Advantage'],['dis','Disadvantage']].map(([k,l])=>`<button class="${(a.adv||'')===k?'on':''}" data-tt="x-adv" data-v="${k}">${l}</button>`).join('')}</div>
       ${ri.length?`<div class="tx-riders">${ri.map(r=>`<label title="${esc(r.d||'')}"><input type="checkbox" data-tt="x-rider" data-v="${r.k}"${a.riders&&a.riders[r.k]?' checked':''}${r.dis?' disabled':''}> ${esc(r.l)}</label>`).join('')}</div>`:''}
       ${a.ridersOpt?'':''}
       <div class="tt-row"><button class="btn primary" data-tt="x-roll">Roll to hit</button><input class="tx-mid" id="tx-typed" placeholder="${a.adv?'both d20s: 14, 6':'your d20'}"><button class="btn sm" data-tt="x-cancel">Cancel</button></div>`}
+  if(a.type==='repulse')return `<b>Repulsion Shield → ${esc(nameOf(a.tg[0]))}</b><span>Pushes it up to 15 ft straight away. Uses your Reaction and a charge.</span><div class="tt-row"><button class="btn primary" data-tt="x-roll">Push</button><button class="btn sm" data-tt="x-cancel">Cancel</button></div>`;
   if(a.type==='grapple'||a.type==='shove'){const t=a.tg[0];const pc=pcOf(a.who);const dc=8+R.profOf(pc)+R.abMod(pc,'str');
     return `<b>${a.type==='grapple'?'Grapple':'Shove'} ${esc(nameOf(t))}</b><span>${esc(nameOf(t))} makes a STR or DEX save (their choice) against DC ${dc}.</span>${a.path?`<span class="tx-walk">Walks ${a.path.cost} ft first.</span>`:''}
       ${a.type==='shove'?`<div class="tx-seg"><button class="${a.opt!=='prone'?'on':''}" data-tt="x-opt" data-v="push">Push 5 ft</button><button class="${a.opt==='prone'?'on':''}" data-tt="x-opt" data-v="prone">Knock Prone</button></div>`:''}
@@ -427,6 +440,7 @@ async function rollAttack(){const a=act0;const t=a.tg[0];const pc=pcOf(a.who)&&!
   if(a.path){const m=K.minis[a.who];const last=a.path.pts[a.path.pts.length-2]||a.path.pts[0];const face=Math.atan2(a.path.x-last.x,a.path.z-last.z);if(m)K.animateTo(m,a.path.pts,face,{fly:a.path.fly});K.setLocal(a.who,{x:a.path.x,z:a.path.z,face});
     await K.pMove(a.who,{x:a.path.x,z:a.path.z,face,fly:a.path.fly,cost:a.path.cost});a.path=null}
   const dist=gapFt(a.who,t);const cnt=atkCount();
+  if(a.type==='repulse'){const p=pushCells(a.who,t,3);await act({who:a.who,label:`${nameOf(a.who)}’s Repulsion Shield throws ${nameOf(t)} back${p?' 15 ft':''}`,pos:p?[{id:t,...p}]:[],use:['reaction'],anim:[{k:'burst',to:[center(t)],col:'#80a0d0'}]});act0=null;preview3d();K.panel();return}
   if(a.type==='grapple'||a.type==='shove'){const dc=8+R.profOf(pc)+R.abMod(pc,'str');const tt=+((K.el.querySelector('#tx-typed')||{}).value||0);
     const ab=saveBonus(t,'str')>=saveBonus(t,'dex')?'str':'dex';const r=saveRoll(t,ab,dc,tt);const ok=!r.ok;let fx={add:[]},pos=[];
     if(ok&&a.type==='grapple')fx.add.push({id:'g'+rid(),kind:'cond',on:t,k:'grappled',src:a.who,dc,label:`Grappled (DC ${dc})`});
@@ -434,6 +448,7 @@ async function rollAttack(){const a=act0;const t=a.tg[0];const pc=pcOf(a.who)&&!
     cnt.n++;const first=cnt.n===1;
     await act({who:a.who,label:`${nameOf(a.who)} tries to ${a.type} ${nameOf(t)}: ${nameOf(t)} rolls ${r.total} vs DC ${dc}, ${ok?(a.type==='grapple'?'Grappled':a.opt==='prone'?'knocked Prone':'pushed 5 ft'):'resists'}`,fx,pos,use:first&&K.inCombat()?['action']:[],roll:rollRec(t,r,'save',dc,a.type==='grapple'?'Grapple':'Shove'),anim:[{k:'swing',from:center(a.who),to:[center(t)],col:'#d8a040',hit:ok}]});
     act0=null;preview3d();K.panel();return}
+  if(marks(t).has('sanctuary')&&!a.sanctOk){const sf=Object.values(fxAll()).find(f=>f.on===t&&f.k==='sanctuary')||{};const sv=saveRoll(a.who,'wis',sf.dc||13);if(!sv.ok){H().toast(`Sanctuary: ${nameOf(a.who)} rolls ${sv.total} and can’t bring themselves to attack ${nameOf(t)}. Pick another target.`,true);act0.step='aim';act0.tg=[];K.panel();return}a.sanctOk=1}
   const mode=a.adv||'';const ac=acOf(t);let bonus=w.hit;
   if(a.riders&&a.riders.bm_precision)bonus+=K.rollValues([{t:'d10',n:1}])[0].v;
   const r=d20(mode,typed.length?typed:null);const total=r.kept+bonus;const critMin=pc?R.critRange(pc):20;
@@ -563,6 +578,7 @@ async function applySpell(){const a=act0,s=a.sp,r=a.res,pc=pcOf(a.who);const L=a
     if(s.mark&&((s.mark.fail&&failed&&hitOk)||(s.mark.hit&&row.hit)||(!s.mark.fail&&!s.mark.hit))){let k=s.mark.k;if(s.n==='Enlarge/Reduce'&&a.opt==='Reduce')k='reduced';
       const m={...fxBase,id:'f'+rid(),kind:'mark',on:id,k,dur:s.mark.dur,rule:mkRule(s.mark),v:s.mark.v};if(s.endMark){m.endMark=s.endMark;m.k0=k}if(k==='heroism'&&pc)m.thpv=Math.max(1,R.castMod(pc));if(k==='dragonbreath'){m.dt=a.dtype||'fire';m.dmgDice=R.addDice('3d6',L>2?(L-2)+'d6':'0d6').replace(/\+0d6$/,'')}if(k==='commanded')m.label=`Commanded: ${a.opt}`;
       if(s.mark.dur<=1){m.turnOf=a.who}add.push(m);if(k==='commanded'&&a.opt==='Grovel'&&failed)add.push({...fxBase,id:'f'+rid(),kind:'cond',on:id,k:'prone'})}
+    if(s.n==='Polymorph'&&(failed||(s.saveOnlyFoe&&sideOf(id)===sideOf(a.who)))){const bst=R.BEASTS.find(x=>x.name===a.opt)||R.BEASTS[0];hp.push({id,thp:bst.hp});add.forEach(f=>{if(f.on===id&&f.k==='polymorphed')f.label='Polymorphed: '+bst.name})}
     if(s.markOk&&row.save&&row.save.ok)add.push({...fxBase,id:'f'+rid(),kind:'mark',on:id,k:s.markOk.k,dur:s.markOk.dur,turnOf:a.who});
     if(s.heal&&r.heal!=null&&!marks(id).has('noheal'))hp.push({id,heal:r.heal});
     if(s.thp&&r.thp!=null)hp.push({id,thp:r.thp});
@@ -625,6 +641,10 @@ async function more(k,who){const pc=pcOf(who);const rd=round();const mk=(kk,o={}
     case 'protector':{const t=tokOf(who);const own=pcOf(t.owner);const v=K.rollValues([{t:'d8',n:1}])[0].v+(own?R.abMod(own,'int'):0);const near=Object.keys(K.minis).filter(id=>sideOf(id)==='party'&&gapFt(who,id)<=10);
       return act({who,label:`Protector: ${near.map(nameOf).join(', ')||'nobody'} gain ${v} temp HP`,hp:near.map(id=>({id,thp:v})),anim:[{k:'buff',to:near.map(center),col:'#80c0ff'}]})}
     case 'tokgone':{const t=tokOf(who);actorPick=null;return act({who:t.owner||who,label:`${t.n} is dismissed`,fx:{del:[who]}})}
+    case 'repulse':{act0={type:'repulse',who,title:'Repulsion Shield: pick the attacker',step:'aim',tg:[],col:'#80a0d0',w:{reach:5,name:'Repulsion Shield'}};K.panel();return}
+    case 'infusions':H().toast('Infusions: Repulsion Shield (on her shield). The other three infused items need updating on the sheet.');return;
+    case 'longrest':{const pc2=pcOf(who);const used=pc2.slotUsed||{};const lv=Object.keys(used).filter(l=>+used[l]>0);for(const l of lv)await act({who,slot:{lvl:+l,d:-9},noundo:true});return act({who,label:`${nameOf(who)} finishes a long rest: spell slots back`,noundo:true})}
+    case 'stats':menu='stats';K.panel();return;
     case 'storing':H().toast('The stored spell isn’t on the sheet yet. Add it on the site and it will show here.');return;
     case 'bargain':H().toast('Dark Bargain: DM-granted on D&D Beyond. Its effect isn’t written down on the site yet.');return;
     case 'genius':case 'cutting':case 'deflect':case 'parry':case 'relentless':return act({who,label:`${nameOf(who)} uses ${({genius:'Flash of Genius',cutting:'Cutting Words',deflect:'Deflect Attacks',parry:'Parry',relentless:'Relentless Endurance'})[k]}`,use:k==='relentless'?[]:['reaction']});
@@ -798,6 +818,12 @@ function helpHTML(){return `<div class="tx-actcard tx-help" style="--ac:#2b2418"
 /* ======================= UI hook ======================= */
 function ui(a,b,ev){if(!a.startsWith('x-'))return false;const who=actor();
   switch(a){
+    case 'x-stat':{const f=foeOf(who);if(!f)break;const m=R.monOf(f);const k=b.dataset.k,v=b.dataset.v;const cur=(m[k]||[]).slice();const i=cur.indexOf(v);if(i>=0)cur.splice(i,1);else cur.push(v);
+      sendFoe(who,{[k]:cur});break}
+    case 'x-statsave':{const f=foeOf(who);if(!f)break;const q=x=>+((K.el.querySelector('#tx-st-'+x)||{}).value);const saves={};R.ABIL.forEach(x=>{const v=q('sv-'+x);if(!isNaN(v))saves[x]=v});
+      const patch={ac:q('ac')||f.ac,max:q('max')||f.max,speed:q('speed')||f.speed,saves,scores:R.monOf(f).scores};if(patch.max<f.hp)patch.hp=patch.max;sendFoe(who,patch,'Monster stats saved.');break}
+    case 'x-opp':{const o=opps.splice(+b.dataset.i,1)[0];if(!o)break;const w=weaponList(o.att).filter(x=>x.reach).sort((p,q)=>(q.held-p.held))[0];if(!w)break;actorPick=o.att;startAttack(o.att,w);act0.opp=1;act0.tg=[o.tgt];act0.title='Opportunity attack';goConfirm();break}
+    case 'x-oppno':opps.splice(+b.dataset.i,1);K.panel();break;
     case 'x-help':helpOpen=!helpOpen;K.panel();break;
     case 'x-menu':menu=menu===b.dataset.v?null:b.dataset.v;K.panel();break;
     case 'x-who':break;
@@ -842,10 +868,19 @@ const circle=()=>{try{return party().filter(c=>(c.entries||[]).some(e=>/Twin Kin
 
 /* ======================= sync: new data from the table ======================= */
 let lastRev=null;
+// opportunity attacks: someone you can reach walks out of your reach
+let prevPos={},opps=[];
+function meleeReach(id){const ws=weaponList(id).filter(w=>w.reach);if(!ws.length)return 0;return Math.max(...ws.map(w=>w.reach))}
+function watchOpps(){if(!K.inCombat()){prevPos={};opps=[];return}const C=K.CB();const now=Date.now();opps=opps.filter(o=>now-o.at<45000&&exists(o.att)&&exists(o.tgt));
+  const ids=Object.keys(K.minis);ids.forEach(id=>{const p=posOf(id);if(!p)return;const old=prevPos[id];prevPos[id]={x:p.x,z:p.z};if(!old||(old.x===p.x&&old.z===p.z))return;
+    if(marks(id).has('disengaged'))return;
+    ids.forEach(x=>{if(x===id||sideOf(x)===sideOf(id)||incap(x)||(C.react||{})[x])return;const mine=K.isDM()?isFoe(x):canControl(x);if(!mine)return;const r=meleeReach(x);if(!r)return;
+      if(gapFt(x,id,null,old)<=r&&gapFt(x,id)>r&&!opps.some(o=>o.att===x&&o.tgt===id))opps.push({att:x,tgt:id,at:now})})})}
+function oppsHTML(){if(!opps.length)return '';return opps.map((o,i)=>`<div class="tx-prompt"><span>${esc(nameOf(o.tgt))} moved out of ${esc(nameOf(o.att))}’s reach. Opportunity attack?</span><div class="tt-row"><button class="btn sm primary" data-tt="x-opp" data-i="${i}">Attack</button><button class="btn sm" data-tt="x-oppno" data-i="${i}">Let it go</button></div></div>`).join('')}
 async function sync(wasCur){if(!K.ready)return;
   // party HP and spell slots live on the character sheets
   try{const r=await H().api('/rest/v1/docs?kind=eq.char&select=id,hp:data->hp,slotUsed:data->slotUsed');(r||[]).forEach(x=>{const c=pcOf(x.id);if(c){if(x.hp!=null)c.hp=x.hp;c.slotUsed=x.slotUsed||{}}})}catch(e){}
-  drawFx();
+  drawFx();watchOpps();K.panel();
   const an=B().anim;if(an&&lastAnimN!==null&&an.n!==lastAnimN)playAnims(an.list||[]);lastAnimN=an?an.n:0;
   if(act0&&!exists(act0.who))act0=null;
   // auto-clear: markers that ended at the start of this creature's turn, effects of finished concentration
@@ -856,7 +891,7 @@ async function autoClean(){if(cleaning)return;const P=prompts().filter(p=>p.sile
 function turnBtns(cur){return ''}
 
 function change(e){const t=e.target;if(t.dataset&&t.dataset.tt==='x-who'){actorPick=t.value;menu=null;K.panel();return true}if(t.id==='tx-opt'&&act0){act0.opt=t.value;return true}if(t.id==='tx-dtype'&&act0){act0.dtype=t.value;return true}return false}
-window.TTX={side,over,ui,down,move,up,sync,tick,esc:esc2,turnBtns,change,tools,_dbg:{rollDamage,weaponList,applyDef,saveRoll,spellDice}};
+window.TTX={side,over,ui,down,move,up,sync,tick,esc:esc2,turnBtns,change,tools,_dbg:{rollDamage,weaponList,applyDef,saveRoll,spellDice,get opps(){return opps},get prev(){return prevPos},meleeReach,gapFt}};
 // refresh once the module is in
 if(K.ready){K.poll(true)}
 })();
