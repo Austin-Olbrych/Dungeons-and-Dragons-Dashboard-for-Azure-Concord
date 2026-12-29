@@ -9,7 +9,7 @@ const BID=()=>window.BOARD_DOC;
 const W=32,D=24,SQ=5;
 let T=null,el=null,cv=null,ren=null,scene=null,cam=null,root=null,raf=0,booting=false,ready=false,visible=false,err='';
 let MAP=null,B={pcs:{},foes:{},rev:-1,roof:true},HID={},minis={},sel=null,hov=null,reach=null,mode='move',meas=null,gridOn=true,tv=false;
-let dmOpen=true,overlay=null,pathObj=null,measObj=null,circleObj=null,roofObj=null,waterTex=null,hoverTile=null,tipEl=null,pollT=0,lastRev=-1,busy=false,anims=[],dirty=true;
+let dmOpen=true,mmode='walk',jx2=false,overlay=null,pathObj=null,measObj=null,circleObj=null,roofObj=null,waterTex=null,hoverTile=null,tipEl=null,pollT=0,lastRev=-1,busy=false,anims=[],dirty=true;
 const cam3={tx:W/2,tz:D/2,yaw:-0.35,pitch:0.95,dist:30};
 
 /* ---------------- the map ---------------- */
@@ -111,6 +111,8 @@ const SKIN={human:'#e2b48c',elf:'#f0d2b2',orc:'#7fa36a',tiefling:'#b4545a',drago
 const raceOf=c=>{const r=((c.cls||'').split('·')[0]||'').toLowerCase();return /dragonborn/.test(r)?'dragonborn':/tiefling/.test(r)?'tiefling':/half-orc|orc/.test(r)?'orc':/elf/.test(r)?'elf':/dwarf/.test(r)?'dwarf':/gnome|halfling/.test(r)?'gnome':'human'};
 const classOf=c=>{const m=(c.cls||'').match(/(Barbarian|Bard|Cleric|Druid|Fighter|Monk|Paladin|Ranger|Rogue|Sorcerer|Warlock|Wizard|Artificer)/i);return m?m[1].toLowerCase():'fighter'};
 function speedOf(c){if(c.speed)return +c.speed;const r=raceOf(c),k=classOf(c),lv=+((c.cls||'').match(/(\d+)/)||[0,1])[1];let s=r==='dwarf'||r==='gnome'?25:30;if(k==='monk')s+=lv>=18?30:lv>=14?25:lv>=10?20:lv>=6?15:lv>=2?10:0;return s}
+const flyer=c=>((H().items?H().items(c):c.entries)||[]).some(e=>/winged boots|draconic flight|wings of flying|broom of flying|carpet of flying|\bfly speed\b/i.test((e.name||'')+' '+(e.desc||'')));
+const jumpFt=c=>{const st=+((c.scores||{}).str)||10;return st*(jx2?2:1)};
 function heldNames(c){const its=(H().items?H().items(c):c.entries||[])||[];return its.filter(e=>e&&(e.slot==='weap'||e.slot==='off'||e.slot==='body')).map(e=>(e.slot)+':'+(e.name||'')).join(' | ').toLowerCase()}
 function weaponOf(c){const h=heldNames(c),k=classOf(c);
   if(/weap:[^|]*(great ?axe|berserker axe|axe)/.test(h))return 'axe';if(/weap:[^|]*hammer|maul/.test(h))return 'hammer';if(/weap:[^|]*(sword|blade|scimitar|rapier)/.test(h))return 'sword';
@@ -203,6 +205,19 @@ function reachFrom(id,start,speed,big,isFoe){const occ=occupied(id),best={},len=
       if(best[k]===undefined||nd<best[k]||(nd===best[k]&&nl<len[k]-1e-9)){best[k]=nd;len[k]=nl;prev[k]=key(x,z);q.push([nd,nx,nz,nl])}}}
   Object.keys(best).forEach(k=>{if(occ[k])delete best[k]});
   return {best,prev,speed}}
+// flying: every square costs 5 ft whatever is below; only walls stop you
+function reachFly(id,start,speed,big,isFoe){const occ=occupied(id),best={},prev={},len={},q=[[0,start.x,start.z,0]];best[key(start.x,start.z)]=0;len[key(start.x,start.z)]=0;
+  const passable=(x,z)=>{for(let i=0;i<big;i++)for(let j=0;j<big;j++){const t=MAP.cell(x+i,z+j);if(!t||t==='wall')return false}return true};
+  while(q.length){q.sort((a,b)=>a[0]-b[0]||a[3]-b[3]);const [d,x,z,L]=q.shift();if(d>best[key(x,z)])continue;
+    for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){if(!dx&&!dz)continue;const nx=x+dx,nz=z+dz;if(!passable(nx,nz))continue;if(dx&&dz&&(!passable(x+dx,z)||!passable(x,z+dz)))continue;
+      const nd=d+5;if(nd>speed)continue;const k=key(nx,nz),nl=L+(dx&&dz?Math.SQRT2:1)+.001*Math.hypot(nx-start.x,nz-start.z);if(best[k]===undefined||nd<best[k]||(nd===best[k]&&nl<len[k]-1e-9)){best[k]=nd;len[k]=nl;prev[k]=key(x,z);q.push([nd,nx,nz,nl])}}}
+  Object.keys(best).forEach(k=>{if(occ[k])delete best[k]});return {best,prev,speed,fly:true}}
+// jumping: a straight leap from where you stand, over anything low (bushes, water, boulders, creatures), never through trees or walls
+function reachJump(id,start,speed,big,far){const occ=occupied(id),best={},prev={};best[key(start.x,start.z)]=0;const lim=Math.min(far,speed);
+  for(let z=start.z-12;z<=start.z+12;z++)for(let x=start.x-12;x<=start.x+12;x++){const ft=dist(start,{x,z});if(!ft||ft>lim||!canStand(x,z,big)||occ[key(x,z)])continue;
+    const n=Math.max(Math.abs(x-start.x),Math.abs(z-start.z));let ok=true;for(let i=1;i<n&&ok;i++){const cx=Math.round(start.x+(x-start.x)*i/n),cz=Math.round(start.z+(z-start.z)*i/n),t=MAP.cell(cx,cz);if(t==='tree'||t==='wall')ok=false}
+    if(ok){best[key(x,z)]=ft;prev[key(x,z)]=key(start.x,start.z)}}
+  return {best,prev,speed,jump:true}}
 function pathTo(r,x,z,start){const out=[];let k=key(x,z);if(r.best[k]===undefined)return null;while(k){const [a,b]=k.split(',').map(Number);out.unshift({x:a,z:b});if(k===key(start.x,start.z))break;k=r.prev[k]}return out}
 function circleState(overrideId,overridePos){const party=(H().party()||[]),wear=party.filter(c=>((H().items?H().items(c):c.entries)||[]).some(e=>/gauntlet band/i.test(e.name||'')&&e.active!==false));
   const pos=id=>id===overrideId&&overridePos?overridePos:(B.pcs||{})[id];const placed=wear.filter(c=>pos(c.id));
@@ -233,10 +248,13 @@ function syncMinis(){if(!ready)return;const want={};const party=H().party()||[];
       lab.position.set(0,.1,.62*big);g.add(lab);g.userData.lab=lab;
       if(w.f&&w.f.hidden)g.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.transparent=true;o.material.opacity=.45}});
       g.userData.id=id;g.userData.kind=w.kind;g.userData.big=big;root.add(g);m=minis[id]={g,sig,big,p:{...w.p}}}
-    else if(m.p.x!==w.p.x||m.p.z!==w.p.z){animateTo(m,[{x:m.p.x,z:m.p.z},{x:w.p.x,z:w.p.z}],w.p.face);m.p={...w.p}}});
+    else if(m.p.x!==w.p.x||m.p.z!==w.p.z||!!m.p.fly!==!!w.p.fly){animateTo(m,[{x:m.p.x,z:m.p.z},{x:w.p.x,z:w.p.z}],w.p.face,{fly:!!w.p.fly});m.p={...w.p}}
+    if(!anims.some(a=>a.m===m)){m.g.position.y=w.p.fly?1.1:0;setShadow(m)}});
   drawCircle();dirty=true}
+function setShadow(m){let sh=m.g.userData.shadow;const fly=!!(m.p&&m.p.fly);if(fly&&!sh){sh=new T.Mesh(new T.CircleGeometry(.4*(m.big||1),24),new T.MeshBasicMaterial({color:'#000',transparent:true,opacity:.28,depthWrite:false}));sh.rotation.x=-Math.PI/2;root.add(sh);m.g.userData.shadow=sh}
+  if(sh){sh.visible=fly;sh.position.set(m.g.position.x,.04,m.g.position.z)}}
 const hpWord=f=>{if(!f||f.max==null)return '';if(isDM()&&!tv)return `${f.hp} / ${f.max} HP · AC ${f.ac}`;return f.hp<=0?'Down':f.hp<=f.max/2?'Bloodied':''};
-function animateTo(m,path,face){const big=m.big||1;const pts=path.map(p=>new T.Vector3(p.x+big/2,0,p.z+big/2));anims.push({m,pts,t:0,dur:Math.max(.35,(pts.length-1)*.16),face});dirty=true}
+function animateTo(m,path,face,o={}){const big=m.big||1;const pts=path.map(p=>new T.Vector3(p.x+big/2,0,p.z+big/2));const far=pts.length>1?pts[0].distanceTo(pts[pts.length-1]):0;anims.push({m,pts,t:0,dur:o.jump?Math.max(.5,far*.09):Math.max(.35,(pts.length-1)*.16),face,jump:!!o.jump,far,fly:o.fly!=null?o.fly:!!(m.p&&m.p.fly),from:m.g.position.y});dirty=true}
 
 /* ---------------- overlays ---------------- */
 function clearObj(o){if(o){root.remove(o);o.traverse&&o.traverse(x=>{x.geometry&&x.geometry.dispose()})}return null}
@@ -276,7 +294,7 @@ function placeTags(){if(!cam||!el)return;const Wpx=el.clientWidth,Hpx=el.clientH
     for(const da of [0,.9,-.9,1.6,-1.6,2.4,-2.4,Math.PI]){const a=a0+da,x=Math.sin(a)*r,z=Math.cos(a)*r;lab.position.set(x,.1,z);lab.updateMatrixWorld();v.setFromMatrixPosition(lab.matrixWorld).project(cam);
       const sx=(v.x+1)/2*Wpx,sy=(1-v.y)/2*Hpx,box=[sx-hw,sy-hh,sx+hw,sy+hh];const hit=placed.some(b=>box[0]<b[2]&&box[2]>b[0]&&box[1]<b[3]&&box[3]>b[1]);
       if(!best)best={x,z,box};if(!hit){best={x,z,box};break}}
-    lab.position.set(best.x,.1,best.z);placed.push(best.box)}}
+    lab.position.set(best.x,.1,best.z);placed.push(best.box);if(m.g.userData.shadow)m.g.userData.shadow.position.set(m.g.position.x,.04,m.g.position.z)}}
 
 /* ---------------- camera ---------------- */
 function placeCam(){const r=cam3.dist,p=cam3.pitch,y=cam3.yaw;cam.position.set(cam3.tx+r*Math.cos(p)*Math.sin(y),r*Math.sin(p),cam3.tz+r*Math.cos(p)*Math.cos(y));cam.lookAt(cam3.tx,0,cam3.tz);dirty=true}
@@ -289,14 +307,14 @@ const posOf=id=>(B.pcs||{})[id]||allFoes()[id];
 
 /* ---------------- input ---------------- */
 let drag=null,hold=null,lift=null;
-function onDown(ev){if(ev.button===2||ev.shiftKey||ev.button===1){drag={pan:true,x:ev.clientX,y:ev.clientY,moved:0};}else drag={pan:false,x:ev.clientX,y:ev.clientY,moved:0};cv.setPointerCapture(ev.pointerId);
+function onDown(ev){if(lift&&ev.button===2){cancelLift();return}if(ev.button===2||ev.shiftKey||ev.button===1){drag={pan:true,x:ev.clientX,y:ev.clientY,moved:0};}else drag={pan:false,x:ev.clientX,y:ev.clientY,moved:0};cv.setPointerCapture(ev.pointerId);
   clearTimeout(hold);if(!drag.pan&&mode==='move'){const id=miniAt(ev);if(id&&canMove(id))hold=setTimeout(()=>{if(drag&&drag.moved<=6)pickUp(id,ev)},420)}}
 function pickUp(id,ev){const m=minis[id];if(!m)return;deselect();lift={id,m,ok:null,cell:null};drag=null;m.g.position.y=.55;m.g.scale.setScalar(1.08);cv.style.cursor='grabbing';
   const big=m.big||1;const ring=new T.Mesh(new T.PlaneGeometry(.96*big,.96*big),new T.MeshBasicMaterial({color:'#4aa3ff',transparent:true,opacity:.45,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.05;lift.mark=ring;root.add(ring);
-  if(tipEl){tipEl.innerHTML='<b>Picked up</b><span>Set it down on any open square. Outside combat this doesn’t use any movement.</span>';tipEl.hidden=false}moveLift(ev);dirty=true}
+  if(tipEl){tipEl.innerHTML='<b>Picked up</b><span>Let go on any open square. Outside combat this doesn’t use any movement. Right-click to put it back.</span>';tipEl.hidden=false}moveLift(ev);dirty=true}
 function moveLift(ev){const c=cellAt(ev);if(!c||!lift)return;const big=lift.m.big||1,occ=occupied(lift.id);let ok=canStand(c.x,c.z,big);for(let i=0;i<big&&ok;i++)for(let j=0;j<big;j++)if(occ[key(c.x+i,c.z+j)])ok=false;
   lift.cell=c;lift.ok=ok;lift.m.g.position.set(c.x+big/2,.55,c.z+big/2);lift.mark.position.set(c.x+big/2,.05,c.z+big/2);lift.mark.material.color.set(ok?'#4aa3ff':'#e0463c');dirty=true}
-function dropLift(){const L=lift;lift=null;cv.style.cursor='';if(tipEl)tipEl.hidden=true;if(!L)return;root.remove(L.mark);L.m.g.scale.setScalar(1);const big=L.m.big||1;
+function dropLift(){const L=lift;lift=null;cv.style.cursor='';if(tipEl)tipEl.hidden=true;if(!L)return;root.remove(L.mark);L.m.g.scale.setScalar(1);const big=L.m.big||1;L.m.p={...L.m.p,fly:false};
   if(!L.ok||!L.cell){L.m.g.position.set(L.m.p.x+big/2,0,L.m.p.z+big/2);H().toast('Can’t set it down there.',true);dirty=true;return}
   L.m.g.position.y=0;const p={x:L.cell.x,z:L.cell.z,face:L.m.g.rotation.y};L.m.p={...L.m.p,...p};
   const local=(B.pcs||{})[L.id]?B.pcs:(B.foes||{})[L.id]?B.foes:HID.foes;if(local&&local[L.id])local[L.id]={...local[L.id],...p};drawCircle();dirty=true;pMove(L.id,p)}
@@ -307,7 +325,9 @@ function onMove(ev){if(lift){moveLift(ev);return}if(drag){const dx=ev.clientX-dr
   if(mode==='measure'&&meas&&meas.a&&!meas.b)showMeasure(meas.a,c);
   if(mode==='move'&&reach){const r=showPath(c);preview(r?c:null)}
   hoverInfo(c,ev)}
-function onUp(ev){clearTimeout(hold);if(lift){dropLift();return}const d=drag;drag=null;if(!d||d.moved>6)return;click(ev)}
+function onUp(ev){clearTimeout(hold);if(lift){if(ev.button!==2)dropLift();return}const d=drag;drag=null;if(!d||d.moved>6)return;
+  if(ev.button===2){if(mode==='measure'){meas=null;measObj=clearObj(measObj)}else deselect();return}click(ev)}
+function cancelLift(){const L=lift;lift=null;cv.style.cursor='';if(tipEl)tipEl.hidden=true;if(!L)return;root.remove(L.mark);L.m.g.scale.setScalar(1);const big=L.m.big||1;L.m.g.position.set(L.m.p.x+big/2,L.m.p.fly?1.1:0,L.m.p.z+big/2);dirty=true}
 function onWheel(ev){ev.preventDefault();const k=ev.deltaY>0?1.1:.9,nd=Math.max(7,Math.min(48,cam3.dist*k));
   const rc=ray();rc.setFromCamera(ndc(ev),cam);const v=new T.Vector3();if(rc.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),v)){const f=1-nd/cam3.dist;cam3.tx=Math.max(0,Math.min(W,cam3.tx+(v.x-cam3.tx)*f));cam3.tz=Math.max(0,Math.min(D,cam3.tz+(v.z-cam3.tz)*f))}
   cam3.dist=nd;placeCam()}
@@ -316,14 +336,17 @@ function click(ev){const c=cellAt(ev),id=miniAt(ev);
   if(mode==='measure'){if(!c)return;if(!meas||meas.b)meas={a:c};else{meas.b=c;showMeasure(meas.a,meas.b)}return}
   if(id&&id!==sel&&(canMove(id)||!sel)){select(id);return}
   if(sel&&c&&reach){const k=key(c.x,c.z);if(reach.best[k]!==undefined&&reach.best[k]>0){const pts=pathTo(reach,c.x,c.z,posOf(sel));const last=pts[pts.length-2]||pts[0],face=Math.atan2(c.x-last.x,c.z-last.z);
-      const m=minis[sel];animateTo(m,pts,face);m.p={...m.p,x:c.x,z:c.z};
-      const local=(B.pcs||{})[sel]?B.pcs:(B.foes||{})[sel]?B.foes:HID.foes;if(local&&local[sel])local[sel]={...local[sel],x:c.x,z:c.z,face};
-      const id2=sel;deselect();pMove(id2,{x:c.x,z:c.z,face});return}
+      const m=minis[sel],fly=!!reach.fly;animateTo(m,reach.jump?[pts[0],pts[pts.length-1]]:pts,face,{jump:!!reach.jump,fly});m.p={...m.p,x:c.x,z:c.z,fly};
+      const local=(B.pcs||{})[sel]?B.pcs:(B.foes||{})[sel]?B.foes:HID.foes;if(local&&local[sel])local[sel]={...local[sel],x:c.x,z:c.z,face,fly};
+      const id2=sel;deselect();pMove(id2,{x:c.x,z:c.z,face,fly});return}
     if(c&&reach.best[key(c.x,c.z)]===undefined){const t=MAP.cell(c.x,c.z);H().toast(TER[t]&&TER[t].block?`${TER[t].n}: you can’t stand there.`:'Too far for one move.',true)}}
   if(id&&!canMove(id)){select(id,true);return}
   if(!id)deselect()}
-function select(id,look){sel=id;const m=minis[id],p=posOf(id);reach=null;
-  if(!look&&canMove(id)&&p){const isFoe=m.g.userData.kind==='foe',c=(H().party()||[]).find(x=>x.id===id);const spd=isFoe?(allFoes()[id].speed||30):speedOf(c||{});reach=reachFrom(id,p,spd,m.big||1,isFoe)}
+function select(id,look){if(id!==sel){mmode=((B.pcs||{})[id]||allFoes()[id]||{}).fly?'fly':'walk';jx2=false}sel=id;const m=minis[id],p=posOf(id);reach=null;
+  if(!look&&canMove(id)&&p){const isFoe=m.g.userData.kind==='foe',c=(H().party()||[]).find(x=>x.id===id);const spd=isFoe?(allFoes()[id].speed||30):speedOf(c||{});
+    if(mmode==='fly'&&(isDM()||(c&&flyer(c))))reach=reachFly(id,p,spd,m.big||1,isFoe);
+    else if(mmode==='jump'&&c)reach=reachJump(id,p,spd,m.big||1,jumpFt(c));
+    else reach=reachFrom(id,p,spd,m.big||1,isFoe)}
   showReach();drawCircle();panel()}
 function deselect(){sel=null;reach=null;overlay=clearObj(overlay);pathObj=clearObj(pathObj);drawCircle();panel()}
 function preview(cell){const box=el&&el.querySelector('.tt-sel .tt-prev');if(!box)return;if(!cell||!sel||!(B.pcs||{})[sel]){box.innerHTML='';return}
@@ -342,7 +365,9 @@ function panel(){if(!el)return;const P=el.querySelector('.tt-ui');if(!P)return;c
     :`<div class="tt-circ"><b>The Circle is broken</b><span>${st.missing.length?`Not on the table: ${esc(st.missing.map(c=>name(c.id)).join(', '))}.`:''} ${st.far.length?esc(st.far.slice(0,3).map(([a,b,d])=>`${name(a.id)} is ${d} ft from ${name(b.id)}`).join('; '))+(st.far.length>3?'…':'')+'.':''} Everyone within 60 ft of each other restores it.</span></div>`;
   let selBox='';if(sel){const p=posOf(sel),c=party.find(x=>x.id===sel),fo=f[sel];const t=p?MAP.cell(p.x,p.z):null;
     selBox=`<div class="tt-sel"><b>${esc(name(sel))}</b>${c?`<span>${esc(c.cls||'')}</span><span>Speed ${speedOf(c)} ft${reach?' · blue squares you can reach, yellow cost double':''}</span>`:''}${fo?`<span>${esc(hpWord(fo)||'')}</span>`:''}${t?`<span class="sub">Standing on: ${esc(TER[t].n)}</span>`:''}
-      ${reach?'<span class="sub">Click a square to move. Esc to cancel.</span>':''}<div class="tt-prev"></div>
+      ${reach&&c?`<div class="tt-row tt-mm"><button class="btn sm${mmode==='walk'?' on':''}" data-tt="mm" data-v="walk">Walk</button><button class="btn sm${mmode==='jump'?' on':''}" data-tt="mm" data-v="jump" title="Long jump: up to your Strength score in feet with a 10 ft run-up, half that standing">Jump</button>${flyer(c)||isDM()?`<button class="btn sm${mmode==='fly'?' on':''}" data-tt="mm" data-v="fly">Fly</button>`:''}${mmode==='jump'&&classOf(c)==='monk'?`<button class="btn sm${jx2?' on':''}" data-tt="jx2" title="Step of the Wind doubles your jump distance">Step of the Wind ×2</button>`:''}</div>
+        <span class="sub">${mmode==='jump'?`Long jump up to ${jumpFt(c)} ft with a 10 ft run-up (standing, half). Clears bushes, water, boulders and creatures, not trees or walls. Every foot jumped is a foot of movement.`:mmode==='fly'?'Flying: 5 ft a square over anything but walls. You stay in the air until you walk again.':''}</span>`:''}
+      ${reach?'<span class="sub">Left-click a square to move. Right-click or Esc to cancel.</span>':''}<div class="tt-prev"></div>
       ${isDM()&&fo&&!tv?`<div class="tt-row">${fo.hidden?`<button class="btn sm primary" data-tt="reveal" data-id="${esc(sel)}">Reveal</button>`:`<button class="btn sm" data-tt="hide" data-id="${esc(sel)}">Hide</button>`}<button class="btn sm" data-tt="hp" data-d="-5" data-id="${esc(sel)}">−5 HP</button><button class="btn sm" data-tt="hp" data-d="-1" data-id="${esc(sel)}">−1</button><button class="btn sm" data-tt="hp" data-d="1" data-id="${esc(sel)}">+1</button><button class="btn sm" data-tt="del" data-id="${esc(sel)}">Remove</button></div>`:''}</div>`}
   P.innerHTML=`<div class="tt-top"><div class="tt-title"><b>${esc(MAP.name)}</b><span>${esc(MAP.sub)}</span></div>
     <div class="tt-tools"><button class="btn sm${mode==='measure'?' on':''}" data-tt="measure" title="Click two squares">Measure</button><button class="btn sm${gridOn?' on':''}" data-tt="grid">Grid</button><button class="btn sm" data-tt="top">Top view</button><button class="btn sm" data-tt="reset">Reset view</button>${me&&(B.pcs||{})[me]?'<button class="btn sm" data-tt="me">Find me</button>':''}<button class="btn sm${tv?' on':''}" data-tt="tv" title="Full screen with nothing hidden on show">TV view</button></div></div>
@@ -360,6 +385,8 @@ function panel(){if(!el)return;const P=el.querySelector('.tt-ui');if(!P)return;c
 function freeNear(sx,sz){const occ=occupied();for(let r=0;r<8;r++)for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){const x=sx+dx,z=sz+dz;if(canStand(x,z,1)&&!occ[key(x,z)])return {x,z}}return {x:sx,z:sz}}
 function onUI(ev){const b=ev.target.closest('[data-tt]');if(!b)return;const a=b.dataset.tt,id=b.dataset.id;
   if(a==='measure'){mode=mode==='measure'?'move':'measure';meas=null;measObj=clearObj(measObj);if(mode==='measure')deselect();panel()}
+  else if(a==='mm'){mmode=b.dataset.v;if(sel)select(sel)}
+  else if(a==='jx2'){jx2=!jx2;if(sel)select(sel)}
   else if(a==='grid'){gridOn=!gridOn;const g=root.getObjectByName('grid');if(g)g.visible=gridOn;dirty=true;panel()}
   else if(a==='top'){cam3.pitch=1.45;cam3.yaw=0;placeCam()}
   else if(a==='reset'){Object.assign(cam3,{tx:W/2,tz:D/2,yaw:-.35,pitch:.95,dist:30});placeCam()}
@@ -379,7 +406,8 @@ let clearArm=0;function confirmClear(){if(Date.now()-clearArm<4000)return true;c
 let lastT=0;function loop(t){raf=requestAnimationFrame(loop);if(!visible)return;const dt=Math.min(.05,(t-lastT)/1000||0);lastT=t;
   if(waterTex){waterTex.offset.y-=dt*.08;dirty=true}
   for(let i=anims.length-1;i>=0;i--){const a=anims[i];a.t+=dt;const k=Math.min(1,a.t/a.dur),n=a.pts.length-1,f=k*n,s=Math.min(n-1,Math.floor(f)),u=f-s;const p=a.pts[s].clone().lerp(a.pts[s+1],u);
-    a.m.g.position.set(p.x,Math.abs(Math.sin(u*Math.PI))*.18,p.z);const d=a.pts[s+1].clone().sub(a.pts[s]);if(d.lengthSq()>0)a.m.g.rotation.y=Math.atan2(d.x,d.z);if(k>=1){a.m.g.position.y=0;if(a.face!=null)a.m.g.rotation.y=a.face;anims.splice(i,1);drawCircle()}dirty=true}
+    const flyY=a.fly?1.1:0,baseY=a.from+(flyY-a.from)*Math.min(1,k*1.5);
+    a.m.g.position.set(p.x,a.jump?Math.sin(k*Math.PI)*Math.min(2.2,.4+a.far*.22):baseY+(a.fly?Math.sin(t/300)*.05:Math.abs(Math.sin(u*Math.PI))*.18),p.z);const d=a.pts[s+1].clone().sub(a.pts[s]);if(d.lengthSq()>0)a.m.g.rotation.y=Math.atan2(d.x,d.z);if(k>=1){a.m.g.position.y=a.fly?1.1:0;setShadow(a.m);if(a.face!=null)a.m.g.rotation.y=a.face;anims.splice(i,1);drawCircle()}dirty=true}
   if(sel&&overlay){const r=overlay.getObjectByName('selring');if(r){r.material.opacity=.6+.35*Math.sin(t/220);dirty=true}}
   if(roofObj)roofObj.visible=B.roof!==false;
   if(dirty){placeTags();ren.render(scene,cam);dirty=false}}
