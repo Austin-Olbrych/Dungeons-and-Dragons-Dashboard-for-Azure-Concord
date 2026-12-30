@@ -721,6 +721,7 @@ async function applyAttack(){const a=act0,r=a.res,t=a.tg[0],w=a.w,pc=pcOf(a.who)
   // Sentinel: someone within 5 ft of a sentinel attacks a different target
   if(isFoe(a.who))party().forEach(c=>{if(c.id!==t&&(B().pcs||{})[c.id]&&R.has(c,/^Sentinel/i)&&gapFt(c.id,a.who)<=5&&!incap(c.id))add.push({id:'h'+rid(),kind:'hit',sentinel:c.id,on:c.id,src:a.who,dmg:0,types:[],r0:round(),label:w.name})});
   {const hpc=pcOf(t);if(hpc&&(hpc.entries||[]).some(e=>e.active!==false&&(e.fx||[]).some(x=>x.t==='atkdis'))&&!Object.values(fxAll()).some(f=>f.kind==='seen'&&f.on===t&&f.src===a.who))add.push({id:'s'+rid(),kind:'seen',on:t,src:a.who})}
+  {const fo=foeOf(t);if(fo&&R.monOf(fo).regen&&r.hit&&r.dmg&&(r.dmg.parts||[]).some(p=>/acid|fire/.test(p.t)&&p.v>0))add.push({id:'nr'+rid(),kind:'seen',k:'noregen',on:t,src:a.who})}
   if(w.mon&&w.mon.rech&&!a.spentDone){add.push(...spendFx(a.who,w.mon));a.spentDone=1}if(a.extraFx){add.push(...a.extraFx);a.extraFx=null}
   const ok=await act({who:a.who,atk:1,label:txt,hp,fx:{add:add.concat(concChecks(hp)),del},pos,use,roll:dmgRoll(r,t,w,a),anim:[{k:kind,from:center(a.who),to:[center(t)],col:a.col||'#d8d8d8',hit:r.hit,n:hp[0]?hp[0].dmg:0,crit:r.crit}]});
   nextStrike(a,ok)}
@@ -816,6 +817,7 @@ async function applySpell(){const a=act0,s=a.sp,r=a.res,pc=pcOf(a.who);const L=a
     add.push(tk)}
   if(s.tp&&a.dest){const tk=tokOf(a.who);if(tk)add.push({...tk,id:a.who,x:a.dest.x,z:a.dest.z});else pos.push({id:a.who,x:a.dest.x,z:a.dest.z,face:(posOf(a.who)||{}).face||0})}
   if(s.n==='Fly')add.filter(f=>f.k==='flying').forEach(f=>f.v=60);
+  r.rows.forEach(x=>{const fo=foeOf(x.id);if(fo&&R.monOf(fo).regen&&x.dmg&&(x.dmg.parts||[]).some(p=>/acid|fire/.test(p.t)&&p.v>0))add.push({id:'nr'+rid(),kind:'seen',k:'noregen',on:x.id,src:a.who})});
   const lab=`${nameOf(a.who)} casts ${s.n}${L>s.l&&s.l?` (level ${L})`:''}${r.rows.length?` on ${[...new Set(r.rows.map(x=>nameOf(x.id)))].join(', ')}`:''}${hp.some(h=>h.dmg)?': '+hp.filter(h=>h.dmg).map(h=>`${nameOf(h.id)} ${h.dmg}`).join(', '):''}${r.heal!=null?`: heals ${r.heal}`:''}${words.length?' · '+words.join(', '):''}`;
   // dying creatures disintegrate
   const anim=[{k:s.anim||'bolt',from:center(a.who),to:r.rows.map(x=>center(x.id)).filter(Boolean),col:s.col,area:a.area||null,hits:r.rows.map(x=>x.atk==null?true:x.hit)}];
@@ -1230,8 +1232,8 @@ function monSpells(id){const f=foeOf(id);if(!f)return [];const sp=R.monOf(f).spe
 // start of a monster's own turn: legendary actions come back, recharges roll, regeneration
 async function monTurnStart(id){const f=foeOf(id);if(!f||!K.isDM()||K.tv)return;const m=R.monOf(f);const del=[],lab=[],hp=[];
   Object.entries(fxAll()).forEach(([k,x])=>{if(x.on!==id)return;if(x.kind==='la')del.push(k);if(x.kind==='spent'&&/^\d$/.test(x.rech||'')){const v=K.rollValues([{t:'d6',n:1}])[0].v;if(v>=+x.rech){del.push(k);lab.push(`${x.n} recharges (rolled ${v})`)}else lab.push(`${x.n} doesn’t recharge (rolled ${v})`)}});
-  const h=hpOf(id);if(m.regen&&h&&h.hp>0&&h.hp<h.max&&!Object.values(fxAll()).some(x=>x.kind==='mark'&&x.k==='noregen'&&x.on===id)){hp.push({id,heal:m.regen});lab.push(`regains ${m.regen} HP (Regeneration)`)}
-  Object.entries(fxAll()).forEach(([k,x])=>{if(x.kind==='mark'&&x.k==='noregen'&&x.on===id)del.push(k)});
+  const h=hpOf(id);if(m.regen&&h&&h.hp>0&&h.hp<h.max&&!Object.values(fxAll()).some(x=>x.k==='noregen'&&x.on===id)){hp.push({id,heal:m.regen});lab.push(`regains ${m.regen} HP (Regeneration)`)}
+  Object.entries(fxAll()).forEach(([k,x])=>{if(x.k==='noregen'&&x.on===id){del.push(k);if(m.regen)lab.push('no Regeneration this turn (acid or fire)')}});
   if(del.length||hp.length||lab.length)await act({who:id,label:lab.length?`${nameOf(id)}: ${lab.join('; ')}`:'',fx:{del},hp,noundo:!hp.length})}
 
 const SKILLS={acrobatics:'dex','animal-handling':'wis',arcana:'int',athletics:'str',deception:'cha',history:'int',insight:'wis',intimidation:'cha',investigation:'int',medicine:'wis',nature:'int',perception:'wis',performance:'cha',persuasion:'cha',religion:'int','sleight-of-hand':'dex',stealth:'dex',survival:'wis'};
@@ -1527,7 +1529,7 @@ function mbForm(){const m=mbEdit;const inp=(k,v,cls='tx-num',ph='')=>`<input cla
     ${(m.legActs||[]).map((x,i)=>`<div class="tt-row tx-matk"><input class="tx-mid" data-mbla="${i}:n" value="${esc(x.n||'')}" placeholder="Name"><label class="tt-in">Cost <input class="tx-num" data-mbla="${i}:cost" value="${esc(x.cost||1)}"></label><select data-mbla="${i}:use"><option value="">Just a note</option>${m.atks.map(y=>`<option${x.use===y.n?' selected':''}>${esc(y.n)}</option>`).join('')}${((m.spells||{}).list||[]).map(y=>`<option${x.use===y.n?' selected':''}>${esc(y.n)}</option>`).join('')}</select><input class="tx-wide" data-mbla="${i}:text" value="${esc(x.text||'')}" placeholder="What it does"><button class="btn sm" data-tt="x-mbladel" data-i="${i}">×</button></div>`).join('')}
     <div class="tt-row" style="justify-content:space-between"><b class="tx-mh">Spellcasting</b><span><label class="tt-in">DC <input class="tx-num" data-mbsp="dc" value="${esc((m.spells||{}).dc||'')}"></label> <label class="tt-in">To hit <input class="tx-num" data-mbsp="hit" value="${esc((m.spells||{}).hit??'')}"></label></span></div>
     <textarea data-mbsp="txt" rows="2" placeholder="At will: Mage Hand, Minor Illusion&#10;1/day each: Fireball, Hold Person">${esc((m.spells||{}).txt||'')}</textarea>
-    <div class="tt-row"><label class="tt-in">Regeneration: HP at the start of its turn ${inp('regen',m.regen||'')}</label><span class="sub">Stops for a turn if you mark it in the notes (acid or fire); the DM can skip it.</span></div>
+    <div class="tt-row"><label class="tt-in">Regeneration: HP at the start of its turn ${inp('regen',m.regen||'')}</label><span class="sub">Acid or fire damage turns it off for its next turn (change the notes if yours stops on something else).</span></div>
     <div class="tt-row"><button class="btn sm primary" data-tt="x-mbsave">Save</button><button class="btn sm" data-tt="x-mbback">Back</button></div></div>`}
 // pull the form into the monster being edited
 const spellList=txt=>{const out=[];String(txt||'').replace(/\r/g,'').split(/\n|(?=(?:At will|\d\/day)[^:]*:)/i).forEach(line=>{const mm=line.match(/^\s*(At will|(\d)\/day)[^:]*:\s*(.+)$/i);if(!mm)return;const per=mm[2]?'d'+mm[2]:'';mm[3].split(',').map(x=>x.replace(/\(.*?\)|\*/g,'').replace(/\.$/,'').trim()).filter(Boolean).forEach(n=>{const r=R.spellBy(n)||R.SPELLS.find(y=>y.n.toLowerCase()===n.toLowerCase());out.push({n:r?r.n:n.replace(/\b\w/g,c=>c.toUpperCase()),per})})});return out};
@@ -1544,7 +1546,7 @@ function mbToFoe(m){const atks=(m.atks||[]).map(x=>{const o={n:x.n||'Attack',dmg
     if(x.rech)o.rech=String(x.rech);
     if(x.kind==='save'){o.save=x.save||'dex';o.dc=+x.dc||12;if(x.area){const sz=+x.asize||15;o.area={t:x.area,s:x.area==='sphere'?Math.max(5,sz):sz}}else if(x.range)o.range=+String(x.range).split('/')[0]||60}
     else{o.hit=+x.hit||0;if(x.kind==='ranged'){const rr=String(x.range||'80/320').split('/').map(Number);o.range=[rr[0]||30,rr[1]||rr[0]||30]}else o.reach=+x.reach||5}return o});
-  return {kind:m.look,size:m.size,col:m.col,ac:+m.ac||10,max:+m.hp||1,speed:+m.speed||30,fly:+m.fly||0,cr:m.cr,scores:m.scores,saves:Object.fromEntries(R.ABIL.map(a=>[a,m.saves[a]!=null&&m.saves[a]!==''?+m.saves[a]:modOf(m.scores[a])])),res:m.res||[],imm:m.imm||[],vul:m.vul||[],cimm:m.cimm||[],notes:m.traits||'',atks,leg:+m.leg||0,legActs:(m.legActs||[]).filter(x=>x.n),lres:+m.lres||0,reacts:(m.reacts||[]).filter(x=>x.n),spells:m.spells&&m.spells.list&&m.spells.list.length?{dc:+m.spells.dc||'',hit:m.spells.hit,list:m.spells.list}:null,regen:+m.regen||0}}
+  return {kind:m.look,size:m.size,col:m.col,ac:+m.ac||10,max:+m.hp||1,speed:+m.speed||30,fly:+m.fly||0,cr:m.cr,scores:m.scores,saves:Object.fromEntries(R.ABIL.map(a=>[a,m.saves[a]!=null&&m.saves[a]!==''?+m.saves[a]:modOf(m.scores[a])])),res:m.res||[],imm:m.imm||[],vul:m.vul||[],cimm:m.cimm||[],notes:m.traits||'',atks,dv:+m.dv||0,senses:m.senses||'',leg:+m.leg||0,legActs:(m.legActs||[]).filter(x=>x.n),lres:+m.lres||0,reacts:(m.reacts||[]).filter(x=>x.n),spells:m.spells&&m.spells.list&&m.spells.list.length?{dc:+m.spells.dc||'',hit:m.spells.hit,list:m.spells.list}:null,regen:+m.regen||0}}
 function freeCell(n){const occ=K.occupied();const out=[];for(let r=0;r<14&&out.length<n;r++)for(let dz=-r;dz<=r&&out.length<n;dz++)for(let dx=-r;dx<=r&&out.length<n;dx++){const x=16+dx,z=12+dz;if(K.canStand(x,z,1)&&!occ[K.key(x,z)]&&!out.some(p=>Math.abs(p.x-x)<2&&Math.abs(p.z-z)<2))out.push({x,z})}return out}
 let lootAdd={};
 async function mbAdd(id){const m=mbLib.find(x=>x.id===id);if(!m)return;const n=Math.max(1,Math.min(12,+(mbCount[id]||1)));const spots=freeCell(n);const have=Object.values(K.allFoes()).filter(f=>(f.name||'').startsWith(m.name)).length;const st=mbToFoe(m);
@@ -1601,6 +1603,7 @@ function mbParse(txt){const t=String(txt||'').replace(/\r/g,'').replace(/[−–
   const sc=all.match(/Spellcasting[^.]*\.([^]*?)(?=Actions|Bonus Actions|Reactions|Legendary|$)/i);if(sc||/At will:/i.test(all)){const blk=(sc?sc[0]:all);const dc=blk.match(/spell save DC\s*(\d+)/i),hit=blk.match(/([+-]\d+)\s*to hit with spell attacks/i);
     const txt=(blk.match(/(?:At will|\d\/day)[^:]*:[^]*?(?=(?:\s[A-Z][a-z]+(?: [A-Z][a-z]+)*\.\s)|$)/gi)||[]).join('\n');m.spells={dc:dc?+dc[1]:'',hit:hit?+hit[1]:'',txt,list:spellList(txt.replace(/\n/g,'\n'))}}
   const rg=all.match(/regains\s*(\d+)\s*Hit Points at the start of (?:its|each of its) turns?/i);if(rg)m.regen=+rg[1];
+  {const se=all.match(/Senses\s*([^]*?)(?=Languages|Challenge|\bCR\b|Proficiency|Traits|Actions|$)/i);if(se){m.senses=se[1].replace(/Passive Perception\s*\d+/i,'').replace(/[;,\s]+$/,'').trim();const dv=m.senses.match(/Darkvision\s*(\d+)/i);if(dv)m.dv=+dv[1]}}
   m.traits=tr.join(' ');return m}
 
 /* ======================= who's live ======================= */
