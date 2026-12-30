@@ -110,7 +110,7 @@ const SPELLS=[
   S('Magic Missile',{l:1,r:120,tg:{n:3,up:1,side:'foe',rep:1},auto:1,dmg:[['1d4+1','force']],per:1,anim:'missile',col:'#b07aff',note:'Each dart hits automatically.'}),
   S('Sanctuary',{l:1,t:'BA',r:30,tg:{n:1,side:'ally'},mark:{k:'sanctuary',dur:10},anim:'buff',col:'#f0e6a0'}),
   // 2nd
-  S('Alter Self',{l:2,r:0,c:1,tg:{n:1,side:'self'},mark:{k:'altered',dur:600},anim:'buff',col:'#80b0a0',util:1}),
+  S('Alter Self',{l:2,r:0,c:1,tg:{n:1,side:'self'},opts:['Natural Weapons','Aquatic Adaptation','Change Appearance'],mark:{k:'altered',dur:600},anim:'buff',col:'#80b0a0',note:'Natural Weapons: Unarmed Strikes deal 1d6 (magical), +1 to hit and damage. Aquatic Adaptation: gills and a swim speed. Change Appearance: look like someone else.'}),
   S('Barkskin',{l:2,t:'BA',r:5,tg:{n:1,side:'ally'},mark:{k:'barkskin',dur:600},anim:'buff',col:'#7a5a2a'}),
   S('Dragon\'s Breath',{l:2,t:'BA',r:5,c:1,tg:{n:1,side:'ally'},mark:{k:'dragonbreath',dur:10},types:['acid','cold','fire','lightning','poison'],anim:'buff',col:'#ff9a3a',note:'The touched creature can use an action to exhale a 15-ft cone: DEX save, 3d6 (+1d6 per slot above 2nd).'}),
   S('Enlarge/Reduce',{l:2,r:30,c:1,save:'con',saveOnlyFoe:1,tg:{n:1,side:'any'},opts:['Enlarge','Reduce'],mark:{k:'enlarged',dur:10,fail:1},anim:'buff',col:'#d0a060'}),
