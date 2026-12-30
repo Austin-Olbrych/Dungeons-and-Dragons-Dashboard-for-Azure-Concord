@@ -474,7 +474,7 @@ function panel(){if(!el)return;const P=el.querySelector('.tt-ui');if(!P)return;i
   else if(inCombat()&&mine&&(B.pcs||{})[mine]&&cur!==mine&&!tv){const react=(C.react||{})[mine];turnBar=`<div class="tt-turn small"><span>${esc(nameOf(cur))} is up.</span><button class="tt-pip${react?' used':''}" data-tt="use" data-v="reaction" data-on="${!react}">Reaction</button></div>`}
   // the DM's combat card
   const foesOut=Object.entries(B.foes||{}).filter(([id])=>!(C&&(C.order||[]).some(o=>o.id===id)));
-  const dmC=isDM()&&!tv?`<div class="tt-dmc"><b>Combat</b>${!C?`<span class="sub">Calls everyone on the table for initiative. Hidden monsters join when you reveal them.</span><button class="btn primary" data-tt="cstart">Start combat</button>`
+  const dmC=isDM()&&!tv?`<div class="tt-dmc"><b>Combat</b>${!C?`<span class="sub">Calls everyone on the table for initiative. Hidden monsters join when you reveal them.</span><button class="btn primary" data-tt="cstart">Start combat</button><div class="tt-row"><button class="btn sm${window.TTX&&TTX.restOn&&TTX.restOn()?' on':''}" data-tt="rest" data-v="short" title="Everyone can spend hit dice; short-rest uses come back">${window.TTX&&TTX.restOn&&TTX.restOn()?'End short rest':'Short rest'}</button><button class="btn sm" data-tt="rest" data-v="long" title="Full HP, slots, uses; half hit dice back; one Exhaustion level off">Long rest</button></div>`
       :`${foesOut.length?`<button class="btn sm" data-tt="foeinit">Roll for ${foesOut.length} monster${foesOut.length>1?'s':''}</button>`:''}
        ${C.phase==='init'?`<div class="tt-surp"><span class="sub">Surprised (Disadvantage on initiative):</span>${party.filter(c=>(B.pcs||{})[c.id]).map(c=>[c.id,name(c.id)]).concat(Object.entries(B.foes||{}).filter(([,x])=>!x.hidden).map(([id,x])=>[id,x.name])).map(([id,n])=>`<button class="tt-chipb${window.TTX&&TTX.surprised&&TTX.surprised(id)?' on':''}" data-tt="surp" data-id="${esc(id)}">${esc(n)}</button>`).join('')}</div>`:''}
        ${C.phase==='init'?party.filter(c=>(B.pcs||{})[c.id]&&!(C.order||[]).some(o=>o.id===c.id)).map(c=>`<div class="tt-row tt-dminit"><span>${esc(name(c.id))}</span><input type="number" id="tt-di-${esc(c.id)}" placeholder="total"><button class="btn sm" data-tt="dminit" data-id="${esc(c.id)}">Set</button></div>`).join(''):''}
@@ -567,6 +567,7 @@ function onUI(ev){const b=ev.target.closest('[data-tt]');if(!b)return;const a=b.
     r.dice.forEach((d,i)=>{d.mod=+out[i][1].init||0;if(sur[i])d.v=Math.min(d.v,second[i].v)});const list=out.map(([fid,x],i)=>({id:fid,kind:'foe',total:r.dice[i].v+(+x.init||0),dex:+x.init||0}));r.total=list.reduce((s,x)=>s+x.total,0);
     setTimeout(()=>dm('inits',{list,roll:r}),300)}
   else if(a==='initdel')dm('init_del',{id});
+  else if(a==='rest'){if(window.TTX&&TTX.rest)TTX.rest(b.dataset.v)}
   else if(a==='surp'){if(window.TTX&&TTX.toggleSurp)TTX.toggleSurp(b.dataset.id)}
   else if(a==='cstart')dm('combat_start',{},'Initiative called');else if(a==='cbegin')dm('combat_begin',{},'The fight begins');else if(a==='cnext')dm('next');
   else if(a==='cend'){if(Date.now()-clearArm<4000){dm('combat_end',{},'Combat over');clearArm=0}else{clearArm=Date.now();H().toast('Click End combat again to finish the fight.')}}

@@ -330,6 +330,9 @@ function prompts(){const out=[];const cur=K.curId(),rd=round();
   party().forEach(g=>{if(!canControl(g.id)||!(B().pcs||{})[g.id]||incap(g.id)||((K.CB()||{}).react||{})[g.id])return;if(!(g.entries||[]).some(e=>/Second Steel/i.test(e.name)&&e.active!==false))return;if(usesLeft(g,/Second Steel/i)===0)return;
     party().forEach(c=>{const h=hpOf(c.id);if(c.id===g.id||!h||h.hp>0||!(B().pcs||{})[c.id]||gapFt(g.id,c.id)>30)return;const k='ss-'+g.id+c.id+round();if(secondSkip.has(k)||Object.values(fxAll()).some(f=>f.kind==='seen'&&f.k==='second'&&f.on===g.id&&f.src===c.id))return;
       out.push({k,type:'second',on:g.id,f:{ally:c.id},text:`${nameOf(c.id)} is down. ${nameOf(g.id)}: Second Steel, move toward them and make one attack?`})})});
+  // short rest: spend hit dice
+  if(restOn())party().forEach(c=>{if(!canControl(c.id)||(restOn().done||[]).includes(c.id))return;if(!(B().pcs||{})[c.id]&&Object.keys(B().pcs||{}).length)return;const h=hdOf(c);
+    out.push({k:'rest-'+c.id,type:'rest',on:c.id,f:{},text:`Short rest: ${nameOf(c.id)} has ${h.left} of ${h.lv} hit dice (d${h.die} ${sg(h.con)} each), HP ${c.hp}/${c.hpMax}.`})});
   // readied actions waiting on their trigger
   Object.entries(fxAll()).forEach(([k,f])=>{if(f.kind!=='ready'||!exists(f.on)||!canControl(f.on))return;if(((K.CB()||{}).react||{})[f.on]&&K.curId()!==f.on)return;out.push({k,type:'ready',on:f.on,f,optional:1,text:`${nameOf(f.on)} is ready to ${f.desc||'act'} when “${f.trig||'the trigger happens'}”.`})});
   // Undead Fortitude: a monster at 0 HP gets a CON save
@@ -366,6 +369,7 @@ function promptsHTML(){const P=prompts().filter(p=>!p.silent);if(!P.length&&!opp
     :p.type==='fall'?`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">Roll 1d6</button><input class="tx-num" id="tx-pr-${i}" placeholder="d6">`
     :p.type==='deflect'?`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">${p.sup?'Parry':'Deflect'}</button><button class="btn sm" data-tt="x-prskip" data-i="${i}">No</button>`
     :p.type==='cutting'||p.type==='riposte'||p.type==='sentinel'?`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">${p.type==='cutting'?'Cutting Words':p.type==='riposte'?'Riposte':'Attack'}</button><button class="btn sm" data-tt="x-prskip" data-i="${i}">No</button>`
+    :p.type==='rest'?`<input class="tx-num" id="tx-hd-${i}" type="number" min="0" value="${Math.min(hdOf(pcOf(p.on)).left,Math.max(0,Math.ceil((pcOf(p.on).hpMax-pcOf(p.on).hp)/Math.max(1,hdOf(pcOf(p.on)).die/2+1+hdOf(pcOf(p.on)).con))))}" title="Hit dice to spend"><input class="tx-num" id="tx-hdt-${i}" placeholder="real total" title="Rolled them yourself? Type the total healing"><button class="btn sm primary" data-tt="x-pr" data-i="${i}">Spend</button><button class="btn sm" data-tt="x-prskip" data-i="${i}">None</button>`
     :p.type==='ready'?`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">Trigger it</button><button class="btn sm" data-tt="x-prskip" data-i="${i}">Drop it</button>`
     :p.type==='parry'||p.type==='ufort'?`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">${p.type==='parry'?'Parry':'Roll CON save'}</button><button class="btn sm" data-tt="x-prskip" data-i="${i}">No</button>`
     :p.type==='burden'||p.type==='repulse2'||p.type==='second'?`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">${p.type==='burden'?'Share it':p.type==='second'?'Charge in':'Push'}</button><button class="btn sm" data-tt="x-prskip" data-i="${i}">No</button>`
@@ -376,6 +380,7 @@ function promptsHTML(){const P=prompts().filter(p=>!p.silent);if(!P.length&&!opp
     :`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">${p.dmg?'Roll damage':'Apply'}</button>${p.dmg?`<input class="tx-num" id="tx-pr-${i}" placeholder="total">`:''}${p.optional?`<button class="btn sm" data-tt="x-prskip" data-i="${i}">Skip</button>`:''}`}</div></div>`).join('')}</div>`}
 async function resolvePrompt(i,skip){const p=prompts().filter(p=>!p.silent)[i];if(!p)return;const typed=+((K.el.querySelector('#tx-pr-'+i)||{}).value||0);const f=p.f;const rd=round();
   const markDone=(ph)=>{const nf={...f,id:p.k};if(f.kind==='zone'){nf.done={...(f.done||{}),[p.on]:rd+ph}}else nf.done=rd+ph;return nf};
+  if(p.type==='rest'){const n=skip?0:+((K.el.querySelector('#tx-hd-'+i)||{}).value||0);const t=+((K.el.querySelector('#tx-hdt-'+i)||{}).value||0);await shortRestSpend(p.on,n,t);return}
   if(skip&&p.type==='ready'){const cc=Object.entries(fxAll()).filter(([,x])=>x.kind==='conc'&&x.on===p.on&&/\(readied\)/.test(x.spell||'')).map(([k])=>k);await act({who:p.on,label:`${nameOf(p.on)} lets the readied action go`,fx:{del:[p.k,...cc]},noundo:true});return}
   if(p.type==='ready'){const r=f.resp||'';const cc=Object.entries(fxAll()).filter(([,x])=>x.kind==='conc'&&x.on===p.on&&/\(readied\)/.test(x.spell||'')).map(([k])=>k);await act({who:p.on,fx:{del:[p.k,...cc]},noundo:true});actorPick=p.on;
     if(r.startsWith('w:')){const w=weaponList(p.on).find(x=>x.key===r.slice(2))||weaponList(p.on)[0];if(w){startAttack(p.on,w);act0.opp=1;act0.title='Readied attack: pick the target'}}
@@ -1436,7 +1441,7 @@ function onTurnChange(){const cur=K.curId();if(cur===lastCur)return;lastCur=cur;
   if(K.isDM()&&!K.tv||K.tv&&!hideInOrder(cur)||canControl(cur)){const c=center(cur);if(c)K.flyTo(c.x,c.z)}}
 async function sync(wasCur){if(!K.ready)return;onTurnChange();
   // party HP and spell slots live on the character sheets
-  try{const r=await H().api('/rest/v1/docs?kind=eq.char&select=id,hp:data->hp,slotUsed:data->slotUsed');(r||[]).forEach(x=>{const c=pcOf(x.id);if(c){if(x.hp!=null)c.hp=x.hp;c.slotUsed=x.slotUsed||{}}});K.syncMinis()}catch(e){}
+  try{const r=await H().api('/rest/v1/docs?kind=eq.char&select=id,hp:data->hp,slotUsed:data->slotUsed,entries:data->entries,hdUsed:data->hdUsed');(r||[]).forEach(x=>{const c=pcOf(x.id);if(c){if(x.hp!=null)c.hp=x.hp;c.slotUsed=x.slotUsed||{};if(Array.isArray(x.entries))c.entries=x.entries;c.hdUsed=+x.hdUsed||0}});K.syncMinis()}catch(e){}
   drawFx();watchOpps();K.panel();autoEnd();
   const an=B().anim;if(an&&lastAnimN!==null&&an.n!==lastAnimN)playAnims(an.list||[]);lastAnimN=an?an.n:0;
   if(act0&&!exists(act0.who))act0=null
@@ -1615,8 +1620,26 @@ function partyStrip(){if(K.tv&&!K.isDM())return '';const on=party().filter(c=>(B
 function afterClear(){const del=Object.keys(fxAll()).filter(k=>!k.startsWith('cfg'));const add=fxAll().cfgfog?[{...fxAll().cfgfog,id:'cfgfog',rev:{}}]:[];act0=null;return act({label:'',fx:{del,add},noundo:true})}
 const surprised=id=>((fxAll().cfgsurp||{}).ids||[]).includes(id);
 function toggleSurp(id){const cur=(fxAll().cfgsurp||{}).ids||[];const ids=cur.includes(id)?cur.filter(x=>x!==id):cur.concat([id]);return act({label:'',fx:{add:[{id:'cfgsurp',kind:'cfg',ids}]},noundo:true})}
+/* ======================= rests ======================= */
+const HD={barbarian:12,fighter:10,paladin:10,ranger:10,sorcerer:6,wizard:6};
+function hdOf(pc){const lv=R.levelOf(pc)||1;const die=HD[R.classOf(pc)]||8;const used=Math.min(lv,+pc.hdUsed||0);return {die,lv,used,left:lv-used,con:R.abMod(pc,'con')}}
+const restOn=()=>fxAll().cfgrest||null;
+async function rest(kind){if(!K.isDM())return;const ids=party().filter(c=>(B().pcs||{})[c.id]).map(c=>c.id);const all=ids.length?ids:party().map(c=>c.id);
+  if(kind==='short'){if(restOn()){return act({label:'The short rest is over',fx:{del:['cfgrest']},noundo:true})}return act({label:'Short rest: everyone can spend hit dice',fx:{add:[{id:'cfgrest',kind:'cfg',rest:'short',done:[]}]},noundo:true})}
+  if(!confirm(`Long rest for ${all.map(nameOf).join(', ')}?\n\nFull HP, all spell slots and uses back, half their hit dice back, one level of Exhaustion gone, spells and effects on the table end.`))return;
+  try{const r=await H().rpc('dm_rest',{pin:H().pin(),p_ids:all,p_kind:'long',p_n:0,p_heal:0});const skipped=(r||[]).filter(x=>x.skipped).map(x=>nameOf(x.id));
+    const del=[],add=[];Object.entries(fxAll()).forEach(([k,f])=>{if(k.startsWith('cfg'))return;if(f.kind==='cond'&&f.k==='exhaustion'){const lv=(+f.lv||1)-1;if(lv>0)add.push({...f,id:k,lv});else del.push(k);return}
+      if(f.kind==='cond'&&f.src==='manual')return;if(['tok','light'].includes(f.kind)&&!f.on&&!f.src&&!f.owner)return;del.push(k)});
+    await act({label:`Long rest: HP, spell slots and uses restored, hit dice back, one level of Exhaustion gone${skipped.length?` (${skipped.join(', ')} at 0 HP: no benefit)`:''}`,fx:{del,add},noundo:true})}
+  catch(e){H().toast(/dm_rest|function/i.test(String(e.message||e))?'Run fix-32 in Supabase to turn on rests.':String(e.message||e),true)}}
+async function shortRestSpend(id,n,typed){const pc=pcOf(id);if(!pc)return;const h=hdOf(pc);n=Math.max(0,Math.min(h.left,n|0));let heal=0,txt='';
+  if(n){if(typed){heal=typed;txt=`${typed} (typed)`}else{const v=K.rollValues([{t:'d'+h.die,n}]);heal=v.reduce((a,x)=>a+x.v,0)+n*h.con;txt=`${v.map(x=>x.v).join('+')}${h.con?(h.con>0?' + ':' − ')+Math.abs(n*h.con):''} = ${heal}`}heal=Math.max(0,heal)}
+  try{const args={p_n:n,p_heal:heal};const r=K.isDM()?(await H().rpc('dm_rest',{pin:H().pin(),p_ids:[id],p_kind:'short',...args}))[0]:await H().rpc('p_rest',{p_actor:id,...args});
+    let sr='';const e=(pc.entries||[]).find(x=>/Sorcerous Restoration/i.test(x.name)&&+x.uses>0);if(e&&(e.left==null?+e.uses:+e.left)>0){const sp=useEntry(pc,/Sorcery Points/i);if(sp){const cur=sp.left==null?+sp.uses:+sp.left;const add=Math.min(5,+sp.uses-cur);if(add>0){await setUse(pc,/Sorcery Points/i,cur+add);await setUse(pc,/Sorcerous Restoration/i,0);sr=`, Sorcerous Restoration: +${add} Sorcery Points`}}}
+    const cr=restOn();await act({who:id,label:`${nameOf(id)} rests${n?`: ${n} hit ${n>1?'dice':'die'} (d${h.die}) heals ${heal} [${txt}]`:''}, short-rest uses back${sr}`,fx:{add:cr?[{...cr,id:'cfgrest',done:[...(cr.done||[]),id]}]:[]},noundo:true})}
+  catch(e){H().toast(/p_rest|dm_rest|function/i.test(String(e.message||e))?'Run fix-32 in Supabase to turn on rests.':String(e.message||e),true)}}
 function costFor(id,t,v){if(v<=5)return v;if(marks(id).has('flying')||marks(id).has('dflight'))return 5;if(t==='water'&&marks(id).has('waterwalk'))return 5;return v}
-window.TTX={surprised,toggleSurp,costFor,trayInfo,afterClear,hideInOrder,_sight:{sees,coverOf,coverFromPt,seesCell,seenByParty,fogCompute,silenced,hears,illum,sensesOf},side,over,ui,down,move,up,sync,tick,esc:esc2,turnBtns,change,tools,key,tipExtra,isLive,partyStrip,speed,filterReach,canFly,_dbg:{get act0(){return act0},mbParse,mbToFoe,legLeft,lresLeft,abilReady,monSpells,rollDamage,weaponList,applyDef,saveRoll,spellDice,get opps(){return opps},get prev(){return prevPos},meleeReach,gapFt}};
+window.TTX={rest,restOn,surprised,toggleSurp,costFor,trayInfo,afterClear,hideInOrder,_sight:{sees,coverOf,coverFromPt,seesCell,seenByParty,fogCompute,silenced,hears,illum,sensesOf},side,over,ui,down,move,up,sync,tick,esc:esc2,turnBtns,change,tools,key,tipExtra,isLive,partyStrip,speed,filterReach,canFly,_dbg:{get act0(){return act0},mbParse,mbToFoe,legLeft,lresLeft,abilReady,monSpells,rollDamage,weaponList,applyDef,saveRoll,spellDice,get opps(){return opps},get prev(){return prevPos},meleeReach,gapFt}};
 // refresh once the module is in
 if(K.ready){K.poll(true)}
 })();
