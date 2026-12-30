@@ -216,7 +216,7 @@ function castMenu(a,cat){const pc=pcOf(a);if(!pc)return '';const list=R.spellsOf
 function moreMenu(a){const pc=pcOf(a)&&!foeOf(a)?pcOf(a):null;const b=[];
   const btn=(k,l,t)=>{const o=`<button class="tx-w" data-tt="x-more" data-v="${k}"><b>${l}</b><span>${t}</span></button>`;moreItems.push({k,l,t});return o};moreItems=[];
   const tk=tokOf(a);if(tk){b.push(btn('tokmove','Move',`Up to ${tk.fly||tk.speed||30} ft.`));if(tk.shape==='cannon'){b.push(btn('protector','Protector','Allies within 10 ft gain 1d8 + INT temp HP.'));b.push(btn('detonate','Detonate','Action for Rina: 3d8 force to everyone within 20 ft, DEX save for half. The cannon is destroyed.'))}b.push(btn('tokgone','Dismiss','Remove it from the table.'));return `<div class="tx-menu">${b.join('')}</div>`}
-  b.push(btn('dodge','Dodge','Action: attacks against you have Disadvantage, Advantage on DEX saves, until your next turn.'));b.push(btn('hide','Hide','Action: DC 15 Stealth. You must be heavily obscured or behind three-quarters cover, out of every enemy’s sight. While hidden you’re Invisible; it ends when you attack, cast a spell with a Verbal component, or an enemy finds you.'));
+  b.push(btn('dodge','Dodge','Action: attacks against you have Disadvantage, Advantage on DEX saves, until your next turn.'));b.push(btn('ready','Ready','Action: name a trigger and what you’ll do (an attack, a spell or a move). When it happens, you use your Reaction to do it.'));b.push(btn('search','Search','Action: a Wisdom check (Perception, Insight, Medicine or Survival). Perception finds hidden creatures you can see the space of.'));b.push(btn('study','Study','Action: an Intelligence check (Investigation, Arcana, History, Nature or Religion). Investigation against an illusion sees through it.'));b.push(btn('influence','Influence','Action: a Charisma check (Persuasion, Deception, Intimidation, Performance) or Animal Handling to sway a creature.'));b.push(btn('utilize','Utilize','Action: use a nonmagical object: open a door, pull a lever, light a torch.'));b.push(btn('hide','Hide','Action: DC 15 Stealth. You must be heavily obscured or behind three-quarters cover, out of every enemy’s sight. While hidden you’re Invisible; it ends when you attack, cast a spell with a Verbal component, or an enemy finds you.'));
   b.push(btn('disengage','Disengage','Action: your movement doesn’t provoke opportunity attacks this turn.'));
   b.push(btn('help','Help','Action: Advantage on an ally’s next check, or on the next attack against a foe within 5 ft.'));
   if(conds(a).has('prone'))b.push(btn('stand','Stand up','Costs half your speed.'));
@@ -259,7 +259,7 @@ function moreMenu(a){const pc=pcOf(a)&&!foeOf(a)?pcOf(a):null;const b=[];
   const list=off?b.filter(x=>REACT.some(k=>x.includes(`data-v="${k}"`))):b;
   return `<div class="tx-menu">${off?'<span class="sub">Off your turn: reactions only.</span>':''}${list.join('')}</div>`}
 let moreItems=[];
-const CAT={hotpants:'B',rune:'A',hide:'A',countercharm:'A',font:'',regainbi:'',dodge:'A',windf:'B',patientf:'B',disengage:'A',help:'A',escape:'A',breath:'A',cinder:'A',exhale:'A',repulse:'R',opp:'R',genius:'R',cutting:'R',deflect:'R',parry:'R',
+const CAT={ready:'A',search:'A',study:'A',influence:'A',utilize:'A',hotpants:'B',rune:'A',hide:'A',countercharm:'A',font:'',regainbi:'',dodge:'A',windf:'B',patientf:'B',disengage:'A',help:'A',escape:'A',breath:'A',cinder:'A',exhale:'A',repulse:'R',opp:'R',genius:'R',cutting:'R',deflect:'R',parry:'R',
   secondwind:'B',adrenaline:'B',patient:'B',wind:'B',wholeness:'B',inspire:'B',innate:'B',dflight:'B',protector:'B',tokmove:'M',stand:'M'};
 function turnState(a){const C=K.CB();const dm=K.isDM();if(!C)return {free:1};if(C.phase==='init')return {init:1,dm};const cur=C.cur&&C.cur.id===a?C.cur:null;const cnt=atkCount();
   const attacking=cur&&cur.action&&cnt.n>0&&cnt.n<atkMax(a);return {mine:!!cur,dm,usedA:!!(cur&&cur.action),attacking,usedB:!!(cur&&cur.bonus),usedR:!!((C.react||{})[a]),left:cur?K.leftFt(a):null}}
@@ -330,6 +330,8 @@ function prompts(){const out=[];const cur=K.curId(),rd=round();
   party().forEach(g=>{if(!canControl(g.id)||!(B().pcs||{})[g.id]||incap(g.id)||((K.CB()||{}).react||{})[g.id])return;if(!(g.entries||[]).some(e=>/Second Steel/i.test(e.name)&&e.active!==false))return;if(usesLeft(g,/Second Steel/i)===0)return;
     party().forEach(c=>{const h=hpOf(c.id);if(c.id===g.id||!h||h.hp>0||!(B().pcs||{})[c.id]||gapFt(g.id,c.id)>30)return;const k='ss-'+g.id+c.id+round();if(secondSkip.has(k)||Object.values(fxAll()).some(f=>f.kind==='seen'&&f.k==='second'&&f.on===g.id&&f.src===c.id))return;
       out.push({k,type:'second',on:g.id,f:{ally:c.id},text:`${nameOf(c.id)} is down. ${nameOf(g.id)}: Second Steel, move toward them and make one attack?`})})});
+  // readied actions waiting on their trigger
+  Object.entries(fxAll()).forEach(([k,f])=>{if(f.kind!=='ready'||!exists(f.on)||!canControl(f.on))return;if(((K.CB()||{}).react||{})[f.on]&&K.curId()!==f.on)return;out.push({k,type:'ready',on:f.on,f,optional:1,text:`${nameOf(f.on)} is ready to ${f.desc||'act'} when “${f.trig||'the trigger happens'}”.`})});
   // Undead Fortitude: a monster at 0 HP gets a CON save
   if(K.isDM()&&!K.tv)Object.keys(K.minis).forEach(id=>{const fo=foeOf(id);if(!fo)return;const h=hpOf(id);if(!h||h.hp>0)return;if(!/Undead Fortitude/i.test(R.monOf(fo).traits||''))return;if(Object.values(fxAll()).some(x=>x.kind==='seen'&&x.k==='ufort'&&x.on===id))return;out.push({k:'uf-'+id,type:'ufort',on:id,f:{},text:`${nameOf(id)} drops to 0 HP. Undead Fortitude: CON save to stay at 1 HP?`})});
   // dropping to 0: features that leave you at 1 instead
@@ -364,6 +366,7 @@ function promptsHTML(){const P=prompts().filter(p=>!p.silent);if(!P.length&&!opp
     :p.type==='fall'?`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">Roll 1d6</button><input class="tx-num" id="tx-pr-${i}" placeholder="d6">`
     :p.type==='deflect'?`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">${p.sup?'Parry':'Deflect'}</button><button class="btn sm" data-tt="x-prskip" data-i="${i}">No</button>`
     :p.type==='cutting'||p.type==='riposte'||p.type==='sentinel'?`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">${p.type==='cutting'?'Cutting Words':p.type==='riposte'?'Riposte':'Attack'}</button><button class="btn sm" data-tt="x-prskip" data-i="${i}">No</button>`
+    :p.type==='ready'?`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">Trigger it</button><button class="btn sm" data-tt="x-prskip" data-i="${i}">Drop it</button>`
     :p.type==='parry'||p.type==='ufort'?`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">${p.type==='parry'?'Parry':'Roll CON save'}</button><button class="btn sm" data-tt="x-prskip" data-i="${i}">No</button>`
     :p.type==='burden'||p.type==='repulse2'||p.type==='second'?`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">${p.type==='burden'?'Share it':p.type==='second'?'Charge in':'Push'}</button><button class="btn sm" data-tt="x-prskip" data-i="${i}">No</button>`
     :p.type==='zero'?`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">Stay up</button>`
@@ -373,6 +376,11 @@ function promptsHTML(){const P=prompts().filter(p=>!p.silent);if(!P.length&&!opp
     :`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">${p.dmg?'Roll damage':'Apply'}</button>${p.dmg?`<input class="tx-num" id="tx-pr-${i}" placeholder="total">`:''}${p.optional?`<button class="btn sm" data-tt="x-prskip" data-i="${i}">Skip</button>`:''}`}</div></div>`).join('')}</div>`}
 async function resolvePrompt(i,skip){const p=prompts().filter(p=>!p.silent)[i];if(!p)return;const typed=+((K.el.querySelector('#tx-pr-'+i)||{}).value||0);const f=p.f;const rd=round();
   const markDone=(ph)=>{const nf={...f,id:p.k};if(f.kind==='zone'){nf.done={...(f.done||{}),[p.on]:rd+ph}}else nf.done=rd+ph;return nf};
+  if(skip&&p.type==='ready'){const cc=Object.entries(fxAll()).filter(([,x])=>x.kind==='conc'&&x.on===p.on&&/\(readied\)/.test(x.spell||'')).map(([k])=>k);await act({who:p.on,label:`${nameOf(p.on)} lets the readied action go`,fx:{del:[p.k,...cc]},noundo:true});return}
+  if(p.type==='ready'){const r=f.resp||'';const cc=Object.entries(fxAll()).filter(([,x])=>x.kind==='conc'&&x.on===p.on&&/\(readied\)/.test(x.spell||'')).map(([k])=>k);await act({who:p.on,fx:{del:[p.k,...cc]},noundo:true});actorPick=p.on;
+    if(r.startsWith('w:')){const w=weaponList(p.on).find(x=>x.key===r.slice(2))||weaponList(p.on)[0];if(w){startAttack(p.on,w);act0.opp=1;act0.title='Readied attack: pick the target'}}
+    else if(r.startsWith('s:')){startSpell(p.on,r.slice(2),f.lvl||undefined);if(act0){act0.readied=1;act0.title='Readied spell: '+act0.title}}
+    else await act({who:p.on,label:`${nameOf(p.on)} does the readied action: ${f.desc||'acts'}`,use:K.inCombat()&&K.curId()!==p.on?['reaction']:[]});K.panel();return}
   if(skip&&p.type==='parry'){await act({who:p.on,fx:{del:[p.k]},noundo:true});return}
   if(skip&&p.type==='ufort'){await act({who:p.on,fx:{add:[{id:'n'+rid(),kind:'seen',k:'ufort',on:p.on,src:p.on}]},noundo:true});return}
   if(p.type==='parry'){const v=+p.o.v||2;const miss=f.tot<f.ac+v;await act({who:p.on,label:miss?`${nameOf(p.on)} parries: ${nameOf(f.src)}’s hit becomes a miss`:`${nameOf(p.on)} tries to parry, but ${f.tot} still beats AC ${f.ac+v}`,hp:miss?[{id:p.on,heal:f.dmg}]:[],fx:{del:[p.k]},use:['reaction'],anim:[{k:'buff',to:[center(p.on)],col:'#c0c8d0'}]});return}
@@ -518,6 +526,14 @@ function nearWall(f,id){if(!f.shape||f.shape.t!=='wall')return false;const c=cen
 /* ======================= confirm card ======================= */
 function goConfirm(){act0.step='confirm';act0.res=null;K.panel();preview3d()}
 function confirmHTML(a){
+  if(a.type==='readyset'){const ws=weaponList(a.who);const pc=pcOf(a.who)&&!foeOf(a.who)?pcOf(a.who):null;const sp=pc?R.spellsOf(pc).filter(x=>x.rule&&x.rule.t!=='BA'):monSpells(a.who).filter(x=>x.rule).map(x=>({sheet:{n:x.n,l:x.rule.l},rule:x.rule}));
+    return `<b>Ready an action</b><span class="sub">Say what sets it off. When it happens, press “Trigger it” and use your Reaction. A readied spell uses its slot now and needs Concentration until then.</span>
+      <input class="tx-wide" id="tx-rtrig" placeholder="When an enemy comes within reach…" value="${esc(a.trig||'')}">
+      <select id="tx-rresp">${ws.map(w=>`<option value="w:${esc(w.key)}">Attack: ${esc(w.name)}</option>`).join('')}${sp.map(x=>`<option value="s:${esc(x.sheet.n)}">Cast: ${esc(x.sheet.n)}${x.sheet.l?' (level '+x.sheet.l+' slot now)':''}</option>`).join('')}<option value="move">Move up to my speed</option><option value="other">Something else (I’ll describe it)</option></select>
+      <div class="tt-row"><button class="btn sm primary" data-tt="x-readygo">Ready it</button><button class="btn sm" data-tt="x-cancel">Cancel</button></div>`}
+  if(a.type==='skillpick'){const tgt=a.target?` on ${esc(a.target.n)}`:'';return `<b>${cap(a.mode)}${tgt}</b><span class="sub">${a.mode==='search'?'Perception finds hidden creatures if you beat their Stealth.':a.mode==='study'?(a.target&&a.target.tok?'Investigation against the caster’s spell DC sees through the illusion.':'The DM tells you what you learn.'):'The DM decides how the creature reacts.'}</span>
+      <div class="tx-menu">${SKSETS[a.mode].map(k=>`<button class="tx-chip" data-tt="x-skroll" data-v="${k}">${capW(k)} ${sg(trayInfo(a.who,'skill',k).total)}</button>`).join('')}</div>
+      <label class="tt-in">Real d20 <input class="tx-num" id="tx-sk-typed" placeholder="optional"></label><div class="tt-row"><button class="btn sm" data-tt="x-cancel">Cancel</button></div>`}
   if(a.type==='fxpick'){const zs=R.SPELLS.filter(x=>x.zone&&x.area&&(x.area.t==='sphere'||x.area.t==='cube'));const live=Object.entries(fxAll()).filter(([,f])=>f.kind==='zone');
     return `<b>Place an effect</b><span class="sub">Drop a spell effect on the map without a caster (a monster’s spell, a trap, the weather).</span><div class="tx-menu">${zs.map(x=>`<button class="tx-chip" data-tt="x-fxput" data-v="${esc(x.n)}" title="${esc(x.zone.silence?'No sound: no Verbal spells, thunder immunity, Deafened.':x.zone.obscure?'Heavily obscured: blocks sight.':x.note||'')}">${esc(x.n)}</button>`).join('')}</div>
       <b>Light</b><div class="tx-menu">${LIGHTS.map((l,i)=>`<button class="tx-chip" data-tt="x-lput" data-v="${i}" title="${esc(l.info)}">${esc(l.n)}</button>`).join('')}</div>
@@ -803,8 +819,8 @@ async function applySpell(){const a=act0,s=a.sp,r=a.res,pc=pcOf(a.who);const L=a
   if(conds(a.who).has('invisible')&&(s.dmg||s.save||s.atk))fxOn(a.who).filter(([,f])=>f.k==='invisible').forEach(([k])=>del.push(k));
   if(a.spendRe&&pc&&!(await spendUse(pc,a.spendRe,1)))return;
   if(rd0q(a,pc)===false)return;
-  const use=K.inCombat()&&!a.free?[a.quick?'bonus':s.t==='BA'?'bonus':s.t==='R'?'reaction':'action']:[];
-  const slot=s.l>0&&pc?{lvl:L,d:1}:undefined;
+  const use=K.inCombat()&&!a.free?[a.readied?'reaction':a.quick?'bonus':s.t==='BA'?'bonus':s.t==='R'?'reaction':'action']:[];
+  const slot=s.l>0&&pc&&!a.readied?{lvl:L,d:1}:undefined;
   await act({who:a.who,cast:1,castV:needsV(s.n),label:lab,hp,fx:{add:add.concat(concChecks(hp.filter(h=>h.id!==a.who||!s.c))).concat(a.extraFx||[]),del},pos,use:a.free?[]:use,slot:a.free?undefined:slot,anim});
   const lp=r.rows.find(x=>x.leap);if(lp&&s.leap&&(a.leaps||0)<a.slot){const hitIds=(a.hitIds||[]).concat(r.rows.map(x=>x.id));act0={type:'spell',who:a.who,sp:s,slot:a.slot,title:`${s.n} leaps: pick a creature within 30 ft of ${nameOf(lp.id)}`,step:'aim',tg:[],tgN:1,col:s.col,dtype:a.dtype,free:1,leapFrom:lp.id,hitIds,leaps:(a.leaps||0)+1};K.panel();return}
   if(a.detonate)await act({who:a.who,fx:{del:[a.detonate]},noundo:true,label:'The cannon is gone'});
@@ -828,6 +844,11 @@ async function more(k,who){const pc=pcOf(who);const rd=round();const mk=(kk,o={}
     case 'countercharm':return act({who,label:`${nameOf(who)} performs Countercharm: allies within 30 ft have Advantage on saves against Charmed and Frightened until the end of their next turn`,fx:{add:[mk('countercharm',{label:'Countercharm',turnOf:who})]},use:C?['action']:[]});
     case 'hotpants':{act0={type:'spell',who,sp:{n:'Hotpants of Distraction',l:0,r:60,save:'wis',tg:{n:1,side:'foe'},mark:{k:'goaded',dur:1,fail:1},anim:'mock',col:'#ff5a9a',t:'BA'},fixedDC:13,slot:0,title:'Hotpants: pick a creature that can see him',step:'aim',tg:[],tgN:1,col:'#ff5a9a',quick:1};K.panel();return}
     case 'rune':{if(usesLeft(pc,/Anchoring Rune/i)===0){H().toast('The rune is used up until a long rest.',true);return}act0={type:'spell',who,sp:{n:'Anchoring Rune',l:0,r:5,area:{t:'sphere',s:15},zone:{n:'Anchoring Rune',dur:10,start:{save:'wis',note:'Constructs and undead only: speed halved on a failed save.'}},anim:'buff',col:'#c8a060',util:1,t:'A'},fixedDC:16,spendRe:/Anchoring Rune/i,slot:0,title:'Anchoring Rune: pick the square',step:'aim',tg:[],col:'#c8a060'};K.panel();return}
+    case 'ready':act0={type:'readyset',who,step:'confirm',col:'#5a7aa8'};K.panel();return;
+    case 'search':act0={type:'skillpick',mode:'search',who,step:'confirm',col:'#4a8a6a'};K.panel();return;
+    case 'influence':act0={type:'skillpick',mode:'influence',who,step:'confirm',col:'#a86a4a'};K.panel();return;
+    case 'study':act0={type:'study',who,step:'aim',title:'Study: click an illusion, a creature or a spot (or right-click for nothing in particular)',tg:[],col:'#6a5aa8'};K.panel();return;
+    case 'utilize':{const what=prompt('What does '+nameOf(who)+' use? (open a door, pull a lever, light a torch…)','');if(what===null)return;return act({who,label:`${nameOf(who)} uses an object${what?': '+what:''}`,use:C?['action']:[]})}
     case 'hide':{const en=Object.keys(K.minis).filter(x=>exists(x)&&sideOf(x)!==sideOf(who)&&!incap(x)&&!tokOf(x));const spot=en.filter(x=>sees(x,who)&&!['three','total'].includes(coverOf(x,who)));
       if(spot.length){H().toast(`Can’t hide: ${spot.map(nameOf).join(', ')} can see ${nameOf(who)}. You need to be heavily obscured or behind three-quarters cover, out of every enemy’s sight.`,true);return}
       const dex=pc?R.abMod(pc,'dex'):Math.floor(((R.monOf(foeOf(who)||{}).scores||{}).dex||10)/2)-5;const prof=pc&&pc.dnd&&pc.dnd.skills&&pc.dnd.skills.stealth?R.profOf(pc)*(+pc.dnd.skills.stealth):0;const bon=dex+prof+exPen(who)+(passWT(who)?10:0);
@@ -1027,6 +1048,7 @@ function up(ev){if(!K.ready)return false;
   if(!act0&&ev.button===0&&!aim){const id=K.miniAt(ev);const f=id&&foeOf(id);if(f&&(+f.hp||0)<=0&&!K.isDM()){lootFor=id;K.panel();return true}if(f&&(+f.hp||0)<=0&&K.isDM()){lootFor=id}}
   if(act0&&act0.step==='aim'&&ev.button===0){const d=aimDown;aimDown=null;if(d&&Math.abs(ev.clientX-d.x)+Math.abs(ev.clientY-d.y)>6)return false;
     const c=K.cellAt(ev);const id=K.miniAt(ev)||tokAt(c);const a=act0;
+    if(a.type==='study'){const id=c?K.miniAt(ev):null;const tk=c?Object.entries(fxAll()).find(([,f])=>f.kind==='tok'&&f.shape==='illusion'&&f.x===c.x&&f.z===c.z):null;act0={type:'skillpick',mode:'study',who:a.who,step:'confirm',col:a.col,target:tk?{tok:tk[0],n:'the '+(tk[1].n||'image')}:id&&id!==a.who?{id,n:nameOf(id)}:null};K.panel();return true}
     if(a.type==='placelight'){if(c){const id=K.miniAt(ev);const L=a.L;const on=id&&L.carry?id:null;const del=L.dispel?Object.entries(fxAll()).filter(([,f])=>f.kind==='zone'&&f.n==='Darkness'&&f.shape&&Math.hypot(f.shape.ox-(c.x+.5),f.shape.oz-(c.z+.5))*5<=60+(f.shape.L||0)*5).map(([k])=>k):[];
       act0=null;act({label:`${L.n}${on?' carried by '+nameOf(on):' placed'}${del.length?' (Daylight dispels the Darkness)':''}`,fx:{add:[{id:'L'+rid(),kind:'light',n:L.n,b:L.b,d:L.d,col:L.col,on,x:on?null:c.x,z:on?null:c.z,r0:round()}],del}}).then(()=>K.panel())}return true}
     if(a.sp&&(a.sp.area||a.sp.tp||a.sp.tok)){if(c)placeArea(c);return true}
@@ -1244,6 +1266,11 @@ function trayInfo(who,purpose,sub,target){
   else if(purpose==='init'){o.label='Initiative';if(pc&&!f)add('Initiative (sheet)',+pc.init||0);else add('Dexterity',abm('dex'));if(/advantage on initiative/i.test(entTxt))o.adv.push('advantage on initiative (gear)');if(who&&exPen(who))add('Exhaustion',exPen(who))}
   else{o.label='Roll';o.base=[];o.kind='plain'}
   o.total=o.parts.reduce((a,x)=>a+x.v,0);return o}
+// roll a skill check with everything the dice tray would add
+function rollSkill(who,skill,typed){const info=trayInfo(who,'skill',skill);const mode=info.adv.length&&!info.dis.length?'adv':info.dis.length&&!info.adv.length?'dis':'';
+  const r=typed?{kept:typed,vals:[typed]}:d20(mode);const extra=info.dice.reduce((a,d)=>a+K.rollValues([{t:d.t,n:d.n}]).reduce((x,y)=>x+y.v,0),0);
+  const total=r.kept+info.total+extra;return {total,txt:`${capW(skill)} ${total}${typed?'':' (d20 '+r.vals.map(v=>v&&v.v!=null?v.v:v).join('/')+(mode?' '+(mode==='adv'?'Adv':'Dis'):'')+')'}`}}
+const SKSETS={search:['perception','insight','medicine','survival'],study:['investigation','arcana','history','nature','religion'],influence:['persuasion','deception','intimidation','performance','animal-handling']};
 /* ======================= hover info ======================= */
 function tipExtra(c){if(!c)return '';const out=[];Object.values(fxAll()).forEach(f=>{if(f.kind!=='zone'||!f.shape)return;const sh=f.follow&&f.src&&center(f.src)?{...f.shape,ox:center(f.src).x,oz:center(f.src).z}:f.shape;if(!cellIn(sh,c.x,c.z))return;
     const sp=R.spellBy(f.spell||f.n)||{};const what=[];if(f.obscure)what.push('Heavily obscured: creatures inside are effectively Blinded to things beyond it.');if(f.start)what.push(`Start a turn here: ${AB[f.start.save]} save DC ${f.dc}${f.start.note?'. '+f.start.note:''}`);if(f.end)what.push(`End a turn here or next to it: ${f.end.dmg.map(d=>d.join(' ')).join(' + ')}${f.end.save?`, ${AB[f.end.save]} save DC ${f.dc} for half`:''}.`);
@@ -1354,6 +1381,15 @@ function ui(a,b,ev){if(!a.startsWith('x-'))return false;const who=actor();
     case 'x-mbrdel':mbRead();mbEdit.reacts.splice(+b.dataset.i,1);K.panel();break;
     case 'x-mbla':mbRead();mbEdit.legActs=(mbEdit.legActs||[]).concat([{n:'',cost:1,use:'',text:''}]);if(!mbEdit.leg)mbEdit.leg=3;K.panel();break;
     case 'x-mbladel':mbRead();mbEdit.legActs.splice(+b.dataset.i,1);K.panel();break;
+    case 'x-readygo':(async()=>{const a=act0;const trig=(K.el.querySelector('#tx-rtrig')||{}).value||'';const resp=(K.el.querySelector('#tx-rresp')||{}).value||'other';const pc=pcOf(who)&&!foeOf(who)?pcOf(who):null;let slot,desc=resp;
+      if(resp.startsWith('w:')){const w=weaponList(who).find(x=>x.key===resp.slice(2));desc='attack with '+(w?w.name:'a weapon')}
+      else if(resp.startsWith('s:')){const n=resp.slice(2);const sp=R.spellBy(n);desc='cast '+n;if(sp&&sp.l>0&&pc){const tot=R.slotsOf(pc),u=pc.slotUsed||{};if((tot[sp.l-1]||0)-(+u[sp.l]||0)<=0){H().toast(`No level ${sp.l} slot left.`,true);return}slot={lvl:sp.l,d:1}}}
+      else if(resp==='move')desc='move';else desc=prompt('What will '+nameOf(who)+' do?','')||'act';
+      act0=null;await act({who,label:`${nameOf(who)} readies: ${desc}, when “${trig||'the trigger happens'}”`,fx:{add:[{id:'rd'+rid(),kind:'ready',on:who,trig,resp,desc,lvl:slot?slot.lvl:0,r0:round()}].concat(resp.startsWith('s:')&&R.spellBy(resp.slice(2))&&R.spellBy(resp.slice(2)).l>0?[{id:'c'+rid(),kind:'conc',on:who,spell:resp.slice(2)+' (readied)',grp:'g'+rid(),r0:round()}]:[])},slot,use:K.inCombat()?['action']:[]});K.panel()})();break;
+    case 'x-skroll':(async()=>{const a=act0;if(!a)return;const typed=+((K.el.querySelector('#tx-sk-typed')||{}).value||0)||0;const r=rollSkill(a.who,b.dataset.v,typed);const del=[],add=[];let extra='';
+      if(a.mode==='search'&&b.dataset.v==='perception'){const found=Object.entries(fxAll()).filter(([,f])=>f.kind==='cond'&&f.hide&&f.on!==a.who&&sideOf(f.on)!==sideOf(a.who)&&exists(f.on)&&r.total>=(+f.dc||15)&&cellsOf(f.on).some(([x,z])=>seesCell(a.who,x,z)));found.forEach(([k])=>del.push(k));extra=found.length?`: finds ${found.map(([,f])=>nameOf(f.on)).join(', ')}`:': finds nothing hidden'}
+      if(a.mode==='study'&&a.target&&a.target.tok){const t=fxAll()[a.target.tok];const dc=t?(+t.dc||spellDC(t.owner)):0;if(t&&b.dataset.v==='investigation'&&r.total>=dc){add.push({...t,id:a.target.tok,known:[...(t.known||[]),a.who]});extra=': sees through the illusion'}else extra=': it looks real'}
+      act0=null;await act({who:a.who,label:`${nameOf(a.who)} ${a.mode==='search'?'searches':a.mode==='study'?'studies'+(a.target?' '+a.target.n:''):'tries to influence'+(a.target?' '+a.target.n:'')} (${r.txt})${extra}`,fx:{del,add},use:K.inCombat()?['action']:[]});K.panel()})();break;
     case 'x-mswap':if(act0){act0.mswap=b.dataset.v===act0.w.mastery?null:b.dataset.v;K.panel()}break;
     case 'x-heroic':if(act0&&act0.res){atkCount().once.heroic=1;act0.reroll=1;act0.step='confirm';if(act0.res.typed){act0.res=null;K.panel();H().toast('Heroic Inspiration: roll the d20 again and type the new number.')}else rollAttack()}break;
     case 'x-umode':if(act0){act0.umode=b.dataset.v;K.panel()}break;
@@ -1396,6 +1432,7 @@ function watchOpps(){if(!K.inCombat()){prevPos={};opps=[];return}const C=K.CB();
 function oppsHTML(){if(!opps.length)return '';return opps.map((o,i)=>`<div class="tx-prompt"><span>${esc(nameOf(o.tgt))} moved out of ${esc(nameOf(o.att))}’s reach. Opportunity attack?</span><div class="tt-row"><button class="btn sm primary" data-tt="x-opp" data-i="${i}">Attack</button><button class="btn sm" data-tt="x-oppno" data-i="${i}">Let it go</button></div></div>`).join('')}
 let lastCur=null;
 function onTurnChange(){const cur=K.curId();if(cur===lastCur)return;lastCur=cur;if(!cur)return;actorPick=null;menu=null;if(foeOf(cur))monTurnStart(cur);
+  {const rd=Object.entries(fxAll()).filter(([,x])=>(x.kind==='ready'&&x.on===cur)||(x.kind==='conc'&&x.on===cur&&/\(readied\)/.test(x.spell||''))).map(([k])=>k);if(rd.length&&(K.isDM()&&!K.tv||canControl(cur)&&!K.isDM()))act({who:cur,label:`${nameOf(cur)}’s readied action lapses`,fx:{del:rd},noundo:true})}
   if(K.isDM()&&!K.tv||K.tv&&!hideInOrder(cur)||canControl(cur)){const c=center(cur);if(c)K.flyTo(c.x,c.z)}}
 async function sync(wasCur){if(!K.ready)return;onTurnChange();
   // party HP and spell slots live on the character sheets
@@ -1576,8 +1613,10 @@ function partyStrip(){if(K.tv&&!K.isDM())return '';const on=party().filter(c=>(B
   return `<div class="tt-order tx-party"><span class="tt-ord-h">Party</span>${on.map(c=>{const live=isLive(c.id);const col=(H().crestCol&&H().crestCol(c.id))||'#888';
     return `<span class="tt-ochip ${live?'live':'away'}${c.id===K.myId()?' me':''}" style="--oc:${col}" title="${live?'Watching the map':'Not on the map: the DM moves and rolls for them'}"><b>${esc(K.nameOf(c.id))}</b></span>`}).join('')}${K.isDM()?`<span class="tt-ord-w">${on.filter(c=>isLive(c.id)).length} of ${on.length} live</span>`:''}</div>`}
 function afterClear(){const del=Object.keys(fxAll()).filter(k=>!k.startsWith('cfg'));const add=fxAll().cfgfog?[{...fxAll().cfgfog,id:'cfgfog',rev:{}}]:[];act0=null;return act({label:'',fx:{del,add},noundo:true})}
+const surprised=id=>((fxAll().cfgsurp||{}).ids||[]).includes(id);
+function toggleSurp(id){const cur=(fxAll().cfgsurp||{}).ids||[];const ids=cur.includes(id)?cur.filter(x=>x!==id):cur.concat([id]);return act({label:'',fx:{add:[{id:'cfgsurp',kind:'cfg',ids}]},noundo:true})}
 function costFor(id,t,v){if(v<=5)return v;if(marks(id).has('flying')||marks(id).has('dflight'))return 5;if(t==='water'&&marks(id).has('waterwalk'))return 5;return v}
-window.TTX={costFor,trayInfo,afterClear,hideInOrder,_sight:{sees,coverOf,coverFromPt,seesCell,seenByParty,fogCompute,silenced,hears,illum,sensesOf},side,over,ui,down,move,up,sync,tick,esc:esc2,turnBtns,change,tools,key,tipExtra,isLive,partyStrip,speed,filterReach,canFly,_dbg:{get act0(){return act0},mbParse,mbToFoe,legLeft,lresLeft,abilReady,monSpells,rollDamage,weaponList,applyDef,saveRoll,spellDice,get opps(){return opps},get prev(){return prevPos},meleeReach,gapFt}};
+window.TTX={surprised,toggleSurp,costFor,trayInfo,afterClear,hideInOrder,_sight:{sees,coverOf,coverFromPt,seesCell,seenByParty,fogCompute,silenced,hears,illum,sensesOf},side,over,ui,down,move,up,sync,tick,esc:esc2,turnBtns,change,tools,key,tipExtra,isLive,partyStrip,speed,filterReach,canFly,_dbg:{get act0(){return act0},mbParse,mbToFoe,legLeft,lresLeft,abilReady,monSpells,rollDamage,weaponList,applyDef,saveRoll,spellDice,get opps(){return opps},get prev(){return prevPos},meleeReach,gapFt}};
 // refresh once the module is in
 if(K.ready){K.poll(true)}
 })();

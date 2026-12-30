@@ -476,6 +476,7 @@ function panel(){if(!el)return;const P=el.querySelector('.tt-ui');if(!P)return;i
   const foesOut=Object.entries(B.foes||{}).filter(([id])=>!(C&&(C.order||[]).some(o=>o.id===id)));
   const dmC=isDM()&&!tv?`<div class="tt-dmc"><b>Combat</b>${!C?`<span class="sub">Calls everyone on the table for initiative. Hidden monsters join when you reveal them.</span><button class="btn primary" data-tt="cstart">Start combat</button>`
       :`${foesOut.length?`<button class="btn sm" data-tt="foeinit">Roll for ${foesOut.length} monster${foesOut.length>1?'s':''}</button>`:''}
+       ${C.phase==='init'?`<div class="tt-surp"><span class="sub">Surprised (Disadvantage on initiative):</span>${party.filter(c=>(B.pcs||{})[c.id]).map(c=>[c.id,name(c.id)]).concat(Object.entries(B.foes||{}).filter(([,x])=>!x.hidden).map(([id,x])=>[id,x.name])).map(([id,n])=>`<button class="tt-chipb${window.TTX&&TTX.surprised&&TTX.surprised(id)?' on':''}" data-tt="surp" data-id="${esc(id)}">${esc(n)}</button>`).join('')}</div>`:''}
        ${C.phase==='init'?party.filter(c=>(B.pcs||{})[c.id]&&!(C.order||[]).some(o=>o.id===c.id)).map(c=>`<div class="tt-row tt-dminit"><span>${esc(name(c.id))}</span><input type="number" id="tt-di-${esc(c.id)}" placeholder="total"><button class="btn sm" data-tt="dminit" data-id="${esc(c.id)}">Set</button></div>`).join(''):''}
        <div class="tt-row">${C.phase==='init'?'<button class="btn sm primary" data-tt="cbegin">Begin the fight</button>':'<button class="btn sm primary" data-tt="cnext">Next turn</button>'}<button class="btn sm" data-tt="cend">End combat</button></div>`}</div>`:'';
   // the dice tray
@@ -555,16 +556,18 @@ function onUI(ev){const b=ev.target.closest('[data-tt]');if(!b)return;const a=b.
   else if(a==='tcrit'){readTray();tray.crit=b.checked;panel()}
   else if(a==='tclear'){Object.keys(tray.dice).forEach(k=>tray.dice[k]=0);tray.real='';tray.mod=0;tray.vs='';tray.crit=false;panel()}
   else if(a==='troll')trayRoll();
-  else if(a==='initroll'){const c=(H().party()||[]).find(x=>x.id===myId());const mod=+c.init||0,adv=hasAdvInit(c);const r=rollAndSend([{t:'d20',n:adv?2:1}],mod,'',{kind:'init',adv:adv?'adv':''});setTimeout(()=>pOp('init',{total:r.total,dex:dexMod(c),roll:r}),300)}
+  else if(a==='initroll'){const c=(H().party()||[]).find(x=>x.id===myId());const mod=+c.init||0,adv=hasAdvInit(c),sur=!!(window.TTX&&TTX.surprised&&TTX.surprised(myId()));const md=adv&&!sur?'adv':sur&&!adv?'dis':'';const r=rollAndSend([{t:'d20',n:md?2:1}],mod,sur?'Surprised: Disadvantage':'',{kind:'init',adv:md});setTimeout(()=>pOp('init',{total:r.total,dex:dexMod(c),roll:r}),300)}
   else if(a==='inittype'){const v=+((el.querySelector('#tt-d20')||{}).value||0);if(!(v>=1&&v<=20)){H().toast('Type the number on your d20 (1 to 20).',true);return}const c=(H().party()||[]).find(x=>x.id===myId());const mod=+c.init||0;
     const r=rollAndSend([],mod,'',{kind:'init',typed:true,values:[{t:'d20',v}]});pOp('init',{total:r.total,dex:dexMod(c),roll:r})}
   else if(a==='swap'){const w=(el.querySelector('#tt-swapw')||{}).value;if(w)pOp('swap',{id:myId(),with:w},`Swapped places with ${nameOf(w)}`)}
   else if(a==='dminit'){const v=+((el.querySelector('#tt-di-'+id)||{}).value||0);if(!v){H().toast('Type their initiative total.',true);return}const c=(H().party()||[]).find(x=>x.id===id)||{};dm('init',{id,kind:'pc',total:v,dex:dexMod(c)})}
   else if(a==='foeinit'){const C=CB();const out=Object.entries(B.foes||{}).filter(([fid])=>!(C.order||[]).some(o=>o.id===fid));if(!out.length)return;
     const r=rollAndSend(out.map(()=>({t:'d20',n:1})),0,'Initiative',{who:'DM',col:'#7a2a2a',names:out.map(([,x])=>x.name),cols:out.map(()=>'#8a2a2a'),at:{x:cam3.tx-.5,z:cam3.tz-.5}});
-    r.dice.forEach((d,i)=>{d.mod=+out[i][1].init||0});const list=out.map(([fid,x],i)=>({id:fid,kind:'foe',total:r.dice[i].v+(+x.init||0),dex:+x.init||0}));r.total=list.reduce((s,x)=>s+x.total,0);
+    const sur=out.map(([fid])=>!!(window.TTX&&TTX.surprised&&TTX.surprised(fid)));const second=rollValues(out.map(()=>({t:'d20',n:1})));
+    r.dice.forEach((d,i)=>{d.mod=+out[i][1].init||0;if(sur[i])d.v=Math.min(d.v,second[i].v)});const list=out.map(([fid,x],i)=>({id:fid,kind:'foe',total:r.dice[i].v+(+x.init||0),dex:+x.init||0}));r.total=list.reduce((s,x)=>s+x.total,0);
     setTimeout(()=>dm('inits',{list,roll:r}),300)}
   else if(a==='initdel')dm('init_del',{id});
+  else if(a==='surp'){if(window.TTX&&TTX.toggleSurp)TTX.toggleSurp(b.dataset.id)}
   else if(a==='cstart')dm('combat_start',{},'Initiative called');else if(a==='cbegin')dm('combat_begin',{},'The fight begins');else if(a==='cnext')dm('next');
   else if(a==='cend'){if(Date.now()-clearArm<4000){dm('combat_end',{},'Combat over');clearArm=0}else{clearArm=Date.now();H().toast('Click End combat again to finish the fight.')}}
   else if(a==='use'){pOp('use',{id:curId()&&b.dataset.v!=='reaction'?curId():(isDM()?curId():myId()),what:b.dataset.v,on:b.dataset.on==='true'})}
