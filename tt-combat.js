@@ -47,7 +47,8 @@ const exPen=id=>-2*exLv(id);
 const round=()=>{const C=K.CB();return C?C.round||1:0};
 // which of the creature's own saves/checks fail automatically
 function autoFail(id,ab){const c=conds(id);return (ab==='str'||ab==='dex')&&['paralyzed','stunned','unconscious','petrified'].some(k=>c.has(k))}
-function saveAdv(id,ab){const out={adv:[],dis:[]};const c=conds(id),m=marks(id);
+let magicCtx=false;
+function saveAdv(id,ab){const out={adv:[],dis:[]};const c=conds(id),m=marks(id);if(magicCtx&&foeOf(id)&&/Magic Resistance/i.test(R.monOf(foeOf(id)).traits||''))out.adv.push('Magic Resistance');
   if(ab==='dex'&&m.has('hasted'))out.adv.push('Haste');if(ab==='dex'&&m.has('dodging'))out.adv.push('Dodging');if(ab==='dex'&&c.has('restrained'))out.dis.push('Restrained');
   if(ab==='dex'&&m.has('dancing'))out.dis.push('Dancing');if(ab==='str'&&m.has('enfeebled'))out.dis.push('Enfeebled');if(ab==='str'&&m.has('enlarged'))out.adv.push('Enlarged');if(ab==='str'&&m.has('reduced'))out.dis.push('Reduced');
   const pc=pcOf(id);if(pc){(pc.entries||[]).forEach(e=>(e.fx||[]).forEach(f=>{if(f.w==='save'&&f.t==='adv'&&/gnome cunning/i.test(e.name)&&['int','wis','cha'].includes(ab))out.adv.push(e.name)}))}
@@ -192,15 +193,17 @@ function statsHTML(a){const f=foeOf(a);if(!f)return '';const m=R.monOf(f);const 
     <span class="sub">Resistant (blue) · immune (black) · vulnerable (red): click to toggle</span>${['res','imm','vul'].map(k=>`<div class="tx-cbs">${DT.map(t=>chip(k,t)).join('')}</div>`).join('')}
     <span class="sub">Condition immunities</span><div class="tx-cbs">${Object.keys(R.COND).map(k=>`<button class="tx-cb${(m.cimm||[]).includes(k)?' on':''}" style="--bc:#555" data-tt="x-stat" data-k="cimm" data-v="${k}">${R.COND[k].n}</button>`).join('')}</div>
     <div class="tt-row"><button class="btn sm primary" data-tt="x-statsave">Save stats</button></div></div>`}
-function menuHTML(a){if(menu==='stats')return statsHTML(a);if(menu==='castA')return castMenu(a,'A');if(menu==='castB')return castMenu(a,'B');if(menu==='attack')return attackMenu(a);if(menu==='cast')return castMenu(a);if(menu==='more')return moreMenu(a);if(menu==='cond')return condMenu(a);return ''}
+function fcastMenu(a){const sp=R.monOf(foeOf(a)).spells||{};const list=monSpells(a);
+  return `<div class="tx-menu"><span class="sub">Spell save DC ${spellDC(a)}${sp.hit!=null&&sp.hit!==''?`, ${sg(+sp.hit)} to hit`:''}. Cast at the spell’s level.</span>${list.map(x=>{const ok=abilReady(a,{n:x.n,rech:x.per});return `<button class="tx-sp${x.rule?'':' util'}${ok?'':' dim'}" data-tt="x-fcast" data-v="${esc(x.n)}"${ok?'':' disabled'} title="${esc(x.rule?(x.rule.note||''):'Not in the rules list: it will be logged as cast')}">${esc(x.n)}<i>${x.per?rechTxt(x.per):'at will'}</i></button>`}).join('')}</div>`}
+function menuHTML(a){if(menu==='fcast')return fcastMenu(a);if(menu==='stats')return statsHTML(a);if(menu==='castA')return castMenu(a,'A');if(menu==='castB')return castMenu(a,'B');if(menu==='attack')return attackMenu(a);if(menu==='cast')return castMenu(a);if(menu==='more')return moreMenu(a);if(menu==='cond')return condMenu(a);return ''}
 function weaponList(a){const pc=pcOf(a);if(pc&&!foeOf(a)){const ws=R.weaponsOf(pc);const ua=R.unarmedOf(pc);return ws.concat([ua])}
   const f=foeOf(a);if(f){const pm=marks(a).has('polymorphed')?null:null;return R.monOf(f).atks.filter(x=>!x.save).map((x,i)=>({key:'m'+i,name:x.n+(x.dmg2?` (+${x.dmg2} ${x.type2})`:''),dice:x.dmg,type:x.type,hit:x.hit,dmgBonus:0,reach:x.range?0:(x.reach||5),range:x.range||null,ranged:!!x.range,mon:x,held:true}))}
   const t=tokOf(a);if(t&&t.atks)return t.atks.filter(x=>!x.save).map((x,i)=>({key:'t'+i,name:x.n,dice:x.dmg,type:x.type,hit:x.hit,dmgBonus:0,reach:x.range?0:(x.reach||5),range:x.range||null,ranged:!!x.range,mon:x,held:true}));return []}
 function attackMenu(a){const ws=weaponList(a);const pc=pcOf(a)&&!foeOf(a)?pcOf(a):null;const mOk=pc&&(['fighter','barbarian','paladin','ranger','rogue'].includes(R.classOf(pc))||R.has(pc,/Weapon mastery|masteries/i));
-  const row=w=>`<button class="tx-w${w.held?'':' dim'}" data-tt="x-atk" data-v="${esc(w.key)}"><b>${esc(w.name)}</b><span>${w.save?`${AB[w.save]} save DC ${w.dc}`:sg(w.hit)+' to hit'} · ${esc(w.dice?(w.dice+(w.dmgBonus?sg(w.dmgBonus):'')):(w.dmgBonus||1))} ${esc(w.type)}${w.reach>5?` · reach ${w.reach} ft`:''}${w.range?` · ${w.range[0]}/${w.range[1]} ft`:''}${w.mastery&&mOk?' · '+cap(w.mastery):''}</span>${w.held?'':'<em>not in hand</em>'}</button>`;
+  const row=w=>w.mon&&!abilReady(a,w.mon)?`<button class="tx-w dim" disabled><b>${esc(w.name)}</b><span>${rechTxt(w.mon.rech)}</span><em>${String(w.mon.rech)[0]==='d'?'used up':'recharging'}</em></button>`:`<button class="tx-w${w.held?'':' dim'}" data-tt="x-atk" data-v="${esc(w.key)}"><b>${esc(w.name)}</b><span>${w.save?`${AB[w.save]} save DC ${w.dc}`:sg(w.hit)+' to hit'} · ${esc(w.dice?(w.dice+(w.dmgBonus?sg(w.dmgBonus):'')):(w.dmgBonus||1))} ${esc(w.type)}${w.reach>5?` · reach ${w.reach} ft`:''}${w.range?` · ${w.range[0]}/${w.range[1]} ft`:''}${w.mastery&&mOk?' · '+cap(w.mastery):''}</span>${w.held?'':'<em>not in hand</em>'}</button>`;
   const special=[];if(pc&&!foeOf(a)){special.push(`<button class="tx-w" data-tt="x-grapple"><b>Grapple</b><span>Unarmed: ${AB.str}/${AB.dex} save DC ${gsDC(pc)} or Grappled</span></button>`,`<button class="tx-w" data-tt="x-shove"><b>Shove</b><span>Unarmed: save DC ${gsDC(pc)} or pushed 5 ft / Prone</span></button>`);
     if(false)special.push(`<span class="sub tx-grp">Monk</span><button class="tx-w" data-tt="x-atk" data-v="martial"><b>Martial Arts strike</b><span>Bonus action: one unarmed strike (Stunning Strike and Punch and Grab can ride on it).</span></button>`,`<button class="tx-w" data-tt="x-atk" data-v="flurry"><b>Flurry of Blows</b><span>Bonus action, 1 Focus: ${R.levelOf(pc)>=10?3:2} unarmed strikes. Each hit can Addle, Push 15 ft or Topple; Stunning Strike and Punch and Grab too.</span></button>`)}
-  if(foeOf(a)||tokOf(a)){const m=foeOf(a)?R.monOf(foeOf(a)):tokOf(a);(m.atks||[]).forEach((x,i)=>{if(x.save)special.push(`<button class="tx-w" data-tt="x-mspell" data-v="${i}"><b>${esc(x.n)}</b><span>${AB[x.save]} save DC ${x.dc} · ${esc(x.dmg)} ${esc(x.type)}</span></button>`)})}
+  if(foeOf(a)||tokOf(a)){const m=foeOf(a)?R.monOf(foeOf(a)):tokOf(a);(m.atks||[]).forEach((x,i)=>{if(x.save){const ok=abilReady(a,x);special.push(`<button class="tx-w${ok?'':' dim'}" data-tt="x-mspell" data-v="${i}"${ok?'':' disabled'}><b>${esc(x.n)}</b><span>${AB[x.save]} save DC ${x.dc} · ${esc(x.dmg)} ${esc(x.type)}${x.rech?' · '+rechTxt(x.rech):''}</span>${ok?'':`<em>${String(x.rech)[0]==='d'?'used up':'recharging'}</em>`}</button>`)}})}
   if(K.isDM()&&foeOf(a))special.push(`<div class="tx-custom"><b>Custom attack</b><div class="tt-row"><input class="tx-num" id="tx-ca-hit" placeholder="+hit"><input class="tx-mid" id="tx-ca-dmg" placeholder="2d6+3"><select id="tx-ca-t">${DT.map(t=>`<option>${t}</option>`).join('')}</select><button class="btn sm" data-tt="x-catk">Use</button></div></div>`);
   return `<div class="tx-menu"><span class="sub">Pick a weapon, then click a target (or drag from the mini onto it). If it’s out of reach you’ll walk there first.</span>${ws.filter(w=>!w.mon||!w.mon.save).map(row).join('')}${special.join('')}</div>`}
 function slotPips(pc){const tot=R.slotsOf(pc),used=pc.slotUsed||{};if(!tot.length)return '';
@@ -272,15 +275,19 @@ function sectionsHTML(a){const pc=pcOf(a)&&!foeOf(a)?pcOf(a):null;const ts=turnS
   if(hasA)A.push(`<button class="tx-chip big${menu==='castA'?' on':''}" data-tt="x-menu" data-v="castA"${can('A')?'':' disabled'}>✦ Cast</button>`);
   if(K.inCombat()&&ts.mine&&!ts.usedA)A.push(`<button class="tx-chip" data-tt="x-dash"${can('A')?'':' disabled'} title="Double your movement this turn">Dash</button>`);
   items.filter(x=>CAT[x.k]==='A').forEach(x=>A.push(chip(x.k,x.l,x.t,'A')));
+  const fo=foeOf(a);const fm=fo?R.monOf(fo):null;
+  if(fm&&monSpells(a).length)A.push(`<button class="tx-chip big${menu==='fcast'?' on':''}" data-tt="x-menu" data-v="fcast"${can('A')?'':' disabled'}>✦ Cast</button>`);
   const Bn=[];if(hasB)Bn.push(`<button class="tx-chip big${menu==='castB'?' on':''}" data-tt="x-menu" data-v="castB"${can('B')?'':' disabled'}>✦ Cast</button>`);
   if(isMonk){const fl=usesLeft(pc,/^Focus Points/i);const n3=R.levelOf(pc)>=10?3:2;Bn.push(chip('x-bonusatk','Martial Arts strike','One unarmed strike: damage, grapple or shove.','B','data-v="martial"'),chip('x-bonusatk',`Flurry of Blows ×${n3}`,`1 Focus: ${n3} unarmed strikes. Each can damage, grapple or shove, and each hit can Addle, Push or Topple.`,'B','data-v="flurry"'+(fl===0?' disabled':'')));
     const fleet=R.has(pc,/Fleet Step/i)||/Fleet Step/i.test(JSON.stringify((pc.dnd||{}).acts||[]));const cnt=atkCount();if(fleet&&ts.usedB&&cnt.bonusBy&&cnt.bonusBy!=='wind'&&!cnt.once.fleet)Bn.push(`<button class="tx-chip big" data-tt="x-more" data-v="fleet" title="Fleet Step: Step of the Wind right after another bonus action">Step of the Wind (Fleet Step)</button>`)}
   items.filter(x=>CAT[x.k]==='B').forEach(x=>Bn.push(chip(x.k,x.l,x.t,'B')));
+  var LEG=[];if(fm&&fm.leg){const left=legLeft(a);const notMine=K.inCombat()&&K.curId()!==a;LEG=fm.legActs.map((o,i)=>`<button class="tx-chip" data-tt="x-leg" data-v="${i}"${notMine&&left>=(+o.cost||1)&&!incap(a)?'':' disabled'} title="${esc((o.text||'')+(notMine?'':' Used at the end of another creature’s turn.'))}">${esc(o.n)}${(+o.cost||1)>1?` <i>${o.cost}</i>`:''}</button>`);LEG.unshift(`<span class="tx-legn" title="Legendary actions left this round">${left}/${fm.leg}</span>`)}
+  var MRE=fm?fm.reacts.map((o,i)=>`<button class="tx-chip" data-tt="x-mreact" data-v="${i}"${!ts.usedR&&!incap(a)?'':' disabled'} title="${esc(o.text||'')}">${esc(o.n)}</button>`):[];
   if(pc&&!isMonk){const lights=weaponList(a).filter(w=>w.light&&!w.unarmed);if(lights.length>=2){const nick=lights.some(w=>w.mastery==='nick')&&(['fighter','barbarian','paladin','ranger','rogue'].includes(R.classOf(pc))||R.has(pc,/mastery|masteries/i));
     const lw=weaponList(a).find(w=>w.key===lastW[a]);const started=atkCount().n>0&&!!(lw&&lw.light);const tw=R.has(pc,/Two-Weapon Fighting/i);
     (nick?A:Bn).push(`<button class="tx-chip" data-tt="x-offhand"${(nick?(started&&!atkCount().once.nick):(can('B')&&started))?'':' disabled'} title="After attacking with a light weapon: one attack with a different light weapon${tw?' (Two-Weapon Fighting adds your modifier)':' (no ability modifier to damage)'}${nick?'. Nick: part of the Attack action, no bonus action.':''}">Off-hand attack${nick?' (Nick)':''}</button>`)}}
   if(pc&&R.has(pc,/^Shield Master/i)&&weaponList(a).length)Bn.push(`<button class="tx-chip" data-tt="x-smshove"${can('B')&&(ts.free||atkCount().n>0)?'':' disabled'} title="Shield Master: after the Attack action, shove a creature within 5 ft with your shield">Shield Master Shove</button>`);
-  const Rn=items.filter(x=>CAT[x.k]==='R').map(x=>chip(x.k,x.l,x.t,'R'));
+  const Rn=items.filter(x=>CAT[x.k]==='R').map(x=>chip(x.k,x.l,x.t,'R')).concat(MRE);
   const M=[];if(ts.left!=null)M.push(`<span class="tx-ft">${ts.left} ft left</span>`);items.filter(x=>CAT[x.k]==='M').forEach(x=>M.push(chip(x.k,x.l,x.t,'M')));
   const O=items.filter(x=>!CAT[x.k]).map(x=>`<button class="tx-chip ghost" data-tt="x-more" data-v="${x.k}" title="${esc(x.t)}">${x.l}</button>`);
   O.unshift(`<button class="tx-chip ghost${menu==='cond'?' on':''}" data-tt="x-menu" data-v="cond">Conditions</button>`);
@@ -288,6 +295,7 @@ function sectionsHTML(a){const pc=pcOf(a)&&!foeOf(a)?pcOf(a):null;const ts=turnS
   return `<div class="tx-secs"><div class="tx-sec">${head('Action',ts.usedA&&!ts.attacking,'A')}<div class="tx-chips">${A.join('')}</div></div>
     ${Bn.length?`<div class="tx-sec">${head('Bonus Action',ts.usedB,'B')}<div class="tx-chips">${Bn.join('')}</div></div>`:''}
     ${Rn.length?`<div class="tx-sec">${head('Reaction',ts.usedR,'R')}<div class="tx-chips">${Rn.join('')}</div></div>`:''}
+    ${LEG.length?`<div class="tx-sec"><div class="tx-sech"><b>Legendary Actions</b><em>${K.inCombat()&&K.curId()!==a?'after another creature’s turn':'not on its own turn'}</em></div><div class="tx-chips">${LEG.join('')}</div></div>`:''}
     ${M.length?`<div class="tx-sec">${head('Movement',false,'M')}<div class="tx-chips">${M.join('')}</div></div>`:''}
     <div class="tx-sec"><div class="tx-chips">${O.join('')}${U}</div></div></div>`}
 function condMenu(a){const mine=canControl(a);const cur=conds(a),mk=marks(a);
@@ -322,11 +330,14 @@ function prompts(){const out=[];const cur=K.curId(),rd=round();
   party().forEach(g=>{if(!canControl(g.id)||!(B().pcs||{})[g.id]||incap(g.id)||((K.CB()||{}).react||{})[g.id])return;if(!(g.entries||[]).some(e=>/Second Steel/i.test(e.name)&&e.active!==false))return;if(usesLeft(g,/Second Steel/i)===0)return;
     party().forEach(c=>{const h=hpOf(c.id);if(c.id===g.id||!h||h.hp>0||!(B().pcs||{})[c.id]||gapFt(g.id,c.id)>30)return;const k='ss-'+g.id+c.id+round();if(secondSkip.has(k)||Object.values(fxAll()).some(f=>f.kind==='seen'&&f.k==='second'&&f.on===g.id&&f.src===c.id))return;
       out.push({k,type:'second',on:g.id,f:{ally:c.id},text:`${nameOf(c.id)} is down. ${nameOf(g.id)}: Second Steel, move toward them and make one attack?`})})});
+  // Undead Fortitude: a monster at 0 HP gets a CON save
+  if(K.isDM()&&!K.tv)Object.keys(K.minis).forEach(id=>{const fo=foeOf(id);if(!fo)return;const h=hpOf(id);if(!h||h.hp>0)return;if(!/Undead Fortitude/i.test(R.monOf(fo).traits||''))return;if(Object.values(fxAll()).some(x=>x.kind==='seen'&&x.k==='ufort'&&x.on===id))return;out.push({k:'uf-'+id,type:'ufort',on:id,f:{},text:`${nameOf(id)} drops to 0 HP. Undead Fortitude: CON save to stay at 1 HP?`})});
   // dropping to 0: features that leave you at 1 instead
   party().forEach(c=>{const h=hpOf(c.id);if(!h||h.hp>0||!(B().pcs||{})[c.id]||!canControl(c.id))return;const ds=((B().pcs||{})[c.id]||{}).ds;if(ds&&(ds.s||ds.f))return;
     const saver=(c.entries||[]).find(e=>(/Relentless Endurance|Stone Token/i.test(e.name))&&+e.uses>0&&(e.left==null?+e.uses:+e.left)>0);if(saver)out.push({k:'zero-'+c.id+saver.id,type:'zero',on:c.id,f:{},ent:saver,text:`${nameOf(c.id)} drops to 0 HP. ${saver.name}: drop to 1 HP instead?`})});
   // reactions to a hit you just took: Deflect Attacks (monks), Parry (Battle Master)
   Object.entries(fxAll()).forEach(([k,f])=>{if(f.kind!=='hit')return;
+    if(f.parry){if(K.isDM()&&!K.tv&&exists(f.on)&&!((K.CB()||{}).react||{})[f.on]){const o=R.monOf(foeOf(f.on)).reacts.find(x=>x.kind==='parry');if(o)out.push({k,type:'parry',on:f.on,f,o,text:`${nameOf(f.src)} hit ${nameOf(f.on)} (${f.tot} vs AC ${f.ac}). ${o.n}: +${o.v||2} AC${f.tot<f.ac+(+o.v||2)?' turns it into a miss':' isn’t enough'}?`})}else out.push({k,type:'expire',f,silent:1,text:''});return}
     // Cutting Words from a bard within 60 ft (they control the bard, not the one who was hit)
     if(!f.miss&&!f.sentinel&&f.dmg>0&&!f.cw)party().forEach(c=>{if(!canControl(c.id)||!(B().pcs||{})[c.id]||!R.has(c,/^Bardic Inspiration/i)||!JSON.stringify((c.dnd||{}).acts||[]).includes('Cutting Words'))return;if(((K.CB()||{}).react||{})[c.id]||usesLeft(c,/^Bardic Inspiration/i)===0||gapFt(c.id,f.on)>60||incap(c.id)||!sees(c.id,f.src))return;
       out.push({k,type:'cutting',on:c.id,f,text:`${nameOf(f.src)} hit ${nameOf(f.on)} for ${f.dmg}. ${nameOf(c.id)}: Cutting Words to subtract 1d10 from the damage?`})});
@@ -353,6 +364,7 @@ function promptsHTML(){const P=prompts().filter(p=>!p.silent);if(!P.length&&!opp
     :p.type==='fall'?`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">Roll 1d6</button><input class="tx-num" id="tx-pr-${i}" placeholder="d6">`
     :p.type==='deflect'?`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">${p.sup?'Parry':'Deflect'}</button><button class="btn sm" data-tt="x-prskip" data-i="${i}">No</button>`
     :p.type==='cutting'||p.type==='riposte'||p.type==='sentinel'?`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">${p.type==='cutting'?'Cutting Words':p.type==='riposte'?'Riposte':'Attack'}</button><button class="btn sm" data-tt="x-prskip" data-i="${i}">No</button>`
+    :p.type==='parry'||p.type==='ufort'?`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">${p.type==='parry'?'Parry':'Roll CON save'}</button><button class="btn sm" data-tt="x-prskip" data-i="${i}">No</button>`
     :p.type==='burden'||p.type==='repulse2'||p.type==='second'?`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">${p.type==='burden'?'Share it':p.type==='second'?'Charge in':'Push'}</button><button class="btn sm" data-tt="x-prskip" data-i="${i}">No</button>`
     :p.type==='zero'?`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">Stay up</button>`
     :p.type==='selfres'?`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">End it</button>`
@@ -361,6 +373,11 @@ function promptsHTML(){const P=prompts().filter(p=>!p.silent);if(!P.length&&!opp
     :`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">${p.dmg?'Roll damage':'Apply'}</button>${p.dmg?`<input class="tx-num" id="tx-pr-${i}" placeholder="total">`:''}${p.optional?`<button class="btn sm" data-tt="x-prskip" data-i="${i}">Skip</button>`:''}`}</div></div>`).join('')}</div>`}
 async function resolvePrompt(i,skip){const p=prompts().filter(p=>!p.silent)[i];if(!p)return;const typed=+((K.el.querySelector('#tx-pr-'+i)||{}).value||0);const f=p.f;const rd=round();
   const markDone=(ph)=>{const nf={...f,id:p.k};if(f.kind==='zone'){nf.done={...(f.done||{}),[p.on]:rd+ph}}else nf.done=rd+ph;return nf};
+  if(skip&&p.type==='parry'){await act({who:p.on,fx:{del:[p.k]},noundo:true});return}
+  if(skip&&p.type==='ufort'){await act({who:p.on,fx:{add:[{id:'n'+rid(),kind:'seen',k:'ufort',on:p.on,src:p.on}]},noundo:true});return}
+  if(p.type==='parry'){const v=+p.o.v||2;const miss=f.tot<f.ac+v;await act({who:p.on,label:miss?`${nameOf(p.on)} parries: ${nameOf(f.src)}’s hit becomes a miss`:`${nameOf(p.on)} tries to parry, but ${f.tot} still beats AC ${f.ac+v}`,hp:miss?[{id:p.on,heal:f.dmg}]:[],fx:{del:[p.k]},use:['reaction'],anim:[{k:'buff',to:[center(p.on)],col:'#c0c8d0'}]});return}
+  if(p.type==='ufort'){const v=prompt(`Undead Fortitude: CON save DC 5 + the damage taken. Radiant damage or a critical hit means no save.\nDC?`,'');if(v===null)return;const dc=+v||10;const r=saveRoll(p.on,'con',dc);
+    await act({who:p.on,label:`${nameOf(p.on)}: Undead Fortitude, CON ${r.total} vs DC ${dc}${r.ok?': drops to 1 HP instead':': it stays down'}`,hp:r.ok?[{id:p.on,set:1}]:[],fx:{add:[{id:'n'+rid(),kind:'seen',k:'ufort',on:p.on,src:p.on}]}});return}
   if(skip&&(p.type==='burden'||p.type==='repulse2')){await act({who:p.on,fx:{add:[{...f,id:p.k,[p.type==='burden'?'sb':'rep']:1}]},noundo:true});return}
   if(skip&&p.type==='second'){secondSkip.add(p.k);K.panel();return}
   if(skip&&p.type==='cutting'){await act({who:p.on,fx:{add:[{...f,id:p.k,cw:1}]},noundo:true});return}
@@ -545,8 +562,8 @@ function confirmHTML(a){
       <div class="tt-row"><button class="btn primary" data-tt="x-castgo">${s.dmg||s.save||s.atk?'Cast and roll':'Cast'}</button><button class="btn sm" data-tt="x-back">Re-aim</button><button class="btn sm" data-tt="x-cancel">Cancel</button></div>`}
   return ''}
 function dmgText(a){const w=a.w;let t=`${w.dice||''}${w.dmgBonus?sg(w.dmgBonus):''} ${w.type}`;if(!w.dice)t=`${w.dmgBonus||1} ${w.type}`;return t}
-function spellAtkOf(id){const pc=pcOf(id);if(pc)return R.spellAtk(pc);const t=tokOf(id);return t&&t.hit||0}
-function spellDC(id){const pc=pcOf(id);let dc=pc?R.spellDC(pc):((tokOf(id)||{}).dc||13);if(marks(id).has('innate'))dc+=1;return dc}
+function spellAtkOf(id){const pc=pcOf(id);if(pc)return R.spellAtk(pc);const fs=foeOf(id)&&R.monOf(foeOf(id)).spells;if(fs&&fs.hit!=null&&fs.hit!=='')return +fs.hit;const t=tokOf(id);return t&&t.hit||0}
+function spellDC(id){const pc=pcOf(id);const fs=foeOf(id)&&R.monOf(foeOf(id)).spells;let dc=pc?R.spellDC(pc):fs&&fs.dc?+fs.dc:((tokOf(id)||{}).dc||13);if(marks(id).has('innate'))dc+=1;return dc}
 function spellSummary(a){const s=a.sp,L=a.slot,pc=pcOf(a.who);const lvl=pc?R.levelOf(pc):11;const parts=[];
   const dl=spellDice(s,L,lvl);if(dl.length)parts.push(dl.map(([d,t])=>`${d} ${t==='choose'?(a.dtype||'chosen type'):t}`).join(' + '));
   if(s.heal)parts.push(`heals ${healDice(s,L)}${s.heal.mod?` + ${R.castMod(pc)}`:''}`);if(s.thp)parts.push(`${s.thp.d}+${s.thp.add+(s.thp.up||0)*(L-s.l)} temp HP`);
@@ -677,14 +694,16 @@ async function applyAttack(){const a=act0,r=a.res,t=a.tg[0],w=a.w,pc=pcOf(a.who)
   const use=await countStrike(a);if(use===false)return;
   if(fxr.length)txt+=` (${fxr.join(', ')})`;
   const kind=w.ranged||(!w.reach&&w.range)?(/bow|crossbow/i.test(w.name)?'arrow':'throw'):'swing';
+  if(r.hit&&!r.crit&&hp[0]&&hp[0].dmg>0&&foeOf(t)&&w.reach&&R.monOf(foeOf(t)).reacts.some(o=>o.kind==='parry'))add.push({id:'h'+rid(),kind:'hit',parry:1,on:t,src:a.who,dmg:hp[0].dmg,tot:r.total,ac:r.ac,r0:round(),label:w.name});
   if(r.hit&&hp[0]&&hp[0].dmg>0&&pcOf(t)&&!foeOf(t))add.push({id:'h'+rid(),kind:'hit',on:t,src:a.who,dmg:hp[0].dmg,types:r.dmg.parts.map(p=>p.t),r0:round(),label:w.name,melee:!!w.reach});
   if(!r.hit&&w.reach&&pcOf(t)&&!foeOf(t))add.push({id:'h'+rid(),kind:'hit',miss:1,on:t,src:a.who,dmg:0,types:[],r0:round(),label:w.name,melee:1});
   // Sentinel: someone within 5 ft of a sentinel attacks a different target
   if(isFoe(a.who))party().forEach(c=>{if(c.id!==t&&(B().pcs||{})[c.id]&&R.has(c,/^Sentinel/i)&&gapFt(c.id,a.who)<=5&&!incap(c.id))add.push({id:'h'+rid(),kind:'hit',sentinel:c.id,on:c.id,src:a.who,dmg:0,types:[],r0:round(),label:w.name})});
   {const hpc=pcOf(t);if(hpc&&(hpc.entries||[]).some(e=>e.active!==false&&(e.fx||[]).some(x=>x.t==='atkdis'))&&!Object.values(fxAll()).some(f=>f.kind==='seen'&&f.on===t&&f.src===a.who))add.push({id:'s'+rid(),kind:'seen',on:t,src:a.who})}
+  if(w.mon&&w.mon.rech&&!a.spentDone){add.push(...spendFx(a.who,w.mon));a.spentDone=1}if(a.extraFx){add.push(...a.extraFx);a.extraFx=null}
   const ok=await act({who:a.who,atk:1,label:txt,hp,fx:{add:add.concat(concChecks(hp)),del},pos,use,roll:dmgRoll(r,t,w,a),anim:[{k:kind,from:center(a.who),to:[center(t)],col:a.col||'#d8d8d8',hit:r.hit,n:hp[0]?hp[0].dmg:0,crit:r.crit}]});
   nextStrike(a,ok)}
-async function countStrike(a){const cnt=atkCount();const pc=pcOf(a.who);if(!K.inCombat())return [];if(a.opp)return ['reaction'];if(a.offhand==='nick')return [];if(a.offhand==='bonus'||a.bonus){cnt.bonusBy='offhand';return ['bonus']}
+async function countStrike(a){const cnt=atkCount();const pc=pcOf(a.who);if(!K.inCombat())return [];if(a.free)return [];if(a.opp)return ['reaction'];if(a.offhand==='nick')return [];if(a.offhand==='bonus'||a.bonus){cnt.bonusBy='offhand';return ['bonus']}
   if(a.flurry){if(cnt.flurry===undefined){if(a.flurry!=='ma'&&pc&&!(await spendUse(pc,/^Focus Points/i,1,'Focus Points')))return false;cnt.flurry=1;cnt.bonusBy=a.flurry==='ma'?'martial':'flurry';return ['bonus']}cnt.flurry++;return []}
   cnt.n++;return cnt.n===1?['action']:[]}
 function nextStrike(a,ok){const cnt=atkCount();const nextW=a.w,who=a.who,fl=a.flurry,opp=a.opp;act0=null;preview3d();
@@ -723,7 +742,7 @@ async function castSpell(){const a=act0,s=a.sp,pc=pcOf(a.who);const L=a.slot;con
       row.hit=r.kept!==1&&(r.kept===20||tot>=ac);row.crit=r.kept===20;row.atk=tot;row.ac=ac;row.kept=r.kept;out.dice.push(...r.vals);
       if(row.hit&&dl.length){row.dmg=rollDmg(row.crit);out.dice.push(...row.dmg.dice);if(s.leap){const v=row.dmg.dice.filter(x=>x.t==='d8').map(x=>x.v);if(new Set(v).size<v.length)row.leap=1}}}
     else if(s.save&&!(s.saveOnlyFoe&&ally)){if(careful&&ally&&carefulLeft>0){row.save={ok:true,total:'auto',careful:1};carefulLeft--}else{
-        const cx=s.save==='dex'&&!s.noCover?(a.area?coverDex(a.area,id):(()=>{const c=coverOf(a.who,id);return c==='half'?2:c==='three'?5:0})()):0;let r=saveRoll(id,s.save,dc,svTyped[id],cx);if(heighten&&!svTyped[id]&&!r.auto){const r2=saveRoll(id,s.save,dc,null,cx);if(r2.total<r.total)r=r2;heighten=false}row.save=r}
+        const cx=s.save==='dex'&&!s.noCover?(a.area?coverDex(a.area,id):(()=>{const c=coverOf(a.who,id);return c==='half'?2:c==='three'?5:0})()):0;magicCtx=!s.notMagic;let r=saveRoll(id,s.save,dc,svTyped[id],cx);magicCtx=false;if(!r.ok&&!r.auto&&foeOf(id)&&lresLeft(id)>0&&(s.l>=1||s.cond||s.mark||s.save!=='dex')){r={...r,ok:true,lres:1};a.extraFx=(a.extraFx||[]).concat([{id:'L'+rid(),kind:'lres',on:id,r0:round()}]);row.lres=1}if(heighten&&!svTyped[id]&&!r.auto){const r2=saveRoll(id,s.save,dc,null,cx);if(r2.total<r.total)r=r2;heighten=false}row.save=r}
       if(shared){row.dmg={parts:shared.parts.map(p=>({...p,v:row.save.ok?(s.half?Math.floor(p.v/2):0):p.v})),dice:[]};
         // Evasion: DEX save for half → none on a success, half on a fail
         const tp=pcOf(id);if(s.save==='dex'&&s.half&&tp&&R.has(tp,/Evasion/i)&&!incap(id)){row.dmg.parts=shared.parts.map(p=>({...p,v:row.save.ok?0:Math.floor(p.v/2)}));row.evasion=1}
@@ -741,7 +760,7 @@ async function castSpell(){const a=act0,s=a.sp,pc=pcOf(a.who);const L=a.slot;con
   K.panel()}
 function spellResultHTML(a){const s=a.sp,r=a.res;const rows=r.rows.map(row=>{const id=row.id;let t=`<b>${esc(nameOf(id))}</b>`;
     if(row.atk!=null)t+=` ${row.hit?(row.crit?'CRIT':'hit'):'miss'} (${row.atk}${K.isDM()||!isFoe(id)?' vs AC '+row.ac:''})`;
-    if(row.save)t+=` ${row.save.careful?'protected (Careful Spell)':row.save.auto?'fails automatically':`save ${row.save.total}: ${row.save.ok?'success':'fail'}`}`;
+    if(row.save)t+=` ${row.save.careful?'protected (Careful Spell)':row.save.auto?'fails automatically':`save ${row.save.total}: ${row.lres?'fail, but uses Legendary Resistance: success':row.save.ok?'success':'fail'}`}`;
     if(row.dmg){const res=applyDef(id,row.dmg.parts,true);row.final=res.total;t+=` → <b>${res.total}</b> ${esc(res.lines.map(l=>l.t+(l.why?` (${l.why})`:'')).join(' + '))}${row.evasion?' (Evasion)':''}`}if(row.leap&&(a.leaps||0)<a.slot)t+=' · <b>two dice match: the orb can leap</b>';return `<li>${t}</li>`}).join('');
   return `<b>${esc(s.n)}</b>${r.heal!=null?`<span>Heals <b>${r.heal}</b> each</span>`:''}${r.thp!=null?`<span><b>${r.thp}</b> temp HP</span>`:''}<ul class="tx-res">${rows}</ul>
     <div class="tt-row"><button class="btn primary" data-tt="x-castapply">Apply</button><button class="btn sm" data-tt="x-cancel">Discard</button></div>`}
@@ -784,9 +803,9 @@ async function applySpell(){const a=act0,s=a.sp,r=a.res,pc=pcOf(a.who);const L=a
   if(conds(a.who).has('invisible')&&(s.dmg||s.save||s.atk))fxOn(a.who).filter(([,f])=>f.k==='invisible').forEach(([k])=>del.push(k));
   if(a.spendRe&&pc&&!(await spendUse(pc,a.spendRe,1)))return;
   if(rd0q(a,pc)===false)return;
-  const use=K.inCombat()?[a.quick?'bonus':s.t==='BA'?'bonus':s.t==='R'?'reaction':'action']:[];
+  const use=K.inCombat()&&!a.free?[a.quick?'bonus':s.t==='BA'?'bonus':s.t==='R'?'reaction':'action']:[];
   const slot=s.l>0&&pc?{lvl:L,d:1}:undefined;
-  await act({who:a.who,cast:1,castV:needsV(s.n),label:lab,hp,fx:{add:add.concat(concChecks(hp.filter(h=>h.id!==a.who||!s.c))),del},pos,use:a.free?[]:use,slot:a.free?undefined:slot,anim});
+  await act({who:a.who,cast:1,castV:needsV(s.n),label:lab,hp,fx:{add:add.concat(concChecks(hp.filter(h=>h.id!==a.who||!s.c))).concat(a.extraFx||[]),del},pos,use:a.free?[]:use,slot:a.free?undefined:slot,anim});
   const lp=r.rows.find(x=>x.leap);if(lp&&s.leap&&(a.leaps||0)<a.slot){const hitIds=(a.hitIds||[]).concat(r.rows.map(x=>x.id));act0={type:'spell',who:a.who,sp:s,slot:a.slot,title:`${s.n} leaps: pick a creature within 30 ft of ${nameOf(lp.id)}`,step:'aim',tg:[],tgN:1,col:s.col,dtype:a.dtype,free:1,leapFrom:lp.id,hitIds,leaps:(a.leaps||0)+1};K.panel();return}
   if(a.detonate)await act({who:a.who,fx:{del:[a.detonate]},noundo:true,label:'The cannon is gone'});
   act0=null;preview3d();K.panel()}
@@ -1050,7 +1069,7 @@ function helpHTML(){return `<div class="tx-actcard tx-help" style="--ac:#2b2418"
 /* ======================= monster sheet ======================= */
 function sheetHTML(id){const f=foeOf(id);if(!f)return '';if(!window._ttLoot&&!mbLib&&!sheetHTML.l){sheetHTML.l=1;mbLoad()}const m=R.monOf(f);const h=hpOf(id);const sc=m.scores||{};const sp=x=>x>=0?'+'+x:''+x;
   const line=(k,v)=>v?`<p><b>${k}</b> ${esc(v)}</p>`:'';const sizeN={S:'Small',M:'Medium',L:'Large',H:'Huge',G:'Gargantuan'}[f.size||'M']||'Medium';
-  const atk=x=>x.save?`<p><b><i>${esc(x.n)}.</i></b> ${AB[x.save]} save DC ${x.dc}${x.area?`, ${x.area.s}-ft ${x.area.t}`:''}${x.dmg?`: ${esc(x.dmg)} ${esc(x.type)}`:''}${x.rider?` (${esc(x.rider)})`:''}.</p>`
+  const atk=x=>x.save?`<p><b><i>${esc(x.n)}${x.rech?` (${rechTxt(x.rech)})`:''}.</i></b> ${AB[x.save]} save DC ${x.dc}${x.area?`, ${x.area.s}-ft ${x.area.t}`:''}${x.dmg?`: ${esc(x.dmg)} ${esc(x.type)}`:''}${x.rider?` (${esc(x.rider)})`:''}.</p>`
     :`<p><b><i>${esc(x.n)}.</i></b> ${x.range?'Ranged':'Melee'} attack: ${sp(+x.hit||0)} to hit, ${x.range?`range ${x.range[0]}/${x.range[1]} ft`:`reach ${x.reach||5} ft`}. <i>Hit:</i> ${esc(x.dmg||'')} ${esc(x.type||'')}${x.dmg2?` plus ${esc(x.dmg2)} ${esc(x.type2||'')}`:''}${x.rider?`; ${esc(({prone:'knocks Prone',push5:'pushes 5 ft',push10:'pushes 10 ft',grapple:'grapples',restrained:'restrains',poisoned:'poisons'})[x.rider]||x.rider)}`:''}.${x.note?' '+esc(x.note):''}</p>`;
   const multi=(m.atks||[]).filter(x=>(x.multi||1)>1);const loot=(window._ttLoot||{})[K.BID()+':'+id]||[];
   return `<div class="tx-actcard tx-sheet" style="--ac:#7a1f1f"><div class="tt-row" style="justify-content:space-between"><b>${esc(f.name)}</b><button class="btn sm" data-tt="x-sheetx">Close</button></div>
@@ -1059,6 +1078,10 @@ function sheetHTML(id){const f=foeOf(id);if(!f)return '';if(!window._ttLoot&&!mb
     <div class="tx-abl">${R.ABIL.map(a=>`<div><b>${AB[a]}</b><span>${sc[a]||10} (${sp(R.mod(sc[a]||10))})</span><em>save ${sp(R.monSave(f,a))}</em></div>`).join('')}</div><hr>
     ${line('Resistances',(m.res||[]).join(', '))}${line('Immunities',(m.imm||[]).join(', '))}${line('Vulnerabilities',(m.vul||[]).join(', '))}${line('Condition immunities',(m.cimm||[]).map(k=>R.COND[k]?R.COND[k].n:k).join(', '))}
     ${m.traits?`<p class="tx-tr">${esc(m.traits)}</p>`:''}<h4>Actions</h4>${multi.length?`<p><b><i>Multiattack.</i></b> ${multi.map(x=>`${x.multi} ${esc(x.n)} attacks`).join(' or ')}.</p>`:''}${(m.atks||[]).map(atk).join('')||'<p class="sub">No attacks set. Add them in Monsters.</p>'}
+    ${m.spells&&m.spells.list&&m.spells.list.length?`<p><b><i>Spellcasting.</i></b> DC ${spellDC(id)}${m.spells.hit!==''&&m.spells.hit!=null?`, ${sg(+m.spells.hit)} to hit`:''}. ${['','d1','d2','d3'].map(p=>{const l=m.spells.list.filter(x=>(x.per||'')===p);return l.length?`<b>${p?rechTxt(p):'At will'}:</b> ${l.map(x=>esc(x.n)+(p&&!abilReady(id,{n:x.n,rech:p})?' (used)':'')).join(', ')}`:''}).filter(Boolean).join('; ')}</p>`:''}
+    ${m.regen?`<p><b><i>Regeneration.</i></b> Regains ${m.regen} HP at the start of its turn.</p>`:''}${m.lres?`<p><b><i>Legendary Resistance (${lresLeft(id)}/${m.lres} left).</i></b> Used automatically when it fails a save against a leveled spell or a condition; undo it if you’d rather not.</p>`:''}
+    ${m.reacts.length?`<h4>Reactions</h4>${m.reacts.map(o=>`<p><b><i>${esc(o.n)}.</i></b> ${esc(o.text||(o.kind==='parry'?`+${o.v||2} AC against one melee hit.`:''))}</p>`).join('')}`:''}
+    ${m.leg?`<h4>Legendary Actions (${legLeft(id)}/${m.leg} left)</h4>${m.legActs.map(o=>`<p><b><i>${esc(o.n)}${(+o.cost||1)>1?` (Costs ${o.cost})`:''}.</i></b> ${esc(o.text||'')}</p>`).join('')}`:''}
     ${badgeList(id,true)}${loot.length?`<h4>Loot (hidden)</h4><ul class="tx-loot">${loot.map(x=>`<li>${esc(x.name)}${x.qty>1?' ×'+x.qty:''} <em>${esc(x.rarity||'')} · DC ${x.dc}${x.found?' · found':''}</em></li>`).join('')}</ul>`:''}
     <div class="tt-row"><button class="btn sm" data-tt="x-sheetact">Act as ${esc(f.name)}</button></div></div>`}
 
@@ -1146,7 +1169,7 @@ function lightTick(){const T=K.T;let changed=false;const a=ambient();
   while(ptPool.length<L.length){const p=new T.PointLight('#ffb050',0,10,1);p.userData.tx=1;const fl=new T.Mesh(new T.SphereGeometry(.12,10,8),new T.MeshBasicMaterial({color:'#ffd080'}));fl.visible=false;p.userData.fl=fl;K.root.add(p);K.root.add(fl);ptPool.push(p)}
   ptPool.forEach((p,i)=>{const l=L[i];if(!l){if(p.intensity){p.intensity=0;p.userData.fl.visible=false;changed=true}return}const y=l.on?1.4:.6;const ch=p.position.x!==l.c.x||p.position.z!==l.c.z||!p.intensity;p.color.set(l.col);p.distance=(l.b+l.d)/5+1;p.intensity=l.b?4:1.6;p.position.set(l.c.x,y,l.c.z);p.userData.fl.visible=!!l.fixed;p.userData.fl.position.set(l.c.x,.25,l.c.z);p.userData.fl.material.color.set(l.col);if(ch)changed=true});
   return changed}
-let orphT=0,orphPrev='';const secondSkip=new Set();
+let orphT=0,orphPrev='';let legPick=null;const secondSkip=new Set();
 function orphans(){if(!K.isDM()||K.tv||!K.ready||Date.now()-orphT<4000)return;orphT=Date.now();if(!party().length||!B().pcs)return;
   const dead=Object.entries(fxAll()).filter(([k,f])=>!k.startsWith('cfg')&&((f.kind==='tok'&&f.owner&&!exists(f.owner))||(f.on&&!exists(f.on)&&['cond','mark','light','hit'].includes(f.kind)))).map(([k])=>k).sort();
   const sig=dead.join(',');if(dead.length&&sig===orphPrev){orphPrev='';act({fx:{del:dead},noundo:true})}else orphPrev=sig}
@@ -1166,7 +1189,24 @@ const NOV=new Set(['Minor Illusion','True Strike','Catapult','Mind Spike','Messa
 const needsV=n=>!NOV.has(n);
 function silenced(id){if(marks(id).has('silenced'))return 'Silenced';const z=Object.values(fxAll()).find(f=>f.kind==='zone'&&f.silence&&inZone(f,id));return z?'inside '+z.n:''}
 function subtleOK(pc){return pc&&(R.has(pc,/Subtle Spell/i)||/Subtle Spell/i.test(JSON.stringify((pc.dnd||{}).acts||[])))}
-/* ======================= dice tray: what a roll adds up to ======================= */
+/* ======================= monster abilities ======================= */
+// recharge and per-day uses, legendary actions and resistance, monster reactions, spellcasting, regeneration
+const RECH=[['','Every turn'],['5','Recharge 5–6'],['6','Recharge 6'],['4','Recharge 4–6'],['d1','1/day'],['d2','2/day'],['d3','3/day']];
+const rechTxt=r=>(RECH.find(x=>x[0]===String(r||''))||['',''])[1];
+const spentN=(id,n)=>Object.values(fxAll()).filter(x=>x.kind==='spent'&&x.on===id&&x.n===n).length;
+function abilReady(id,x){if(!x||!x.rech)return true;const r=String(x.rech);if(r[0]==='d')return spentN(id,x.n)<+r.slice(1);return spentN(id,x.n)===0}
+const spendFx=(id,x)=>x&&x.rech?[{id:'u'+rid(),kind:'spent',on:id,n:x.n,rech:String(x.rech),r0:round()}]:[];
+const legLeft=id=>{const f=foeOf(id);if(!f)return 0;const m=R.monOf(f);return Math.max(0,m.leg-Object.values(fxAll()).filter(x=>x.kind==='la'&&x.on===id).reduce((a,x)=>a+(+x.cost||1),0))};
+const lresLeft=id=>{const f=foeOf(id);if(!f)return 0;return Math.max(0,R.monOf(f).lres-Object.values(fxAll()).filter(x=>x.kind==='lres'&&x.on===id).length)};
+// spells a monster can cast: "At will: A, B" / "1/day each: C"
+function monSpells(id){const f=foeOf(id);if(!f)return [];const sp=R.monOf(f).spells;if(!sp||!sp.list)return [];return sp.list.map(x=>({...x,rule:R.spellBy(x.n)}))}
+// start of a monster's own turn: legendary actions come back, recharges roll, regeneration
+async function monTurnStart(id){const f=foeOf(id);if(!f||!K.isDM()||K.tv)return;const m=R.monOf(f);const del=[],lab=[],hp=[];
+  Object.entries(fxAll()).forEach(([k,x])=>{if(x.on!==id)return;if(x.kind==='la')del.push(k);if(x.kind==='spent'&&/^\d$/.test(x.rech||'')){const v=K.rollValues([{t:'d6',n:1}])[0].v;if(v>=+x.rech){del.push(k);lab.push(`${x.n} recharges (rolled ${v})`)}else lab.push(`${x.n} doesn’t recharge (rolled ${v})`)}});
+  const h=hpOf(id);if(m.regen&&h&&h.hp>0&&h.hp<h.max&&!Object.values(fxAll()).some(x=>x.kind==='mark'&&x.k==='noregen'&&x.on===id)){hp.push({id,heal:m.regen});lab.push(`regains ${m.regen} HP (Regeneration)`)}
+  Object.entries(fxAll()).forEach(([k,x])=>{if(x.kind==='mark'&&x.k==='noregen'&&x.on===id)del.push(k)});
+  if(del.length||hp.length||lab.length)await act({who:id,label:lab.length?`${nameOf(id)}: ${lab.join('; ')}`:'',fx:{del},hp,noundo:!hp.length})}
+
 const SKILLS={acrobatics:'dex','animal-handling':'wis',arcana:'int',athletics:'str',deception:'cha',history:'int',insight:'wis',intimidation:'cha',investigation:'int',medicine:'wis',nature:'int',perception:'wis',performance:'cha',persuasion:'cha',religion:'int','sleight-of-hand':'dex',stealth:'dex',survival:'wis'};
 const ABN={str:'Strength',dex:'Dexterity',con:'Constitution',int:'Intelligence',wis:'Wisdom',cha:'Charisma'};
 const capW=x=>x.replace(/(^|-)([a-z])/g,(m,a,b)=>(a?' ':'')+b.toUpperCase());
@@ -1277,7 +1317,7 @@ function ui(a,b,ev){if(!a.startsWith('x-'))return false;const who=actor();
     case 'x-atk':{if(!who)break;const v=b.dataset.v;if(v==='martial'){const ua=weaponList(who).find(w=>w.unarmed);startAttack(who,ua);act0.flurry='ma';act0.title='Martial Arts strike: pick a target';break}if(v==='flurry'){const ua=weaponList(who).find(w=>w.unarmed);startAttack(who,ua);act0.flurry=1;act0.title='Flurry of Blows: pick a target';break}
       const w=weaponList(who).find(x=>x.key===v);if(w){lastW[who]=w.key;startAttack(who,w)}break}
     case 'x-catk':{const hit=+((K.el.querySelector('#tx-ca-hit')||{}).value||0),dmg=(K.el.querySelector('#tx-ca-dmg')||{}).value||'1d6',t=(K.el.querySelector('#tx-ca-t')||{}).value||'slashing';startAttack(who,{key:'custom',name:'Attack',dice:dmg,type:t,hit,dmgBonus:0,reach:5,held:true,mon:{}});break}
-    case 'x-mspell':{const f=foeOf(who);const x=(f?R.monOf(f).atks:(tokOf(who)||{}).atks||[])[+b.dataset.v];act0={type:'spell',who,sp:{n:x.n,l:0,r:x.area?0:(x.range||60),area:x.area||null,tg:x.area?null:{n:1,side:'foe'},save:x.save,half:true,dmg:[[x.dmg,x.type]],anim:x.area?'cone':'bolt',col:'#ff7a2a'},slot:0,title:x.n,step:'aim',tg:[],tgN:x.area?0:1,col:'#ff7a2a',fixedDC:x.dc};K.panel();break}
+    case 'x-mspell':{const f=foeOf(who);const x=(f?R.monOf(f).atks:(tokOf(who)||{}).atks||[])[+b.dataset.v];if(!abilReady(who,x)){H().toast(`${x.n} isn’t ready.`,true);break}act0={extraFx:spendFx(who,x),free:legPick?1:0,type:'spell',who,sp:{n:x.n,l:0,r:x.area?0:(x.range||60),area:x.area||null,tg:x.area?null:{n:1,side:'foe'},save:x.save,half:true,dmg:[[x.dmg,x.type]],anim:x.area?'cone':'bolt',col:'#ff7a2a'},slot:0,title:x.n,step:'aim',tg:[],tgN:x.area?0:1,col:'#ff7a2a',fixedDC:x.dc};K.panel();break}
     case 'x-grapple':case 'x-shove':act0={type:a.slice(2),who,title:a==='x-grapple'?'Grapple: pick a creature':'Shove: pick a creature',step:'aim',tg:[],col:'#d8a040',w:{reach:5,name:'Unarmed'},opt:'push'};K.panel();break;
     case 'x-cast':if(who)pickSlot(who,b.dataset.v);break;
     case 'x-slotpick':{const a2=act0;act0=null;startSpell(a2.who,a2.name,+b.dataset.v);break}
@@ -1300,6 +1340,20 @@ function ui(a,b,ev){if(!a.startsWith('x-'))return false;const who=actor();
     case 'x-amb':{const order=['bright','dim','dark'];const nx=order[(order.indexOf(ambient())+1)%3];act({label:`Light on the map: ${AMB[nx]}`,fx:{add:[{id:'cfglight',kind:'cfg',lvl:nx}]},noundo:true});break}
     case 'x-fxdel':act({label:`${(fxAll()[b.dataset.v]||{}).n||'Effect'} removed`,fx:{del:[b.dataset.v]}}).then(()=>K.panel());break;
     case 'x-fxput':{const sp=R.spellBy(b.dataset.v);if(!sp)break;act0={type:'place',sp,step:'aim',title:`Place ${sp.n}: click where its center goes`,tg:[],col:sp.col||'#8aa0c0'};K.panel();break}
+    case 'x-fcast':{const x=monSpells(who).find(y=>y.n===b.dataset.v);if(!x)break;if(!abilReady(who,{n:x.n,rech:x.per})){H().toast(`${x.n} is used up for the day.`,true);break}
+      menu=null;startSpell(who,x.n,x.rule?x.rule.l:0);if(act0){act0.extraFx=spendFx(who,{n:x.n,rech:x.per});if(legPick)act0.free=1}else if(x.per)act({who,fx:{add:spendFx(who,{n:x.n,rech:x.per})},noundo:true});legPick=null;break}
+    case 'x-leg':(async()=>{const f=foeOf(who);const m=R.monOf(f);const o=m.legActs[+b.dataset.v];if(!o)return;const cost=+o.cost||1;if(legLeft(who)<cost){H().toast(`${nameOf(who)} has ${legLeft(who)} legendary action${legLeft(who)===1?'':'s'} left.`,true);return}
+      await act({who,label:`${nameOf(who)} uses a legendary action: ${o.n}${cost>1?` (costs ${cost})`:''}${o.text?'. '+o.text:''}`,fx:{add:[{id:'la'+rid(),kind:'la',on:who,cost,r0:round()}]},noundo:true});
+      if(o.use!==''&&o.use!=null){const x=m.atks.find(y=>y.n===o.use);const sp=!x&&monSpells(who).find(y=>y.n===o.use);legPick=1;
+        if(x&&x.save){const i=m.atks.indexOf(x);ui('x-mspell',{dataset:{v:String(i)}});}else if(x){const w=weaponList(who).find(y=>y.mon===x||y.mon&&y.mon.n===x.n);if(w){actorPick=who;startAttack(who,w);act0.free=1;act0.title=`Legendary: ${w.name}`}}else if(sp)ui('x-fcast',{dataset:{v:sp.n}});
+        legPick=null;if(act0)act0.free=1}K.panel()})().catch(e=>console.error('leg',e));break;
+    case 'x-mreact':(async()=>{const f=foeOf(who);const o=R.monOf(f).reacts[+b.dataset.v];if(!o)return;if(((K.CB()||{}).react||{})[who]){H().toast(`${nameOf(who)} already used its reaction.`,true);return}
+      if(o.use){const x=R.monOf(f).atks.find(y=>y.n===o.use);const w=x&&weaponList(who).find(y=>y.mon&&y.mon.n===x.n);if(w){actorPick=who;startAttack(who,w);act0.opp=1;act0.title=`Reaction: ${o.n}`;K.panel();return}}
+      await act({who,label:`${nameOf(who)} uses its reaction: ${o.n}${o.text?'. '+o.text:''}`,use:K.inCombat()?['reaction']:[]});})();break;
+    case 'x-mbr':mbRead();mbEdit.reacts=(mbEdit.reacts||[]).concat([{n:'Parry',kind:'parry',v:2,text:''}]);K.panel();break;
+    case 'x-mbrdel':mbRead();mbEdit.reacts.splice(+b.dataset.i,1);K.panel();break;
+    case 'x-mbla':mbRead();mbEdit.legActs=(mbEdit.legActs||[]).concat([{n:'',cost:1,use:'',text:''}]);if(!mbEdit.leg)mbEdit.leg=3;K.panel();break;
+    case 'x-mbladel':mbRead();mbEdit.legActs.splice(+b.dataset.i,1);K.panel();break;
     case 'x-mswap':if(act0){act0.mswap=b.dataset.v===act0.w.mastery?null:b.dataset.v;K.panel()}break;
     case 'x-heroic':if(act0&&act0.res){atkCount().once.heroic=1;act0.reroll=1;act0.step='confirm';if(act0.res.typed){act0.res=null;K.panel();H().toast('Heroic Inspiration: roll the d20 again and type the new number.')}else rollAttack()}break;
     case 'x-umode':if(act0){act0.umode=b.dataset.v;K.panel()}break;
@@ -1341,14 +1395,14 @@ function watchOpps(){if(!K.inCombat()){prevPos={};opps=[];return}const C=K.CB();
       if(gapFt(x,id,null,old)<=r&&gapFt(x,id)>r&&!opps.some(o=>o.att===x&&o.tgt===id))opps.push({att:x,tgt:id,at:now})})})}
 function oppsHTML(){if(!opps.length)return '';return opps.map((o,i)=>`<div class="tx-prompt"><span>${esc(nameOf(o.tgt))} moved out of ${esc(nameOf(o.att))}’s reach. Opportunity attack?</span><div class="tt-row"><button class="btn sm primary" data-tt="x-opp" data-i="${i}">Attack</button><button class="btn sm" data-tt="x-oppno" data-i="${i}">Let it go</button></div></div>`).join('')}
 let lastCur=null;
-function onTurnChange(){const cur=K.curId();if(cur===lastCur)return;lastCur=cur;if(!cur)return;actorPick=null;menu=null;
+function onTurnChange(){const cur=K.curId();if(cur===lastCur)return;lastCur=cur;if(!cur)return;actorPick=null;menu=null;if(foeOf(cur))monTurnStart(cur);
   if(K.isDM()&&!K.tv||K.tv&&!hideInOrder(cur)||canControl(cur)){const c=center(cur);if(c)K.flyTo(c.x,c.z)}}
 async function sync(wasCur){if(!K.ready)return;onTurnChange();
   // party HP and spell slots live on the character sheets
   try{const r=await H().api('/rest/v1/docs?kind=eq.char&select=id,hp:data->hp,slotUsed:data->slotUsed');(r||[]).forEach(x=>{const c=pcOf(x.id);if(c){if(x.hp!=null)c.hp=x.hp;c.slotUsed=x.slotUsed||{}}});K.syncMinis()}catch(e){}
   drawFx();watchOpps();K.panel();autoEnd();
   const an=B().anim;if(an&&lastAnimN!==null&&an.n!==lastAnimN)playAnims(an.list||[]);lastAnimN=an?an.n:0;
-  if(act0&&!exists(act0.who))act0=null;
+  if(act0&&!exists(act0.who))act0=null
   // auto-clear: markers that ended at the start of this creature's turn, effects of finished concentration
   autoClean()}
 let cleaning=0;
@@ -1375,7 +1429,7 @@ const STARTERS=[
  {name:'Ogre',look:'brute',col:'#8a6a4a',size:'L',cr:'2',ac:11,hp:68,hd:'8d10+24',speed:40,scores:{str:19,dex:8,con:16,int:5,wis:7,cha:7},atks:[{n:'Greatclub',kind:'melee',hit:6,dmg:'2d8+4',type:'bludgeoning',reach:5},{n:'Javelin',kind:'ranged',hit:6,dmg:'2d6+4',type:'piercing',range:'30/120'}]},
  {name:'Owlbear',look:'brute',col:'#6a5a3a',size:'L',cr:'3',ac:13,hp:59,hd:'7d10+21',speed:40,scores:{str:20,dex:12,con:17,int:3,wis:12,cha:7},traits:'Multiattack: two Rend attacks.',atks:[{n:'Rend',kind:'melee',hit:7,dmg:'2d8+5',type:'slashing',reach:5,multi:2}]},
  {name:'Giant Spider',look:'spider',col:'#2a2a2a',size:'L',cr:'1',ac:14,hp:26,hd:'4d10+4',speed:30,scores:{str:14,dex:16,con:12,int:2,wis:11,cha:4},traits:'Spider Climb. Web Walker.',atks:[{n:'Bite',kind:'melee',hit:5,dmg:'1d8+3',type:'piercing',dmg2:'2d6',type2:'poison',reach:5},{n:'Web (Recharge 5–6)',kind:'save',save:'dex',dc:13,dmg:'',type:'',rider:'restrained',range:'60',note:'DEX save or Restrained by webbing.'}]},
- {name:'Bandit Captain',look:'humanoid',col:'#5a2a2a',size:'M',cr:'2',ac:15,hp:52,hd:'8d8+16',speed:30,scores:{str:15,dex:16,con:14,int:14,wis:11,cha:14},saves:{str:4,dex:5,wis:2},traits:'Multiattack: two attacks. Parry (reaction): +2 AC against one melee attack.',atks:[{n:'Scimitar',kind:'melee',hit:5,dmg:'1d6+3',type:'slashing',reach:5,multi:2},{n:'Pistol',kind:'ranged',hit:5,dmg:'1d10+3',type:'piercing',range:'30/90'}]},
+ {reacts:[{n:'Parry',kind:'parry',v:2,text:'Adds 2 to its AC against one melee attack that would hit it. It must see the attacker and be holding a weapon.'}],name:'Bandit Captain',look:'humanoid',col:'#5a2a2a',size:'M',cr:'2',ac:15,hp:52,hd:'8d8+16',speed:30,scores:{str:15,dex:16,con:14,int:14,wis:11,cha:14},saves:{str:4,dex:5,wis:2},traits:'Multiattack: two attacks. Parry (reaction): +2 AC against one melee attack.',atks:[{n:'Scimitar',kind:'melee',hit:5,dmg:'1d6+3',type:'slashing',reach:5,multi:2},{n:'Pistol',kind:'ranged',hit:5,dmg:'1d10+3',type:'piercing',range:'30/90'}]},
  {name:'Dire Wolf',look:'beast',col:'#4e4840',size:'L',cr:'1',ac:14,hp:22,hd:'3d10+6',speed:50,scores:{str:17,dex:15,con:15,int:3,wis:12,cha:7},traits:'Pack Tactics: Advantage on an attack if an ally is within 5 ft of the target.',atks:[{n:'Bite',kind:'melee',hit:5,dmg:'1d10+3',type:'piercing',reach:5,rider:'prone',note:'If the target is Large or smaller, it has the Prone condition.'}]}];
 let lootFor=null,lootFound=[];
 function invBonus(c){const sk=(c.dnd&&c.dnd.skills)||{};const k=Object.keys(sk).find(x=>/invest/i.test(x));const p=k?(typeof sk[k]==='object'?+(sk[k].prof??0):+sk[k]||0):0;const half=c.dnd&&c.dnd.half&&!p?Math.floor(R.profOf(c)/2):0;return R.abMod(c,'int')+p*R.profOf(c)+half}
@@ -1409,7 +1463,7 @@ function mbForm(){const m=mbEdit;const inp=(k,v,cls='tx-num',ph='')=>`<input cla
       <input class="tx-mid" data-mba="${i}:dmg2" value="${esc(x.dmg2||'')}" placeholder="+ extra dice"><select data-mba="${i}:type2">${['',...DT].map(t=>`<option${x.type2===t?' selected':''}>${t}</option>`).join('')}</select></div>
     <div class="tt-row">${x.kind==='ranged'?`<input class="tx-mid" data-mba="${i}:range" value="${esc(x.range||'')}" placeholder="80/320">`:x.kind==='save'?`<select data-mba="${i}:area">${AREAS.map(([a,b])=>`<option value="${a}"${(x.area||'')===a?' selected':''}>${b}</option>`).join('')}</select><input class="tx-num" data-mba="${i}:asize" value="${esc(x.asize||'')}" placeholder="ft"><input class="tx-num" data-mba="${i}:range" value="${esc(x.range||'')}" placeholder="range">`:`<input class="tx-num" data-mba="${i}:reach" value="${esc(x.reach||5)}" placeholder="reach">`}
       <select data-mba="${i}:rider">${RIDERS.map(([a,b])=>`<option value="${a}"${(x.rider||'')===a?' selected':''}>${b}</option>`).join('')}</select>${['grapple','poisoned','paralyzed','frightened','blinded','stunned'].includes(x.rider)?`<input class="tx-num" data-mba="${i}:rdc" value="${esc(x.rdc||'')}" placeholder="DC">`:''}
-      <label class="tt-in">×<input class="tx-num" data-mba="${i}:multi" value="${esc(x.multi||1)}" title="Attacks with this per turn (Multiattack)"></label></div>
+      <label class="tt-in">×<input class="tx-num" data-mba="${i}:multi" value="${esc(x.multi||1)}" title="Attacks with this per turn (Multiattack)"></label><select data-mba="${i}:rech" title="How often it can be used">${RECH.map(([a,b])=>`<option value="${a}"${String(x.rech||'')===a?' selected':''}>${b}</option>`).join('')}</select></div>
     <input class="tx-wide" data-mba="${i}:note" value="${esc(x.note||'')}" placeholder="Note shown on a hit (optional)"></div>`;
   const dexm=modOf(m.scores.dex);
   return `<div class="tx-actcard tx-mb" style="--ac:#5a2a2a"><div class="tt-row" style="justify-content:space-between"><b>${esc(m.name||'Monster')}</b><span><button class="btn sm primary" data-tt="x-mbsave">Save</button> <button class="btn sm" data-tt="x-mbback">Back</button></span></div>
@@ -1425,18 +1479,30 @@ function mbForm(){const m=mbEdit;const inp=(k,v,cls='tx-num',ph='')=>`<input cla
     <div class="tt-row" style="justify-content:space-between"><b class="tx-mh">Loot (hidden until someone searches the body)</b><button class="btn sm" data-tt="x-mbloot">+ Add</button></div>
     ${(m.loot||[]).map((x,i)=>`<div class="tt-row tx-lootrow"><input class="tx-mid" data-mbl="${i}:name" value="${esc(x.name||'')}" placeholder="Item, or 25 gp"><input class="tx-num" data-mbl="${i}:qty" value="${esc(x.qty||1)}" title="How many"><select data-mbl="${i}:rarity">${RARITY.map(([a,b])=>`<option value="${a}"${(x.rarity||'common')===a?' selected':''}>${b}</option>`).join('')}</select><input class="tx-num" data-mbl="${i}:dc" value="${esc(x.dc||'')}" placeholder="DC" title="Investigation DC (blank: by rarity)"><button class="btn sm" data-tt="x-mblootdel" data-i="${i}">×</button><input class="tx-wide" data-mbl="${i}:desc" value="${esc(x.desc||'')}" placeholder="What it is (shows in their inventory)"></div>`).join('')}
     <div class="tt-row" style="justify-content:space-between"><b class="tx-mh">Attacks and actions</b><button class="btn sm" data-tt="x-mbatk">+ Add</button></div>${m.atks.map(atk).join('')}
+    <div class="tt-row" style="justify-content:space-between"><b class="tx-mh">Reactions</b><button class="btn sm" data-tt="x-mbr">+ Add</button></div>
+    ${(m.reacts||[]).map((x,i)=>`<div class="tx-matk"><div class="tt-row"><input class="tx-mid" data-mbr="${i}:n" value="${esc(x.n||'')}" placeholder="Parry"><select data-mbr="${i}:kind">${[['parry','+AC against one melee hit'],['atk','Makes an attack'],['text','Something else']].map(([a,b])=>`<option value="${a}"${(x.kind||'text')===a?' selected':''}>${b}</option>`).join('')}</select>${x.kind==='parry'?`<input class="tx-num" data-mbr="${i}:v" value="${esc(x.v||2)}" title="AC bonus">`:''}${x.kind==='atk'?`<select data-mbr="${i}:use">${m.atks.map(y=>`<option${x.use===y.n?' selected':''}>${esc(y.n)}</option>`).join('')}</select>`:''}<button class="btn sm" data-tt="x-mbrdel" data-i="${i}">×</button></div><input class="tx-wide" data-mbr="${i}:text" value="${esc(x.text||'')}" placeholder="What it does (shown when used)"></div>`).join('')}
+    <div class="tt-row" style="justify-content:space-between"><b class="tx-mh">Legendary</b><span><label class="tt-in">Actions per round ${inp('leg',m.leg||'')}</label> <label class="tt-in">Legendary Resistance per day ${inp('lres',m.lres||'')}</label> <button class="btn sm" data-tt="x-mbla">+ Option</button></span></div>
+    ${(m.legActs||[]).map((x,i)=>`<div class="tt-row tx-matk"><input class="tx-mid" data-mbla="${i}:n" value="${esc(x.n||'')}" placeholder="Name"><label class="tt-in">Cost <input class="tx-num" data-mbla="${i}:cost" value="${esc(x.cost||1)}"></label><select data-mbla="${i}:use"><option value="">Just a note</option>${m.atks.map(y=>`<option${x.use===y.n?' selected':''}>${esc(y.n)}</option>`).join('')}${((m.spells||{}).list||[]).map(y=>`<option${x.use===y.n?' selected':''}>${esc(y.n)}</option>`).join('')}</select><input class="tx-wide" data-mbla="${i}:text" value="${esc(x.text||'')}" placeholder="What it does"><button class="btn sm" data-tt="x-mbladel" data-i="${i}">×</button></div>`).join('')}
+    <div class="tt-row" style="justify-content:space-between"><b class="tx-mh">Spellcasting</b><span><label class="tt-in">DC <input class="tx-num" data-mbsp="dc" value="${esc((m.spells||{}).dc||'')}"></label> <label class="tt-in">To hit <input class="tx-num" data-mbsp="hit" value="${esc((m.spells||{}).hit??'')}"></label></span></div>
+    <textarea data-mbsp="txt" rows="2" placeholder="At will: Mage Hand, Minor Illusion&#10;1/day each: Fireball, Hold Person">${esc((m.spells||{}).txt||'')}</textarea>
+    <div class="tt-row"><label class="tt-in">Regeneration: HP at the start of its turn ${inp('regen',m.regen||'')}</label><span class="sub">Stops for a turn if you mark it in the notes (acid or fire); the DM can skip it.</span></div>
     <div class="tt-row"><button class="btn sm primary" data-tt="x-mbsave">Save</button><button class="btn sm" data-tt="x-mbback">Back</button></div></div>`}
 // pull the form into the monster being edited
-function mbRead(){if(!mbEdit||!K.el)return;const m=mbEdit;K.el.querySelectorAll('[data-mb]').forEach(i=>{const k=i.dataset.mb;let v=i.value;if(['ac','hp','speed','fly'].includes(k))v=+v||0;m[k]=v});
+const spellList=txt=>{const out=[];String(txt||'').replace(/\r/g,'').split(/\n|(?=(?:At will|\d\/day)[^:]*:)/i).forEach(line=>{const mm=line.match(/^\s*(At will|(\d)\/day)[^:]*:\s*(.+)$/i);if(!mm)return;const per=mm[2]?'d'+mm[2]:'';mm[3].split(',').map(x=>x.replace(/\(.*?\)|\*/g,'').replace(/\.$/,'').trim()).filter(Boolean).forEach(n=>{const r=R.spellBy(n)||R.SPELLS.find(y=>y.n.toLowerCase()===n.toLowerCase());out.push({n:r?r.n:n.replace(/\b\w/g,c=>c.toUpperCase()),per})})});return out};
+function mbRead(){if(!mbEdit||!K.el)return;const m=mbEdit;K.el.querySelectorAll('[data-mb]').forEach(i=>{const k=i.dataset.mb;let v=i.value;if(['ac','hp','speed','fly','leg','lres','regen'].includes(k))v=+v||0;m[k]=v});
+  m.reacts=m.reacts||[];K.el.querySelectorAll('[data-mbr]').forEach(i=>{const [n,k]=i.dataset.mbr.split(':');const x=m.reacts[+n];if(x)x[k]=k==='v'?+i.value||2:i.value});
+  m.legActs=m.legActs||[];K.el.querySelectorAll('[data-mbla]').forEach(i=>{const [n,k]=i.dataset.mbla.split(':');const x=m.legActs[+n];if(x)x[k]=k==='cost'?+i.value||1:i.value});
+  const spd=K.el.querySelector('[data-mbsp="dc"]');if(spd){const txt=K.el.querySelector('[data-mbsp="txt"]').value;const hit=K.el.querySelector('[data-mbsp="hit"]').value;m.spells={dc:+spd.value||'',hit:hit===''?'':+hit,txt,list:spellList(txt)}}
   K.el.querySelectorAll('[data-mbs]').forEach(i=>{m.scores[i.dataset.mbs]=+i.value||10});
   K.el.querySelectorAll('[data-mbv]').forEach(i=>{const a=i.dataset.mbv;if(i.value===''||isNaN(+i.value))delete m.saves[a];else m.saves[a]=+i.value});
   m.loot=m.loot||[];K.el.querySelectorAll('[data-mbl]').forEach(i=>{const [n,k]=i.dataset.mbl.split(':');const x=m.loot[+n];if(!x)return;x[k]=k==='qty'||k==='dc'?(i.value===''?'':+i.value):i.value});
   K.el.querySelectorAll('[data-mba]').forEach(i=>{const [n,k]=i.dataset.mba.split(':');const x=m.atks[+n];if(!x)return;let v=i.value;if(['hit','dc','multi','reach','asize','rdc'].includes(k))v=v===''?'':+v;x[k]=v})}
 // what the table and combat need from a library monster
 function mbToFoe(m){const atks=(m.atks||[]).map(x=>{const o={n:x.n||'Attack',dmg:x.dmg||'',type:x.type||'bludgeoning',multi:+x.multi||1};if(x.dmg2){o.dmg2=x.dmg2;o.type2=x.type2||o.type}if(x.rider){o.rider=x.rider;if(x.rdc)o.dc=+x.rdc}if(x.note)o.note=x.note;
+    if(x.rech)o.rech=String(x.rech);
     if(x.kind==='save'){o.save=x.save||'dex';o.dc=+x.dc||12;if(x.area){const sz=+x.asize||15;o.area={t:x.area,s:x.area==='sphere'?Math.max(5,sz):sz}}else if(x.range)o.range=+String(x.range).split('/')[0]||60}
     else{o.hit=+x.hit||0;if(x.kind==='ranged'){const rr=String(x.range||'80/320').split('/').map(Number);o.range=[rr[0]||30,rr[1]||rr[0]||30]}else o.reach=+x.reach||5}return o});
-  return {kind:m.look,size:m.size,col:m.col,ac:+m.ac||10,max:+m.hp||1,speed:+m.speed||30,fly:+m.fly||0,cr:m.cr,scores:m.scores,saves:Object.fromEntries(R.ABIL.map(a=>[a,m.saves[a]!=null&&m.saves[a]!==''?+m.saves[a]:modOf(m.scores[a])])),res:m.res||[],imm:m.imm||[],vul:m.vul||[],cimm:m.cimm||[],notes:m.traits||'',atks}}
+  return {kind:m.look,size:m.size,col:m.col,ac:+m.ac||10,max:+m.hp||1,speed:+m.speed||30,fly:+m.fly||0,cr:m.cr,scores:m.scores,saves:Object.fromEntries(R.ABIL.map(a=>[a,m.saves[a]!=null&&m.saves[a]!==''?+m.saves[a]:modOf(m.scores[a])])),res:m.res||[],imm:m.imm||[],vul:m.vul||[],cimm:m.cimm||[],notes:m.traits||'',atks,leg:+m.leg||0,legActs:(m.legActs||[]).filter(x=>x.n),lres:+m.lres||0,reacts:(m.reacts||[]).filter(x=>x.n),spells:m.spells&&m.spells.list&&m.spells.list.length?{dc:+m.spells.dc||'',hit:m.spells.hit,list:m.spells.list}:null,regen:+m.regen||0}}
 function freeCell(n){const occ=K.occupied();const out=[];for(let r=0;r<14&&out.length<n;r++)for(let dz=-r;dz<=r&&out.length<n;dz++)for(let dx=-r;dx<=r&&out.length<n;dx++){const x=16+dx,z=12+dz;if(K.canStand(x,z,1)&&!occ[K.key(x,z)]&&!out.some(p=>Math.abs(p.x-x)<2&&Math.abs(p.z-z)<2))out.push({x,z})}return out}
 let lootAdd={};
 async function mbAdd(id){const m=mbLib.find(x=>x.id===id);if(!m)return;const n=Math.max(1,Math.min(12,+(mbCount[id]||1)));const spots=freeCell(n);const have=Object.values(K.allFoes()).filter(f=>(f.name||'').startsWith(m.name)).length;const st=mbToFoe(m);
@@ -1475,10 +1541,24 @@ function mbParse(txt){const t=String(txt||'').replace(/\r/g,'').replace(/[−–
   const re2=/([A-Z][\w' ()\-–,/]{1,40}?)\.\s*(?:(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) Saving Throw:\s*DC\s*(\d+)|[^.]*?DC\s*(\d+)\s*(Strength|Dexterity|Constitution|Intelligence|Wisdom|Charisma) saving throw)[^]*?(?:(\d+)-foot[- ](Cone|Line|Sphere|Emanation|radius)|)[^]*?(?:\d+\s*\(([^)]+)\)\s*(\w+)\s*damage)?/g;
   while((x=re2.exec(actText))){const ab=(x[2]||x[5]||'Dexterity').slice(0,3).toLowerCase();const o={n:x[1].trim(),kind:'save',save:ab,dc:+(x[3]||x[4]),dmg:(x[8]||'').replace(/\s/g,''),type:(x[9]||'').toLowerCase()};
     if(x[6]){const a=x[7].toLowerCase();o.area=a==='cone'?'cone':a==='line'?'line':'sphere';o.asize=+x[6]}if(!atks.some(y=>y.n===o.n))atks.push(o)}
+  atks.filter(o=>o.kind==='save').forEach(o=>{const i=actText.indexOf(o.n);if(i<0)return;const seg=actText.slice(i,i+260);const ar=seg.match(/(\d+)-foot[- ](Cone|Line|Sphere|Emanation|radius|Cube)/i);if(ar&&!o.area){const t=ar[2].toLowerCase();o.area=t==='cone'?'cone':t==='line'?'line':t==='cube'?'cube':'sphere';o.asize=+ar[1]}
+    const dm=seg.match(/\d+\s*\(([^)]+)\)\s*(\w+)\s*damage/i);if(dm&&!o.dmg){o.dmg=dm[1].replace(/\s/g,'');o.type=dm[2].toLowerCase()}});
   const mm=all.match(/makes (two|three|four|five) (\w+)/i);if(mm){const n={two:2,three:3,four:4,five:5}[mm[1].toLowerCase()];const at=atks.find(a=>a.n.toLowerCase().startsWith(mm[2].toLowerCase()));if(at)at.multi=n;else if(atks[0])atks[0].multi=n}
   if(atks.length)m.atks=atks;
   const tr=[];const trm=all.match(/(?:Traits\s*)?((?:[A-Z][\w' ]{2,30}\.\s[^]*?)(?=Actions|$))/);
   ['Pack Tactics','Undead Fortitude','Keen Smell','Spider Climb','Magic Resistance','Regeneration','Sunlight Sensitivity','Amphibious','Legendary Resistance','Nimble Escape','Aggressive'].forEach(k=>{const z=all.match(new RegExp(k+'[^.]*\\.[^.]*\\.'));if(z)tr.push(z[0].trim())});
+  // recharge and per-day on actions
+  atks.forEach(o=>{const rr=o.n.match(/\((?:Recharge\s*(\d)(?:\s*-\s*6)?|(\d)\s*\/\s*Day)\)/i);if(rr){o.rech=rr[1]?rr[1]:'d'+rr[2];o.n=o.n.replace(/\s*\(.*?\)\s*/,'').trim()}});
+  {const rr=all.match(/\(([^)]*?)\)[^(]*?/);void rr}
+  for(const o of atks){const src=all.match(new RegExp(o.n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*\\((?:Recharge\\s*(\\d)(?:\\s*-\\s*6)?|(\\d)\\s*\\/\\s*Day)\\)','i'));if(src&&!o.rech)o.rech=src[1]?src[1]:'d'+src[2]}
+  const lr=all.match(/Legendary Resistance\s*\((\d+)\s*\/\s*Day/i);if(lr)m.lres=+lr[1];
+  const lsec=(all.split(/\bLegendary Actions\b/i)[1]||'');if(lsec){const n=lsec.match(/(?:Legendary Action Uses:\s*|can take\s*)(\d)/i);m.leg=n?+n[1]:3;const body=lsec.replace(/^[^]*?(?:regains? (?:all )?(?:expended uses|spent legendary actions)[^.]*\.|at the start of its turn\.)/i,'');
+    const TN="(?:[A-Z][\\w'\\-]*)(?:\\s(?:[A-Z][\\w'\\-]*|of|the|and|a|an|in|to|on))*";const re3=new RegExp('('+TN+')(?:\\s*\\(Costs?\\s*(\\d)\\s*Actions?\\))?\\.\\s+([^]*?)(?=(?:\\s'+TN+'(?:\\s*\\(Costs?\\s*\\d\\s*Actions?\\))?\\.\\s)|Lair Actions|Regional|$)','g');let y;m.legActs=[];
+    while((y=re3.exec(body))&&m.legActs.length<6){const text=y[3].trim();if(!text||/^(The|It|Immediately|Uses)$/i.test(y[1]))continue;const use=atks.find(a=>new RegExp('\\b'+a.n.split(' ')[0]+'\\b','i').test(text));m.legActs.push({n:y[1].trim(),cost:+y[2]||1,use:use?use.n:'',text:text.slice(0,180)})}}
+  const rsec=(all.split(/\bReactions\b/i)[1]||'').split(/\bLegendary Actions\b|\bLair Actions\b/i)[0];if(rsec){const TN4="(?:[A-Z][\\w'\\-]*)(?:\\s(?:[A-Z][\\w'\\-]*|of|the|and|a|an|in|to|on))*";const re4=new RegExp('('+TN4+')\\.\\s+([^]*?)(?=(?:\\s'+TN4+'\\.\\s)|$)','g');let y;m.reacts=[];while((y=re4.exec(rsec))&&m.reacts.length<4){const text=y[2].trim();if(!text)continue;const pv=text.match(/adds?\s*(\d+)\s*to its AC/i);const use=atks.find(a=>new RegExp('\\b'+a.n+'\\b','i').test(text));m.reacts.push(pv?{n:y[1].trim(),kind:'parry',v:+pv[1],text:text.slice(0,180)}:use?{n:y[1].trim(),kind:'atk',use:use.n,text:text.slice(0,180)}:{n:y[1].trim(),kind:'text',text:text.slice(0,180)})}}
+  const sc=all.match(/Spellcasting[^.]*\.([^]*?)(?=Actions|Bonus Actions|Reactions|Legendary|$)/i);if(sc||/At will:/i.test(all)){const blk=(sc?sc[0]:all);const dc=blk.match(/spell save DC\s*(\d+)/i),hit=blk.match(/([+-]\d+)\s*to hit with spell attacks/i);
+    const txt=(blk.match(/(?:At will|\d\/day)[^:]*:[^]*?(?=(?:\s[A-Z][a-z]+(?: [A-Z][a-z]+)*\.\s)|$)/gi)||[]).join('\n');m.spells={dc:dc?+dc[1]:'',hit:hit?+hit[1]:'',txt,list:spellList(txt.replace(/\n/g,'\n'))}}
+  const rg=all.match(/regains\s*(\d+)\s*Hit Points at the start of (?:its|each of its) turns?/i);if(rg)m.regen=+rg[1];
   m.traits=tr.join(' ');return m}
 
 /* ======================= who's live ======================= */
@@ -1497,7 +1577,7 @@ function partyStrip(){if(K.tv&&!K.isDM())return '';const on=party().filter(c=>(B
     return `<span class="tt-ochip ${live?'live':'away'}${c.id===K.myId()?' me':''}" style="--oc:${col}" title="${live?'Watching the map':'Not on the map: the DM moves and rolls for them'}"><b>${esc(K.nameOf(c.id))}</b></span>`}).join('')}${K.isDM()?`<span class="tt-ord-w">${on.filter(c=>isLive(c.id)).length} of ${on.length} live</span>`:''}</div>`}
 function afterClear(){const del=Object.keys(fxAll()).filter(k=>!k.startsWith('cfg'));const add=fxAll().cfgfog?[{...fxAll().cfgfog,id:'cfgfog',rev:{}}]:[];act0=null;return act({label:'',fx:{del,add},noundo:true})}
 function costFor(id,t,v){if(v<=5)return v;if(marks(id).has('flying')||marks(id).has('dflight'))return 5;if(t==='water'&&marks(id).has('waterwalk'))return 5;return v}
-window.TTX={costFor,trayInfo,afterClear,hideInOrder,_sight:{sees,coverOf,coverFromPt,seesCell,seenByParty,fogCompute,silenced,hears,illum,sensesOf},side,over,ui,down,move,up,sync,tick,esc:esc2,turnBtns,change,tools,key,tipExtra,isLive,partyStrip,speed,filterReach,canFly,_dbg:{rollDamage,weaponList,applyDef,saveRoll,spellDice,get opps(){return opps},get prev(){return prevPos},meleeReach,gapFt}};
+window.TTX={costFor,trayInfo,afterClear,hideInOrder,_sight:{sees,coverOf,coverFromPt,seesCell,seenByParty,fogCompute,silenced,hears,illum,sensesOf},side,over,ui,down,move,up,sync,tick,esc:esc2,turnBtns,change,tools,key,tipExtra,isLive,partyStrip,speed,filterReach,canFly,_dbg:{get act0(){return act0},mbParse,mbToFoe,legLeft,lresLeft,abilReady,monSpells,rollDamage,weaponList,applyDef,saveRoll,spellDice,get opps(){return opps},get prev(){return prevPos},meleeReach,gapFt}};
 // refresh once the module is in
 if(K.ready){K.poll(true)}
 })();

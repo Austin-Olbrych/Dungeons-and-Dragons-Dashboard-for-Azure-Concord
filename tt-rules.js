@@ -246,7 +246,7 @@ const MON={
   'bandit captain':{scores:{str:15,dex:16,con:14,int:14,wis:11,cha:14},saves:{str:4,dex:5,wis:2},atks:[{n:'Scimitar',hit:5,dmg:'1d6+3',type:'slashing',multi:2},{n:'Pistol',hit:5,dmg:'1d10+3',type:'piercing',range:[30,90]}],traits:'Multiattack: two attacks. Parry reaction: +2 AC against one melee attack.'},
   'owlbear':{dv:60,scores:{str:20,dex:12,con:17,int:3,wis:12,cha:7},atks:[{n:'Rend',hit:7,dmg:'2d8+5',type:'slashing',multi:2}],traits:'Multiattack: two Rend attacks.'}
 };
-function monOf(f){const b=MON[String(f.name||'').toLowerCase().replace(/\s*\d+$/,'')]||{};return {dv:+(f.dv||b.dv||0),senses:f.senses||'',scores:f.scores||b.scores||{},saves:f.saves||b.saves||{},atks:(f.atks&&f.atks.length?f.atks:b.atks)||[],res:f.res||[],imm:f.imm||[],vul:f.vul||[],cimm:f.cimm||[],traits:f.notes||b.traits||''}}
+function monOf(f){const b=MON[String(f.name||'').toLowerCase().replace(/\s*\d+$/,'')]||{};return {dv:+(f.dv||b.dv||0),senses:f.senses||'',leg:+(f.leg||b.leg||0),legActs:f.legActs||b.legActs||[],lres:+(f.lres||b.lres||0),reacts:f.reacts||b.reacts||[],spells:f.spells||b.spells||null,regen:+(f.regen||b.regen||0),scores:f.scores||b.scores||{},saves:f.saves||b.saves||{},atks:(f.atks&&f.atks.length?f.atks:b.atks)||[],res:f.res||[],imm:f.imm||[],vul:f.vul||[],cimm:f.cimm||[],traits:f.notes||b.traits||''}}
 function monSave(f,a){const m=monOf(f);if(m.saves[a]!=null)return +m.saves[a];return mod(m.scores[a]||10)}
 
 // a beast list for Polymorph (CR within reach at the party's level)
