@@ -825,7 +825,7 @@ async function applySpell(){const a=act0,s=a.sp,r=a.res,pc=pcOf(a.who);const L=a
   if(s.selfMark)add.push({...fxBase,id:'f'+rid(),kind:'mark',on:a.who,k:s.selfMark.k,dur:s.selfMark.dur});
   if(s.zone){const sh=a.area?{t:a.area.t,ox:a.area.ox,oz:a.area.oz,ang:a.area.ang,L:a.area.L*(a.riders&&a.riders.circle?1+2/a.area.L:1),face:a.area.face,w:a.area.w}:{t:'aura',ox:center(a.who).x,oz:center(a.who).z,L:s.zone.s/5};
     add.push({...fxBase,id:'z'+rid(),kind:'zone',n:s.zone.n,shape:sh,dur:s.zone.dur,col:s.col,obscure:s.zone.obscure?1:0,silence:s.zone.silence?1:0,start:s.zone.start||null,end:s.zone.end||null,follow:s.zone.follow?1:0})}
-  if(s.tok&&a.dest){const t=s.tok;const tk={...fxBase,id:(K.isDM()?'dm':a.who)+':'+t.shape+rid().slice(0,4),kind:'tok',n:t.n,shape:t.shape,x:a.dest.x,z:a.dest.z,owner:a.who,dur:t.dur,creature:t.creature?1:0,col:s.col};
+  if(s.tok&&a.dest){const t=s.tok;const tk={...fxBase,id:(pcOf(a.who)&&!foeOf(a.who)?a.who:K.isDM()?'dm':a.who)+':'+t.shape+rid().slice(0,4),kind:'tok',n:t.n,shape:t.shape,x:a.dest.x,z:a.dest.z,owner:a.who,dur:t.dur,creature:t.creature?1:0,col:s.col};
     if(t.shape==='dragon'){const ds=R.dragonSpirit(L,pc);delete ds.kind;delete ds.name;Object.assign(tk,ds,{big:2,n:'Draconic Spirit',side:sideOf(a.who)});tk.max=tk.hp}
     if(t.shape==='cannon'){Object.assign(tk,{hp:5*R.levelOf(pc),max:5*R.levelOf(pc),ac:18,speed:15,side:'party',atks:[{n:'Force Ballista',hit:R.spellAtk(pc),dmg:'3d8',type:'force',range:[120,120],rider:'push5'},{n:'Flamethrower',save:'dex',dc:R.spellDC(pc),dmg:'3d8',type:'fire',area:{t:'cone',s:15}}]});
       const ent=R.entry(pc,/Eldritch Cannon/i);const m=ent&&JSON.stringify(ent.fx||[]).match(/AC (\d+), (\d+) HP/);if(m){tk.ac=+m[1];tk.hp=tk.max=+m[2]}}
@@ -909,7 +909,7 @@ async function more(k,who){const pc=pcOf(who);const rd=round();const mk=(kk,o={}
     case 'cinder':{if(usesLeft(pc,/^Cinder Vial/i)===0){H().toast('No Cinder Vials left.',true);return}act0={spendRe:/^Cinder Vial/i,type:'spell',who,sp:{n:'Cinder Vial',l:0,r:60,area:{t:'sphere',s:20},save:'dex',half:true,dmg:[['8d6','fire']],cond:{k:'blinded',dur:1,fail:1},zone:{n:'Cinder smoke',dur:10,obscure:1},anim:'fireball',col:'#ff6a1a'},slot:0,title:'Cinder Vial: place the blast',step:'aim',tg:[],col:'#ff6a1a',fixedDC:17};K.panel();return}
     case 'cannon':{const own=Object.values(fxAll()).find(f=>f.kind==='tok'&&f.owner===who&&f.shape==='cannon');
       if(!own){if(usesLeft(pc,/^Eldritch Cannon/i)===0){const tot=R.slotsOf(pc),u=pc.slotUsed||{};const l=tot.findIndex((n,i)=>n-(+u[i+1]||0)>0)+1;if(!l){H().toast('No free cannon and no spell slots left.',true);return}if(!confirm(`The free cannon is used. Spend a level ${l} spell slot?`))return;await act({who,slot:{lvl:l,d:1},noundo:true,label:''})}else await spendUse(pc,/^Eldritch Cannon/i,1);act0={type:'spell',who,sp:{n:'Eldritch Cannon',l:0,r:5,tok:{n:'Eldritch Cannon',shape:'cannon',dur:600,creature:1}},slot:0,title:'Eldritch Cannon: click a square next to you',step:'aim',tg:[],col:'#c08040',cannon:1};K.panel();return}
-      menu='cannon';K.panel();return}
+      {const key=Object.keys(fxAll()).find(k=>fxAll()[k]===own);actorPick=key;menu=null;act0=null;K.panel();H().toast(`${nameOf(who)}’s cannon is out: its card is showing now. Fire it (Force Ballista, Flamethrower, Protector), move it, detonate or dismiss it from here. Pick ${nameOf(who)} in the name box to switch back.`)}return}
     case 'tokmove':{const t=tokOf(who);act0={type:'spell',who,sp:{n:'Move',l:0,tp:t.fly||t.speed||30,anim:'teleport',col:t.col},slot:0,title:'Move: click a square',step:'aim',tg:[],col:t.col};K.panel();return}
     case 'protector':{const t=tokOf(who);const own=pcOf(t.owner);const v=K.rollValues([{t:'d8',n:1}])[0].v+(own?R.abMod(own,'int'):0);const near=Object.keys(K.minis).filter(id=>sideOf(id)==='party'&&gapFt(who,id)<=10);
       return act({who,label:`Protector: ${near.map(nameOf).join(', ')||'nobody'} gain ${v} temp HP`,hp:near.map(id=>({id,thp:v})),anim:[{k:'buff',to:near.map(center),col:'#80c0ff'}]})}
@@ -1220,6 +1220,9 @@ function lightTick(){const T=K.T;let changed=false;const a=ambient();
   return changed}
 let orphT=0,orphPrev='';let legPick=null;const secondSkip=new Set();
 function orphans(){if(!K.isDM()||K.tv||!K.ready||Date.now()-orphT<4000)return;orphT=Date.now();if(!party().length||!B().pcs)return;
+  {const fix=Object.entries(fxAll()).filter(([k,f])=>f.kind==='tok'&&f.owner&&pcOf(f.owner)&&!foeOf(f.owner)&&!k.startsWith(f.owner+':'));
+    if(fix.length){const add=[],del=[];fix.forEach(([k,f])=>{const nk=f.owner+':'+(f.shape||'tok')+rid().slice(0,4);add.push({...f,id:nk});del.push(k)});
+      act({fx:{add,del},noundo:true}).then(()=>{if(actorPick&&del.includes(actorPick))actorPick=null});return}}
   const dead=Object.entries(fxAll()).filter(([k,f])=>!k.startsWith('cfg')&&((f.kind==='tok'&&f.owner&&!exists(f.owner))||(f.on&&!exists(f.on)&&['cond','mark','light','hit'].includes(f.kind)))).map(([k])=>k).sort();
   const sig=dead.join(',');if(dead.length&&sig===orphPrev){orphPrev='';act({fx:{del:dead},noundo:true})}else orphPrev=sig}
 function fogTick(dt){fogT-=dt;if(fogT>0)return false;fogT=.25;const T=K.T;orphans();let changed=lightTick();
