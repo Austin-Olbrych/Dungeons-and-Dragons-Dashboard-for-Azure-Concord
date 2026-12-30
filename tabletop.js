@@ -212,13 +212,13 @@ const dist=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.z-b.z))*SQ;
 function occupied(exceptId){const o={};const add=(id,p,big,foe)=>{for(let i=0;i<big;i++)for(let j=0;j<big;j++)o[key(p.x+i,p.z+j)]={id,foe}};
   Object.entries(B.pcs||{}).forEach(([id,p])=>{if(id!==exceptId)add(id,p,1,false)});Object.entries(allFoes()).forEach(([id,f])=>{if(id!==exceptId)add(id,f,f.size==='L'?2:1,true)});return o}
 function canStand(x,z,big){for(let i=0;i<big;i++)for(let j=0;j<big;j++){const t=MAP.cell(x+i,z+j);if(!t||TER[t].block)return false}return true}
-function cellCost(x,z,big){let c=5;for(let i=0;i<big;i++)for(let j=0;j<big;j++){const t=MAP.cell(x+i,z+j);if(!t||TER[t].block)return Infinity;c=Math.max(c,TER[t].cost||5)}return c}
+function cellCost(x,z,big,id){let c=5;for(let i=0;i<big;i++)for(let j=0;j<big;j++){const t=MAP.cell(x+i,z+j);if(!t||TER[t].block)return Infinity;let v=TER[t].cost||5;if(id&&window.TTX&&TTX.costFor)v=TTX.costFor(id,t,v);c=Math.max(c,v)}return c}
 function reachFrom(id,start,speed,big,isFoe){const occ=occupied(id),best={},len={},prev={},q=[[0,start.x,start.z,0]];best[key(start.x,start.z)]=0;len[key(start.x,start.z)]=0;
   while(q.length){q.sort((a,b)=>a[0]-b[0]||a[3]-b[3]);const [d,x,z,L]=q.shift();if(d>best[key(x,z)]||(d===best[key(x,z)]&&L>len[key(x,z)]+1e-9))continue;
     for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){if(!dx&&!dz)continue;const nx=x+dx,nz=z+dz;if(!canStand(nx,nz,big))continue;
       if(dx&&dz&&(!canStand(x+dx,z,big)||!canStand(x,z+dz,big)))continue;
       const o=occ[key(nx,nz)];if(o&&o.foe!==isFoe)continue;          // you can pass allies, not enemies
-      const nd=d+cellCost(nx,nz,big);if(nd>speed)continue;const k=key(nx,nz);
+      const nd=d+cellCost(nx,nz,big,id);if(nd>speed)continue;const k=key(nx,nz);
       // straight steps measure 1, diagonals 1.41: on a tie in feet the straighter route wins, so paths run in lines
       const nl=L+(dx&&dz?Math.SQRT2:1)+.001*Math.hypot(nx-start.x,nz-start.z);
       if(best[k]===undefined||nd<best[k]||(nd===best[k]&&nl<len[k]-1e-9)){best[k]=nd;len[k]=nl;prev[k]=key(x,z);q.push([nd,nx,nz,nl])}}}

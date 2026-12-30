@@ -89,7 +89,7 @@ const SPELLS=[
   S('Minor Illusion',{l:0,r:30,tok:{n:'Illusion',dur:10,shape:'illusion'},anim:'buff',col:'#c0a0ff',util:1,note:'A creature that studies it: Investigation vs your spell save DC.'}),
   S('Poison Spray',{l:0,r:30,atk:'r',tg:{n:1,side:'foe'},dmg:[['1d12','poison']],cant:1,anim:'spray',col:'#7ad03a'}),
   S('Ray of Frost',{l:0,r:60,atk:'r',tg:{n:1,side:'foe'},dmg:[['1d8','cold']],cant:1,mark:{k:'slowed',dur:1,hit:1,v:10},anim:'ray',col:'#9ad8ff'}),
-  S('Sacred Flame',{l:0,r:60,save:'dex',half:false,tg:{n:1,side:'foe'},dmg:[['1d8','radiant']],cant:1,anim:'pillar',col:'#fff0a0',note:'Ignores half and three-quarters cover.'}),
+  S('Sacred Flame',{noCover:1,l:0,r:60,save:'dex',half:false,tg:{n:1,side:'foe'},dmg:[['1d8','radiant']],cant:1,anim:'pillar',col:'#fff0a0',note:'Ignores half and three-quarters cover.'}),
   S('Sorcerous Burst',{l:0,r:120,atk:'r',tg:{n:1,side:'foe'},dmg:[['1d8','choose']],cant:1,explode:8,types:['acid','cold','fire','lightning','necrotic','poison','psychic','thunder'],anim:'bolt',col:'#d07aff',note:'Each 8 rolls another d8 (up to your spellcasting modifier).'}),
   S('Spare the Dying',{l:0,r:60,tg:{n:1,side:'ally'},stabilize:1,anim:'heal',col:'#a0ffa0'}),
   S('True Strike',{l:0,r:0,weapon:1,extra:[['1d6','radiant']],cant:1,anim:'swing',col:'#fff0a0',note:'A weapon attack using your spellcasting modifier; it can deal radiant instead.'}),

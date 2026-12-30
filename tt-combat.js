@@ -86,7 +86,9 @@ function advFor(att,tgt,o={}){const adv=[],dis=[];const ca=conds(att),ma=marks(a
   if(ct.has('restrained'))adv.push('target Restrained');if(ct.has('petrified'))adv.push('target Petrified');if(mt.has('outlined'))adv.push('target Outlined');if(mt.has('dancing'))adv.push('target dancing');
   if(mt.has('advnext'))adv.push('target exposed');if(mt.has('vexed')){const v=Object.values(fxAll()).find(f=>f.on===tgt&&f.k==='vexed');if(!v||v.src===att)adv.push('Vex')}
   if(ct.has('prone')){if(near)adv.push('target Prone (within 5 ft)');else dis.push('target Prone (at range)')}
-  if(ct.has('invisible')&&!mt.has('outlined'))dis.push('target Invisible');if(mt.has('dodging')&&!incap(tgt))dis.push('target Dodging');
+  if(ct.has('invisible')&&!mt.has('outlined')&&!spiked(att,tgt))dis.push('target Invisible');
+  if(mt.has('dispelgood')){const fo=foeOf(att);if(fo&&/celestial|elemental|\bfey\b|fiend|undead|demon|devil/i.test(JSON.stringify(fo)+' '+(R.monOf(fo).traits||'')+' '+(R.monOf(fo).type||'')))dis.push('Dispel Evil and Good')}
+  {const hp=pcOf(tgt);if(hp&&(hp.entries||[]).some(e=>e.active!==false&&(e.fx||[]).some(x=>x.t==='atkdis'))&&!Object.values(fxAll()).some(f=>f.kind==='seen'&&f.on===tgt&&f.src===att)&&sees(att,tgt))dis.push('Hotpants of Distraction (first attack)')}if(mt.has('dodging')&&!incap(tgt))dis.push('target Dodging');
   if(o.ranged&&o.dist>(o.range?o.range[0]:999))dis.push('long range');
   if(o.ranged&&!o.spell){const foesNear=Object.keys(K.minis).filter(x=>x!==att&&sideOf(x)!==sideOf(att)&&!incap(x)&&gapFt(att,x)<=5);if(foesNear.length)dis.push('enemy within 5 ft')}
   // Pack Tactics and Grappler
@@ -235,6 +237,8 @@ function moreMenu(a){const pc=pcOf(a)&&!foeOf(a)?pcOf(a):null;const b=[];
     feat(/Font of Magic|Sorcery Points/i,'font','Font of Magic','Turn a spell slot into Sorcery Points, or Sorcery Points into a slot (bonus action).');
     if(JSON.stringify((pc.dnd||{}).acts||[]).includes('Regain Bardic Inspiration'))b.push(btn('regainbi','Regain Bardic Inspiration','Spend a spell slot (no action) to get one Bardic Inspiration back.'));
     if(JSON.stringify((pc.dnd||{}).acts||[]).match(/"Countercharm","t":"action"/))b.push(btn('countercharm','Countercharm','Action: allies within 30 ft get Advantage on saves against Charmed and Frightened.'));
+    if((pc.entries||[]).some(e=>/Hotpants of Distraction/i.test(e.name)&&e.active!==false))b.push(btn('hotpants','Hotpants of Distraction','Bonus Action: one creature that can see him makes a DC 13 WIS save or has Disadvantage on its next attack against anyone else.'));
+    if((pc.entries||[]).some(e=>/Anchoring Rune/i.test(e.name)&&e.active!==false))b.push(btn('rune','Plant the Anchoring Rune','Action: for 1 minute, constructs and undead starting their turn within 15 ft make a DC 16 WIS save or have their speed halved.'));
     feat(/Flash of Genius/i,'genius','Flash of Genius','Reaction: +INT to a check or save of a creature within 30 ft.');
     feat(/Cutting Words/i,'cutting','Cutting Words','Reaction: subtract your inspiration die from a roll within 60 ft.');
     feat(/Deflect Attack/i,'deflect','Deflect Attacks','Reaction: reduce bludgeoning, piercing or slashing damage.');
@@ -252,7 +256,7 @@ function moreMenu(a){const pc=pcOf(a)&&!foeOf(a)?pcOf(a):null;const b=[];
   const list=off?b.filter(x=>REACT.some(k=>x.includes(`data-v="${k}"`))):b;
   return `<div class="tx-menu">${off?'<span class="sub">Off your turn: reactions only.</span>':''}${list.join('')}</div>`}
 let moreItems=[];
-const CAT={hide:'A',countercharm:'A',font:'',regainbi:'',dodge:'A',windf:'B',patientf:'B',disengage:'A',help:'A',escape:'A',breath:'A',cinder:'A',exhale:'A',repulse:'R',opp:'R',genius:'R',cutting:'R',deflect:'R',parry:'R',
+const CAT={hotpants:'B',rune:'A',hide:'A',countercharm:'A',font:'',regainbi:'',dodge:'A',windf:'B',patientf:'B',disengage:'A',help:'A',escape:'A',breath:'A',cinder:'A',exhale:'A',repulse:'R',opp:'R',genius:'R',cutting:'R',deflect:'R',parry:'R',
   secondwind:'B',adrenaline:'B',patient:'B',wind:'B',wholeness:'B',inspire:'B',innate:'B',dflight:'B',protector:'B',tokmove:'M',stand:'M'};
 function turnState(a){const C=K.CB();const dm=K.isDM();if(!C)return {free:1};if(C.phase==='init')return {init:1,dm};const cur=C.cur&&C.cur.id===a?C.cur:null;const cnt=atkCount();
   const attacking=cur&&cur.action&&cnt.n>0&&cnt.n<atkMax(a);return {mine:!!cur,dm,usedA:!!(cur&&cur.action),attacking,usedB:!!(cur&&cur.bonus),usedR:!!((C.react||{})[a]),left:cur?K.leftFt(a):null}}
@@ -314,6 +318,10 @@ function prompts(){const out=[];const cur=K.curId(),rd=round();
       if(f.start&&inside&&done!==rd+'s')out.push({k,type:'zone',on:cur,f,phase:'s',text:`${nameOf(cur)} starts the turn in ${f.n}: ${AB[f.start.save]} save DC ${f.dc}.${f.start.note?' '+f.start.note:''}`,ab:f.start.save,dc:f.dc});
       if(f.end&&(inside||nearWall(f,cur))&&done!==rd+'e')out.push({k,type:'zone',on:cur,f,phase:'e',text:`End of turn near ${f.n}: ${f.end.dmg.map(d=>d.join(' ')).join(' + ')}${f.end.save?`, ${AB[f.end.save]} save DC ${f.dc} for half`:''}.`,ab:f.end.save,dc:f.dc,dmg:f.end.dmg})}});
   Object.keys(K.minis).forEach(id=>{const p=posOf(id);if(!p||!p.fly||!canControl(ownerOf(id))||(K.isDM()&&!isFoe(id)&&!incap(id)))return;const c=conds(id);if(incap(id)||c.has('prone'))out.push({k:'fall-'+id,type:'fall',on:id,f:{},text:`${nameOf(id)} falls out of the air: 1d6 bludgeoning and lands Prone.`})});
+  // Second Steel: an ally within 30 ft drops to 0, Gror charges in and strikes
+  party().forEach(g=>{if(!canControl(g.id)||!(B().pcs||{})[g.id]||incap(g.id)||((K.CB()||{}).react||{})[g.id])return;if(!(g.entries||[]).some(e=>/Second Steel/i.test(e.name)&&e.active!==false))return;if(usesLeft(g,/Second Steel/i)===0)return;
+    party().forEach(c=>{const h=hpOf(c.id);if(c.id===g.id||!h||h.hp>0||!(B().pcs||{})[c.id]||gapFt(g.id,c.id)>30)return;const k='ss-'+g.id+c.id+round();if(secondSkip.has(k)||Object.values(fxAll()).some(f=>f.kind==='seen'&&f.k==='second'&&f.on===g.id&&f.src===c.id))return;
+      out.push({k,type:'second',on:g.id,f:{ally:c.id},text:`${nameOf(c.id)} is down. ${nameOf(g.id)}: Second Steel, move toward them and make one attack?`})})});
   // dropping to 0: features that leave you at 1 instead
   party().forEach(c=>{const h=hpOf(c.id);if(!h||h.hp>0||!(B().pcs||{})[c.id]||!canControl(c.id))return;const ds=((B().pcs||{})[c.id]||{}).ds;if(ds&&(ds.s||ds.f))return;
     const saver=(c.entries||[]).find(e=>(/Relentless Endurance|Stone Token/i.test(e.name))&&+e.uses>0&&(e.left==null?+e.uses:+e.left)>0);if(saver)out.push({k:'zero-'+c.id+saver.id,type:'zero',on:c.id,f:{},ent:saver,text:`${nameOf(c.id)} drops to 0 HP. ${saver.name}: drop to 1 HP instead?`})});
@@ -322,7 +330,10 @@ function prompts(){const out=[];const cur=K.curId(),rd=round();
     // Cutting Words from a bard within 60 ft (they control the bard, not the one who was hit)
     if(!f.miss&&!f.sentinel&&f.dmg>0&&!f.cw)party().forEach(c=>{if(!canControl(c.id)||!(B().pcs||{})[c.id]||!R.has(c,/^Bardic Inspiration/i)||!JSON.stringify((c.dnd||{}).acts||[]).includes('Cutting Words'))return;if(((K.CB()||{}).react||{})[c.id]||usesLeft(c,/^Bardic Inspiration/i)===0||gapFt(c.id,f.on)>60||incap(c.id)||!sees(c.id,f.src))return;
       out.push({k,type:'cutting',on:c.id,f,text:`${nameOf(f.src)} hit ${nameOf(f.on)} for ${f.dmg}. ${nameOf(c.id)}: Cutting Words to subtract 1d10 from the damage?`})});
+    if(!f.miss&&!f.sentinel&&f.dmg>1&&!f.sb)party().forEach(c=>{if(c.id===f.on||!canControl(c.id)||!(B().pcs||{})[c.id]||incap(c.id))return;if(((K.CB()||{}).react||{})[c.id]||gapFt(c.id,f.on)>60)return;
+      if(usesLeft(c,/Twin King/i)>0)out.push({k,type:'burden',on:c.id,f,text:`${nameOf(f.src)} hit ${nameOf(f.on)} for ${f.dmg}. ${nameOf(c.id)}: Shared Burden (band, once per long rest) to halve it and take ${Math.floor(f.dmg/2)} yourself?`})});
     if(!canControl(ownerOf(f.on)))return;const pc=pcOf(f.on);if(!pc)return;const used=((K.CB()||{}).react||{})[f.on];
+    if(!f.miss&&!f.sentinel&&f.melee&&!used&&!f.rep&&exists(f.src)&&usesLeft(pc,/^Shield$/i)!==0&&(pc.entries||[]).some(e=>/^Shield$/i.test(e.name)&&/Repulsion/i.test(e.desc||'')))out.push({k,type:'repulse2',on:f.on,f,text:`${nameOf(f.src)} hit ${nameOf(f.on)} in melee. Repulsion Shield: push it up to 15 ft${usesLeft(pc,/^Shield$/i)!=null?' ('+usesLeft(pc,/^Shield$/i)+' charges)':''}?`});
     if(f.sentinel){if(!used&&exists(f.src))out.push({k,type:'sentinel',on:f.on,f,text:`${nameOf(f.src)} attacked someone else next to ${nameOf(f.on)}. Sentinel: make a melee attack against it?`});else out.push({k,type:'expire',f,silent:1,text:''});return}
     if(f.miss){if(!used&&exists(f.src)&&JSON.stringify((pc.dnd||{}).acts||[]).includes('Riposte')&&usesLeft(pc,/Superiority Dice/i)>0)out.push({k,type:'riposte',on:f.on,f,text:`${nameOf(f.src)} missed ${nameOf(f.on)}. Riposte: spend a superiority die to attack back (+1d10 damage)?`});else out.push({k,type:'expire',f,silent:1,text:''});return}
     const phys=(f.types||[]).some(t=>PHYS.includes(t));const lv=R.levelOf(pc),dx=R.abMod(pc,'dex');
@@ -342,6 +353,7 @@ function promptsHTML(){const P=prompts().filter(p=>!p.silent);if(!P.length&&!opp
     :p.type==='fall'?`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">Roll 1d6</button><input class="tx-num" id="tx-pr-${i}" placeholder="d6">`
     :p.type==='deflect'?`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">${p.sup?'Parry':'Deflect'}</button><button class="btn sm" data-tt="x-prskip" data-i="${i}">No</button>`
     :p.type==='cutting'||p.type==='riposte'||p.type==='sentinel'?`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">${p.type==='cutting'?'Cutting Words':p.type==='riposte'?'Riposte':'Attack'}</button><button class="btn sm" data-tt="x-prskip" data-i="${i}">No</button>`
+    :p.type==='burden'||p.type==='repulse2'||p.type==='second'?`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">${p.type==='burden'?'Share it':p.type==='second'?'Charge in':'Push'}</button><button class="btn sm" data-tt="x-prskip" data-i="${i}">No</button>`
     :p.type==='zero'?`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">Stay up</button>`
     :p.type==='selfres'?`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">End it</button>`
     :p.type==='blink'?`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">Roll d20</button><input class="tx-num" id="tx-pr-${i}" placeholder="d20">`
@@ -349,6 +361,8 @@ function promptsHTML(){const P=prompts().filter(p=>!p.silent);if(!P.length&&!opp
     :`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">${p.dmg?'Roll damage':'Apply'}</button>${p.dmg?`<input class="tx-num" id="tx-pr-${i}" placeholder="total">`:''}${p.optional?`<button class="btn sm" data-tt="x-prskip" data-i="${i}">Skip</button>`:''}`}</div></div>`).join('')}</div>`}
 async function resolvePrompt(i,skip){const p=prompts().filter(p=>!p.silent)[i];if(!p)return;const typed=+((K.el.querySelector('#tx-pr-'+i)||{}).value||0);const f=p.f;const rd=round();
   const markDone=(ph)=>{const nf={...f,id:p.k};if(f.kind==='zone'){nf.done={...(f.done||{}),[p.on]:rd+ph}}else nf.done=rd+ph;return nf};
+  if(skip&&(p.type==='burden'||p.type==='repulse2')){await act({who:p.on,fx:{add:[{...f,id:p.k,[p.type==='burden'?'sb':'rep']:1}]},noundo:true});return}
+  if(skip&&p.type==='second'){secondSkip.add(p.k);K.panel();return}
   if(skip&&p.type==='cutting'){await act({who:p.on,fx:{add:[{...f,id:p.k,cw:1}]},noundo:true});return}
   if(skip&&p.type==='deflect'||skip&&(p.type==='riposte'||p.type==='sentinel')){await act({who:ownerOf(p.on),fx:{del:[p.k]},noundo:true});return}
   if(skip){await act({who:ownerOf(p.on||f.src),fx:{add:[markDone(p.phase)]},noundo:true});return}
@@ -358,6 +372,12 @@ async function resolvePrompt(i,skip){const p=prompts().filter(p=>!p.silent)[i];i
       await spendUse(pc,/^Focus Points/i,1);const die=maDie(pc);const sv=saveRoll(f.src,'dex',monkDC(pc));if(!sv.ok){const dmg=K.rollValues([{t:die,n:2}]).reduce((a2,x)=>a2+x.v,0)+R.abMod(pc,'dex');const res=applyDef(f.src,[{t:'force',v:dmg}]);
         await act({who:p.on,label:`${txt}, and redirects it into ${nameOf(f.src)} for ${res.total} force`,hp:[{id:p.on,heal:back},{id:f.src,dmg:res.total}],fx:{del:[p.k],add:concChecks([{id:f.src,dmg:res.total}])},use:['reaction'],anim:[{k:'bolt',from:center(p.on),to:[center(f.src)],col:'#9ad8ff'},{k:'hurt',to:[center(f.src)],n:res.total,delay:.4}]});return}txt+=`; ${nameOf(f.src)} dodges the redirect`}
     await act({who:p.on,label:txt,hp:[{id:p.on,heal:back}],fx:{del:[p.k]},use:['reaction'],anim:[{k:'healn',to:[center(p.on)],n:back}]});return}
+  if(p.type==='burden'){const w=pcOf(p.on);if(!(await spendUse(w,/Twin King/i,1)))return;const half=Math.floor(f.dmg/2);
+    await act({who:p.on,label:`Shared Burden: ${nameOf(p.on)} takes ${half} of the hit on ${nameOf(f.on)}`,hp:[{id:f.on,heal:half},{id:p.on,dmg:half}],fx:{add:[{...f,id:p.k,sb:1}]},use:['reaction'],anim:[{k:'buff',to:[center(f.on),center(p.on)],col:'#d8b04a'}]});return}
+  if(p.type==='repulse2'){const pc=pcOf(p.on);if(!(await spendUse(pc,/^Shield$/i,1)))return;const a0=center(p.on),b0=center(f.src),dx=Math.sign(Math.round(b0.x-a0.x)),dz=Math.sign(Math.round(b0.z-a0.z));let pos=posOf(f.src);for(let i=0;i<3;i++){const nx=pos.x+dx,nz=pos.z+dz;if(!K.canStand(nx,nz,bigOf(f.src))||K.occupied(f.src)[nx+','+nz])break;pos={x:nx,z:nz}}
+    const moved=pos.x!==posOf(f.src).x||pos.z!==posOf(f.src).z;await act({who:p.on,label:moved?`Repulsion Shield pushes ${nameOf(f.src)} back`:`Repulsion Shield: ${nameOf(f.src)} has nowhere to be pushed`,fx:{add:[{...f,id:p.k,rep:1}]},use:['reaction'],pos:[{id:f.src,x:pos.x,z:pos.z,face:0,fly:false}]});return}
+  if(p.type==='second'){await act({who:p.on,fx:{add:[{id:'n'+rid(),kind:'seen',on:p.on,k:'second',src:p.f.ally}]},noundo:true});const ws=weaponList(p.on).filter(w=>w.reach).sort((x,y)=>(/Second Steel/i.test(y.name)?1:0)-(/Second Steel/i.test(x.name)?1:0));if(!ws.length)return;
+    await spendUse(pcOf(p.on),/Second Steel/i,1);actorPick=p.on;startAttack(p.on,ws[0]);act0.opp=1;act0.title='Second Steel: charge and strike (pick the attacker)';K.panel();return}
   if(p.type==='cutting'){const bard=pcOf(p.on);if(!(await spendUse(bard,/^Bardic Inspiration/i,1)))return;const v=K.rollValues([{t:'d10',n:1}])[0].v;const back=Math.min(v,f.dmg);
     await act({who:p.on,label:`${nameOf(p.on)}’s Cutting Words: −${back} from ${nameOf(f.src)}’s hit on ${nameOf(f.on)}`,hp:[{id:f.on,heal:back}],fx:{add:[{...f,id:p.k,cw:1}]},use:['reaction'],anim:[{k:'mock',from:center(p.on),to:[center(f.src)],col:'#f080c0'},{k:'healn',to:[center(f.on)],n:back,delay:.4}]});return}
   if(p.type==='riposte'||p.type==='sentinel'){const ws=weaponList(p.on).filter(w=>w.reach).sort((x,y)=>(y.held-x.held));if(!ws.length)return;if(p.type==='riposte'&&!(await spendUse(pcOf(p.on),/Superiority Dice/i,1)))return;
@@ -430,14 +450,14 @@ function validTarget(id){const a=act0;if(!a||!exists(id))return false;if(whyNot(
   const s=a.sp;if(!s||!s.tg)return false;const side=s.tg.side;if(side==='self')return id===a.who;if(side==='ally'&&sideOf(id)!==sideOf(a.who))return false;
   if(side==='foe'&&id===a.who)return false;return true}
 function inRange(a,id){if(a.leapFrom)return id!==a.leapFrom&&!(a.hitIds||[]).includes(id)&&gapFt(a.leapFrom,id)<=30;const d=gapFt(a.who,id);if(a.type==='attack'){if(a.w.ranged||a.w.range&&!a.w.reach)return d<=(a.w.range?a.w.range[1]:600);return true}
-  const s=a.sp;if(s){const r=s.r<=5?5:s.r;return d<=r}return d<=5}
+  const s=a.sp;if(s){let r=s.r<=5?5:s.r;if(s.atk&&s.r>5&&pcOf(a.who)&&R.has(pcOf(a.who),/^Spell Sniper/i))r*=2;return d<=r}return d<=5}
 function whyNot(id){const a=act0;if(!a||!a.who||id===a.who)return '';
   if(a.sp&&a.sp.hear&&!hears(id,a.who))return `${nameOf(id)} can’t hear ${nameOf(a.who)}${silenced(id)||silenced(a.who)?' (Silence)':conds(id).has('deafened')?' (Deafened)':''}: ${a.sp.n} needs the target to hear you.`;
   if(a.sp&&a.sp.n==='Bardic Inspiration'&&!sees(id,a.who)&&!hears(id,a.who))return `${nameOf(id)} can neither see nor hear ${nameOf(a.who)}.`;
   const ch=Object.values(fxAll()).find(f=>f.kind==='cond'&&f.k==='charmed'&&f.on===a.who&&f.src===id);if(ch&&(a.type==='attack'||a.type==='spell'&&a.sp&&(a.sp.dmg||a.sp.save)&&!(a.sp.tg&&a.sp.tg.side==='ally')))return `${nameOf(a.who)} is Charmed by ${nameOf(id)} and can’t attack or harm it.`;
   return ''}
 function clickTarget(id){const a=act0;const wn=whyNot(id);if(wn){H().toast(wn,true);return}if(!validTarget(id)){if(a&&a.who&&exists(id)&&id!==a.who&&coverOf(a.who,id)==='total'){H().toast(`${nameOf(id)} has total cover from ${nameOf(a.who)}.`,true);return}if(a&&a.type==='spell'&&a.who&&exists(id)&&!sees(a.who,id)){H().toast(`${nameOf(a.who)} can’t see ${nameOf(id)}: this spell needs a target you can see.`,true);return}H().toast(a.sp&&a.sp.tg&&a.sp.tg.side==='ally'?'Pick someone on your side.':a.type!=='spell'&&sideOf(id)===sideOf(a.who)?'Weapons are for the other side. Spells can still target anyone.':'Not a valid target.',true);return}
-  if(a.type==='spell'){if(!inRange(a,id)){H().toast(`Out of range (${a.sp.r<=5?'touch':a.sp.r+' ft'}).`,true);return}
+  if(a.type==='spell'){if(!inRange(a,id)){H().toast(`Out of range (${a.sp.r<=5?'touch':(a.sp.atk&&pcOf(a.who)&&R.has(pcOf(a.who),/^Spell Sniper/i)?a.sp.r*2+' ft with Spell Sniper':a.sp.r+' ft')}).`,true);return}
     if(!a.sp.tg.rep&&a.tg.includes(id)){a.tg=a.tg.filter(x=>x!==id)}else if(a.tg.length<a.tgN)a.tg.push(id);else H().toast(`That’s all ${a.tgN}. Remove one or Confirm.`,true);
     if(!a.multi&&a.tg.length)goConfirm();else K.panel();return}
   // attacks, grapples and shoves: walk into reach first if needed
@@ -451,7 +471,7 @@ function approach(who,tgt,reachFt){const st=posOf(who);if(!st)return null;const 
   const r=(st.fly?K.reachFly:K.reachFrom)(who,{x:st.x,z:st.z},left,big,isFoe(who));let best=null;
   Object.entries(r.best).forEach(([k,c])=>{const [x,z]=k.split(',').map(Number);if(gapFt(who,tgt,{x,z},null)<=reachFt&&(!best||c<best.c))best={x,z,c,k}});
   if(!best)return null;const pts=K.pathTo(r,best.x,best.z,st);return {x:best.x,z:best.z,cost:best.c,pts,fly:!!st.fly}}
-async function placeArea(cell){const a=act0,s=a.sp;if(s.tp){const d=Math.max(Math.abs(cell.x-posOf(a.who).x),Math.abs(cell.z-posOf(a.who).z))*5;if(d>s.tp){H().toast(`Too far (${s.tp} ft).`,true);return}
+async function placeArea(cell){const a=act0,s=a.sp;if(s.tp){const d=Math.max(Math.abs(cell.x-posOf(a.who).x),Math.abs(cell.z-posOf(a.who).z))*5;if(d>s.tp){H().toast(`Too far (${s.tp} ft).`,true);return}if(s.n==='Misty Step'&&!seesCell(a.who,cell.x,cell.z)){H().toast('Misty Step needs a space you can see.',true);return}
     if(!K.canStand(cell.x,cell.z,bigOf(a.who))||K.occupied(a.who)[K.key(cell.x,cell.z)]){H().toast('Can’t land there.',true);return}a.dest=cell;goConfirm();return}
   if(s.tok){const p=posOf(a.who);if(Math.max(Math.abs(cell.x-p.x),Math.abs(cell.z-p.z))*5>(s.r||30)){H().toast('Out of range.',true);return}a.dest=cell;goConfirm();return}
   const ar=areaAt(cell);if(!ar)return;
@@ -661,6 +681,7 @@ async function applyAttack(){const a=act0,r=a.res,t=a.tg[0],w=a.w,pc=pcOf(a.who)
   if(!r.hit&&w.reach&&pcOf(t)&&!foeOf(t))add.push({id:'h'+rid(),kind:'hit',miss:1,on:t,src:a.who,dmg:0,types:[],r0:round(),label:w.name,melee:1});
   // Sentinel: someone within 5 ft of a sentinel attacks a different target
   if(isFoe(a.who))party().forEach(c=>{if(c.id!==t&&(B().pcs||{})[c.id]&&R.has(c,/^Sentinel/i)&&gapFt(c.id,a.who)<=5&&!incap(c.id))add.push({id:'h'+rid(),kind:'hit',sentinel:c.id,on:c.id,src:a.who,dmg:0,types:[],r0:round(),label:w.name})});
+  {const hpc=pcOf(t);if(hpc&&(hpc.entries||[]).some(e=>e.active!==false&&(e.fx||[]).some(x=>x.t==='atkdis'))&&!Object.values(fxAll()).some(f=>f.kind==='seen'&&f.on===t&&f.src===a.who))add.push({id:'s'+rid(),kind:'seen',on:t,src:a.who})}
   const ok=await act({who:a.who,atk:1,label:txt,hp,fx:{add:add.concat(concChecks(hp)),del},pos,use,roll:dmgRoll(r,t,w,a),anim:[{k:kind,from:center(a.who),to:[center(t)],col:a.col||'#d8d8d8',hit:r.hit,n:hp[0]?hp[0].dmg:0,crit:r.crit}]});
   nextStrike(a,ok)}
 async function countStrike(a){const cnt=atkCount();const pc=pcOf(a.who);if(!K.inCombat())return [];if(a.opp)return ['reaction'];if(a.offhand==='nick')return [];if(a.offhand==='bonus'||a.bonus){cnt.bonusBy='offhand';return ['bonus']}
@@ -702,10 +723,11 @@ async function castSpell(){const a=act0,s=a.sp,pc=pcOf(a.who);const L=a.slot;con
       row.hit=r.kept!==1&&(r.kept===20||tot>=ac);row.crit=r.kept===20;row.atk=tot;row.ac=ac;row.kept=r.kept;out.dice.push(...r.vals);
       if(row.hit&&dl.length){row.dmg=rollDmg(row.crit);out.dice.push(...row.dmg.dice);if(s.leap){const v=row.dmg.dice.filter(x=>x.t==='d8').map(x=>x.v);if(new Set(v).size<v.length)row.leap=1}}}
     else if(s.save&&!(s.saveOnlyFoe&&ally)){if(careful&&ally&&carefulLeft>0){row.save={ok:true,total:'auto',careful:1};carefulLeft--}else{
-        const cx=s.save==='dex'?(a.area?coverDex(a.area,id):(()=>{const c=coverOf(a.who,id);return c==='half'?2:c==='three'?5:0})()):0;let r=saveRoll(id,s.save,dc,svTyped[id],cx);if(heighten&&!svTyped[id]&&!r.auto){const r2=saveRoll(id,s.save,dc,null,cx);if(r2.total<r.total)r=r2;heighten=false}row.save=r}
+        const cx=s.save==='dex'&&!s.noCover?(a.area?coverDex(a.area,id):(()=>{const c=coverOf(a.who,id);return c==='half'?2:c==='three'?5:0})()):0;let r=saveRoll(id,s.save,dc,svTyped[id],cx);if(heighten&&!svTyped[id]&&!r.auto){const r2=saveRoll(id,s.save,dc,null,cx);if(r2.total<r.total)r=r2;heighten=false}row.save=r}
       if(shared){row.dmg={parts:shared.parts.map(p=>({...p,v:row.save.ok?(s.half?Math.floor(p.v/2):0):p.v})),dice:[]};
         // Evasion: DEX save for half → none on a success, half on a fail
-        const tp=pcOf(id);if(s.save==='dex'&&s.half&&tp&&R.has(tp,/Evasion/i)&&!incap(id)){row.dmg.parts=shared.parts.map(p=>({...p,v:row.save.ok?0:Math.floor(p.v/2)}));row.evasion=1}}}
+        const tp=pcOf(id);if(s.save==='dex'&&s.half&&tp&&R.has(tp,/Evasion/i)&&!incap(id)){row.dmg.parts=shared.parts.map(p=>({...p,v:row.save.ok?0:Math.floor(p.v/2)}));row.evasion=1}
+        if(s.save==='dex'&&s.half&&!a.area&&(a.tg||[]).length===1&&tp&&R.has(tp,/^Shield Master/i)&&row.save.ok&&!incap(id)){row.dmg.parts=row.dmg.parts.map(p=>({...p,v:0}));row.evasion=1;row.shieldM=1}}}
     else if(s.auto&&s.per&&dl.length){row.dmg=rollDmg(false);out.dice.push(...row.dmg.dice)}
     else if(s.auto&&shared){row.dmg={parts:shared.parts.map(p=>({...p})),dice:[]}}
     else if(shared&&!s.save){row.dmg={parts:shared.parts.map(p=>({...p})),dice:[]}}
@@ -785,9 +807,11 @@ async function more(k,who){const pc=pcOf(who);const rd=round();const mk=(kk,o={}
     return act({who,label:lab,hp,use:C?['action']:[],anim:[{k:hm?'healn':'buff',to:[center(who)],n:hp[0]?hp[0].heal:0,col:'#7aff9a'}]})}
   switch(k){
     case 'countercharm':return act({who,label:`${nameOf(who)} performs Countercharm: allies within 30 ft have Advantage on saves against Charmed and Frightened until the end of their next turn`,fx:{add:[mk('countercharm',{label:'Countercharm',turnOf:who})]},use:C?['action']:[]});
+    case 'hotpants':{act0={type:'spell',who,sp:{n:'Hotpants of Distraction',l:0,r:60,save:'wis',tg:{n:1,side:'foe'},mark:{k:'goaded',dur:1,fail:1},anim:'mock',col:'#ff5a9a',t:'BA'},fixedDC:13,slot:0,title:'Hotpants: pick a creature that can see him',step:'aim',tg:[],tgN:1,col:'#ff5a9a',quick:1};K.panel();return}
+    case 'rune':{if(usesLeft(pc,/Anchoring Rune/i)===0){H().toast('The rune is used up until a long rest.',true);return}act0={type:'spell',who,sp:{n:'Anchoring Rune',l:0,r:5,area:{t:'sphere',s:15},zone:{n:'Anchoring Rune',dur:10,start:{save:'wis',note:'Constructs and undead only: speed halved on a failed save.'}},anim:'buff',col:'#c8a060',util:1,t:'A'},fixedDC:16,spendRe:/Anchoring Rune/i,slot:0,title:'Anchoring Rune: pick the square',step:'aim',tg:[],col:'#c8a060'};K.panel();return}
     case 'hide':{const en=Object.keys(K.minis).filter(x=>exists(x)&&sideOf(x)!==sideOf(who)&&!incap(x)&&!tokOf(x));const spot=en.filter(x=>sees(x,who)&&!['three','total'].includes(coverOf(x,who)));
       if(spot.length){H().toast(`Can’t hide: ${spot.map(nameOf).join(', ')} can see ${nameOf(who)}. You need to be heavily obscured or behind three-quarters cover, out of every enemy’s sight.`,true);return}
-      const dex=pc?R.abMod(pc,'dex'):Math.floor(((R.monOf(foeOf(who)||{}).scores||{}).dex||10)/2)-5;const prof=pc&&pc.dnd&&pc.dnd.skills&&pc.dnd.skills.stealth?R.profOf(pc)*(+pc.dnd.skills.stealth):0;const bon=dex+prof+exPen(who);
+      const dex=pc?R.abMod(pc,'dex'):Math.floor(((R.monOf(foeOf(who)||{}).scores||{}).dex||10)/2)-5;const prof=pc&&pc.dnd&&pc.dnd.skills&&pc.dnd.skills.stealth?R.profOf(pc)*(+pc.dnd.skills.stealth):0;const bon=dex+prof+exPen(who)+(passWT(who)?10:0);
       const typed=prompt(`${nameOf(who)} hides: Stealth +${bon} against DC 15. Type a real d20 roll, or leave it empty to roll here.`,'');if(typed===null)return;const r=typed.trim()?{kept:+typed}:d20('');const tot=r.kept+bon;
       if(tot<15)return act({who,label:`${nameOf(who)} tries to hide: Stealth ${tot} (DC 15), not hidden`,use:C?['action']:[]});
       return act({who,label:`${nameOf(who)} hides (Stealth ${tot})`,fx:{add:[{id:'h'+rid(),kind:'cond',on:who,k:'invisible',src:'hide',hide:1,dc:tot,r0:round()}]},use:C?['action']:[],anim:[{k:'buff',to:[center(who)],col:'#555c70'}]})}
@@ -1060,7 +1084,8 @@ function sightClear(ax,az,bx,bz,skip,noOb){const g=grid();if(!g)return true;cons
 function seesCell(id,x,z){const c=center(id);if(!c)return false;const S=sensesOf(id);const dist=Math.hypot(x+.5-c.x,z+.5-c.z)*5;const skip=new Set(cellsOf(id).map(([a,b])=>a+','+b));
   const bs=S.blind&&dist<=S.blind+2.5;viewer=id;const ok=sightClear(c.x,c.z,x+.5,z+.5,skip,bs)||cornersOf(x,z).some(([px,pz])=>sightClear(c.x,c.z,px,pz,skip,bs));viewer=null;if(!ok)return false;
   if(bs)return true;return illum(x,z)>=1||dist<=S.dv+2.5}
-function sees(a,b){if(!a||!b||a===b)return true;const ca=conds(a);if(ca.has('blinded')||ca.has('unconscious'))return false;if(conds(b).has('invisible')&&!marks(b).has('outlined')){const S=sensesOf(a),d=gapFt(a,b);if(!((S.blind&&d<=S.blind)||(S.tru&&d<=S.tru)))return false}
+const spiked=(a,b)=>Object.values(fxAll()).some(f=>f.kind==='mark'&&f.k==='mindspike'&&f.on===b&&f.src===a);
+function sees(a,b){if(!a||!b||a===b)return true;const ca=conds(a);if(ca.has('blinded')||ca.has('unconscious'))return false;if(spiked(a,b))return true;if(conds(b).has('invisible')&&!marks(b).has('outlined')){const S=sensesOf(a),d=gapFt(a,b);if(!((S.blind&&d<=S.blind)||(S.tru&&d<=S.tru)))return false}
   return cellsOf(b).some(([x,z])=>seesCell(a,x,z))}
 // cover, 2024 grid rules: from the attacker's best corner, lines to the four corners of the target's square
 const COVR={none:0,half:1,three:2,total:3},COVAC={none:0,half:2,three:5,total:0},COVN={half:'Half cover',three:'Three-quarters cover',total:'Total cover'};
@@ -1082,7 +1107,7 @@ function coverDex(ar,tgt){if(!ar||ar.t==='wall'||ar.t==='aura')return 0;const c=
 // ---- senses: darkvision by species or stat block, blindsight, truesight ----
 const SPECIES_DV={dwarf:120,orc:120,drow:120,'deep gnome':120,duergar:120,elf:60,gnome:60,tiefling:60,dragonborn:60,'half-elf':60,'half-orc':60,aasimar:60};
 const senseC={};
-function sensesOf(id){const now=Date.now();const c=senseC[id];if(c&&now-c.t<3000)return c.v;const pc=pcOf(id),f=foeOf(id);let txt='',dv=0;
+function sensesOf(id){const now=Date.now();const c=senseC[id];if(c&&now-c.t<3000)return c.v;const tk=fxAll()[id];if(tk&&tk.kind==='tok'){const v={dv:tk.shape==='eye'?30:60,blind:0,tru:0};senseC[id]={t:now,v};return v}const pc=pcOf(id),f=foeOf(id);let txt='',dv=0;
   if(pc&&!f){txt=(pc.entries||[]).filter(e=>e.active!==false).map(e=>e.name+' '+(e.desc||'')+' '+(e.fx||[]).map(x=>x.n||'').join(' ')).join(' ');const sp=String(pc.cls||'').split('·')[0].trim().toLowerCase();Object.keys(SPECIES_DV).forEach(k=>{if(sp.includes(k))dv=Math.max(dv,SPECIES_DV[k])})}
   else if(f){const m=R.monOf(f);txt=JSON.stringify(f)+' '+(m.traits||'')+' '+(m.senses||'');dv=+(m.dv||0)}
   const g=re=>{const x=txt.match(re);return x?+x[1]:0};const v={dv:Math.max(dv,g(/Darkvision\s*(\d+)/i)),blind:g(/Blindsight\s*(\d+)/i),tru:g(/Truesight\s*(\d+)/i)};senseC[id]={t:now,v};return v}
@@ -1093,6 +1118,7 @@ let litC={t:0,v:[]};
 function lights(){const now=Date.now();if(now-litC.t<150)return litC.v;const out=[];Object.entries(fxAll()).forEach(([k,f])=>{
     if(f.kind==='light'){if(f.on&&!exists(f.on))return;const c=f.on?center(f.on):{x:f.x+.5,z:f.z+.5};if(c)out.push({k,c,b:+f.b||0,d:+f.d||0,n:f.n,col:f.col||'#ffb050',on:f.on||null,fixed:!f.on})}
     else if(f.kind==='mark'&&f.k==='light'&&exists(f.on)){const c=center(f.on);if(c)out.push({k,c,b:20,d:20,n:'Light',col:'#fff2a0',on:f.on})}
+    else if(f.kind==='mark'&&f.k==='burning'&&exists(f.on)){const c=center(f.on);if(c)out.push({k,c,b:30,d:30,n:'Immolation',col:'#ff8a3a',on:f.on})}
     else if(f.kind==='mark'&&f.k==='outlined'&&exists(f.on)){const c=center(f.on);if(c)out.push({k,c,b:0,d:10,n:'Faerie Fire',col:'#e0b8ff',on:f.on})}});
   litC={t:now,v:out};return out}
 function illum(x,z){const a=ambient();if(a==='bright')return 2;let lv=a==='dim'?1:0;for(const L of lights()){const d=Math.hypot(x+.5-L.c.x,z+.5-L.c.z)*5;if(d<=L.b+2.5)return 2;if(d<=L.b+L.d+2.5)lv=1}return lv}
@@ -1103,7 +1129,7 @@ function hears(l,s){if(!l||!s)return true;const c=conds(l);if(c.has('deafened')|
 const fogOn=()=>!!fxAll().cfgfog;
 const LIGHTS=[{n:'Torch',b:20,d:20,carry:1,col:'#ffa040',info:'Bright 20 ft, dim 20 ft more. Click a creature to have it carry the torch.'},{n:'Lantern',b:30,d:30,carry:1,col:'#ffc060',info:'Bright 30 ft, dim 30 ft more.'},{n:'Campfire',b:20,d:20,col:'#ff8a30',info:'Bright 20 ft, dim 20 ft more, on the ground.'},{n:'Candle',b:5,d:5,col:'#ffd080',info:'Bright 5 ft, dim 5 ft more.'},{n:'Daylight (spell)',b:60,d:60,col:'#fff6d0',dispel:1,info:'Bright 60 ft, dim 60 ft more. Dispels Darkness it overlaps.'}];
 let fogSeen=null,fogSig='',fogObj=null,fogT=0;
-function partyEyes(){return Object.keys(B().pcs||{}).filter(id=>pcOf(id)&&!conds(id).has('unconscious')&&!conds(id).has('blinded'))}
+function partyEyes(){return Object.keys(B().pcs||{}).filter(id=>pcOf(id)&&!conds(id).has('unconscious')&&!conds(id).has('blinded')).concat(Object.entries(fxAll()).filter(([k,f])=>f.kind==='tok'&&f.shape==='eye'&&f.owner&&exists(f.owner)&&center(k)).map(([k])=>k))}
 function fogCompute(){const g=grid();if(!g)return null;const eyes=partyEyes();const sig=eyes.map(id=>{const p=posOf(id);return id+p.x+','+p.z}).join('|')+sightSig+ambient()+lights().map(L=>L.c.x+','+L.c.z+','+L.b+','+L.d).join(';');
   if(fogSeen&&sig===fogSig)return fogSeen;fogSig=sig;const seen=new Uint8Array(g.W*g.D);
   eyes.forEach(id=>{for(let z=0;z<g.D;z++)for(let x=0;x<g.W;x++){const i=z*g.W+x;if(!seen[i]&&seesCell(id,x,z))seen[i]=1}});return fogSeen=seen}
@@ -1120,7 +1146,7 @@ function lightTick(){const T=K.T;let changed=false;const a=ambient();
   while(ptPool.length<L.length){const p=new T.PointLight('#ffb050',0,10,1);p.userData.tx=1;const fl=new T.Mesh(new T.SphereGeometry(.12,10,8),new T.MeshBasicMaterial({color:'#ffd080'}));fl.visible=false;p.userData.fl=fl;K.root.add(p);K.root.add(fl);ptPool.push(p)}
   ptPool.forEach((p,i)=>{const l=L[i];if(!l){if(p.intensity){p.intensity=0;p.userData.fl.visible=false;changed=true}return}const y=l.on?1.4:.6;const ch=p.position.x!==l.c.x||p.position.z!==l.c.z||!p.intensity;p.color.set(l.col);p.distance=(l.b+l.d)/5+1;p.intensity=l.b?4:1.6;p.position.set(l.c.x,y,l.c.z);p.userData.fl.visible=!!l.fixed;p.userData.fl.position.set(l.c.x,.25,l.c.z);p.userData.fl.material.color.set(l.col);if(ch)changed=true});
   return changed}
-let orphT=0,orphPrev='';
+let orphT=0,orphPrev='';const secondSkip=new Set();
 function orphans(){if(!K.isDM()||K.tv||!K.ready||Date.now()-orphT<4000)return;orphT=Date.now();if(!party().length||!B().pcs)return;
   const dead=Object.entries(fxAll()).filter(([k,f])=>!k.startsWith('cfg')&&((f.kind==='tok'&&f.owner&&!exists(f.owner))||(f.on&&!exists(f.on)&&['cond','mark','light','hit'].includes(f.kind)))).map(([k])=>k).sort();
   const sig=dead.join(',');if(dead.length&&sig===orphPrev){orphPrev='';act({fx:{del:dead},noundo:true})}else orphPrev=sig}
@@ -1144,6 +1170,7 @@ function subtleOK(pc){return pc&&(R.has(pc,/Subtle Spell/i)||/Subtle Spell/i.tes
 const SKILLS={acrobatics:'dex','animal-handling':'wis',arcana:'int',athletics:'str',deception:'cha',history:'int',insight:'wis',intimidation:'cha',investigation:'int',medicine:'wis',nature:'int',perception:'wis',performance:'cha',persuasion:'cha',religion:'int','sleight-of-hand':'dex',stealth:'dex',survival:'wis'};
 const ABN={str:'Strength',dex:'Dexterity',con:'Constitution',int:'Intelligence',wis:'Wisdom',cha:'Charisma'};
 const capW=x=>x.replace(/(^|-)([a-z])/g,(m,a,b)=>(a?' ':'')+b.toUpperCase());
+const passWT=id=>Object.values(fxAll()).some(f=>f.kind==='zone'&&f.n==='Pass without Trace'&&inZone(f,id)&&(!f.src||sideOf(f.src)===sideOf(id)));
 const diceOf=str=>{const p=R.parseDice(String(str||''));return {dice:(p.dice||[]).map(d=>({t:d.t,n:d.n})),mod:p.mod||0}};
 function trayInfo(who,purpose,sub,target){
   const pc=who?pcOf(who):null,f=who?foeOf(who):null;const o={parts:[],dice:[],opt:[],adv:[],dis:[],subs:[],sub:sub||'',base:[{t:'d20',n:1}],kind:'check',dt:{},label:'',note:''};
@@ -1152,11 +1179,12 @@ function trayInfo(who,purpose,sub,target){
   const pb=pc&&!f?R.profOf(pc):0;const c=who?conds(who):new Set(),m=who?marks(who):new Set();
   const entTxt=pc?(pc.entries||[]).filter(e=>e.active!==false).map(e=>e.name+' '+(e.desc||'')+' '+(e.fx||[]).map(x=>(x.v||'')+' '+(x.n||'')).join(' ')).join(' | '):'';
   const d20test=()=>{if(who&&exPen(who))add('Exhaustion',exPen(who));if(m.has('inspired'))o.opt.push({t:'d10',l:'Bardic Inspiration'})};
-  const checkEff=()=>{d20test();if(m.has('guidance'))o.dice.push({t:'d4',n:1,l:'Guidance'});if(c.has('poisoned'))o.dis.push('Poisoned');
+  const checkEff=()=>{d20test();if(m.has('killer'))o.dis.push('Phantasmal Killer');const sab=purpose==='skill'?SKILLS[sub]:sub;if(sab==='str'||purpose==='skill'&&SKILLS[o.sub]==='str'){if(m.has('enfeebled'))o.dis.push('Ray of Enfeeblement');if(m.has('enlarged'))o.adv.push('Enlarged');if(m.has('reduced'))o.dis.push('Reduced')}if(m.has('guidance'))o.dice.push({t:'d4',n:1,l:'Guidance'});if(c.has('poisoned'))o.dis.push('Poisoned');
     if(c.has('frightened')){const fr=Object.values(fxAll()).find(x=>x.kind==='cond'&&x.k==='frightened'&&x.on===who);if(!fr||!fr.src||fr.src==='manual'||!exists(fr.src)||sees(who,fr.src))o.dis.push('Frightened (source in sight)')}
     if(pc)(pc.entries||[]).forEach(e=>{if(e.active===false)return;(e.fx||[]).forEach(x=>{if((x.w==='check'||x.w==='skill')&&/^[+-]?\d+$/.test(String(x.v||'').trim()))add(e.name,+x.v)})})};
   if(purpose==='skill'){o.subs=Object.keys(SKILLS).map(k=>[k,capW(k)]);const k=SKILLS[sub]?sub:'perception';o.sub=k;const ab=SKILLS[k];add(ABN[ab],abm(ab));
     const sk=(pc&&pc.dnd&&pc.dnd.skills)||{};const fl=+(typeof sk[k]==='object'?(sk[k]||{}).prof:sk[k])||0;if(fl)add(fl>=2?'Expertise':'Proficiency',pb*fl);else if(pc&&pc.dnd&&pc.dnd.half)add('Jack of All Trades',Math.floor(pb/2));
+    if(k==='stealth'&&who&&passWT(who))add('Pass without Trace',10);
     if(k==='stealth'&&/disadvantage on stealth/i.test(entTxt)&&!/no disadvantage on stealth/i.test(entTxt))o.dis.push('armor');o.label=capW(k)+' check';checkEff()}
   else if(purpose==='ability'){o.subs=Object.entries(ABN);const ab=ABN[sub]?sub:'str';o.sub=ab;add(ABN[ab],abm(ab));if(pc&&pc.dnd&&pc.dnd.half)add('Jack of All Trades',Math.floor(pb/2));o.label=ABN[ab]+' check';checkEff()}
   else if(purpose==='save'){o.subs=Object.entries(ABN).concat([['death','Death save']]);const ab=ABN[sub]||sub==='death'?sub:'dex';o.sub=ab;o.kind='save';
@@ -1468,7 +1496,8 @@ function partyStrip(){if(K.tv&&!K.isDM())return '';const on=party().filter(c=>(B
   return `<div class="tt-order tx-party"><span class="tt-ord-h">Party</span>${on.map(c=>{const live=isLive(c.id);const col=(H().crestCol&&H().crestCol(c.id))||'#888';
     return `<span class="tt-ochip ${live?'live':'away'}${c.id===K.myId()?' me':''}" style="--oc:${col}" title="${live?'Watching the map':'Not on the map: the DM moves and rolls for them'}"><b>${esc(K.nameOf(c.id))}</b></span>`}).join('')}${K.isDM()?`<span class="tt-ord-w">${on.filter(c=>isLive(c.id)).length} of ${on.length} live</span>`:''}</div>`}
 function afterClear(){const del=Object.keys(fxAll()).filter(k=>!k.startsWith('cfg'));const add=fxAll().cfgfog?[{...fxAll().cfgfog,id:'cfgfog',rev:{}}]:[];act0=null;return act({label:'',fx:{del,add},noundo:true})}
-window.TTX={trayInfo,afterClear,hideInOrder,_sight:{sees,coverOf,coverFromPt,seesCell,seenByParty,fogCompute,silenced,hears,illum,sensesOf},side,over,ui,down,move,up,sync,tick,esc:esc2,turnBtns,change,tools,key,tipExtra,isLive,partyStrip,speed,filterReach,canFly,_dbg:{rollDamage,weaponList,applyDef,saveRoll,spellDice,get opps(){return opps},get prev(){return prevPos},meleeReach,gapFt}};
+function costFor(id,t,v){if(v<=5)return v;if(marks(id).has('flying')||marks(id).has('dflight'))return 5;if(t==='water'&&marks(id).has('waterwalk'))return 5;return v}
+window.TTX={costFor,trayInfo,afterClear,hideInOrder,_sight:{sees,coverOf,coverFromPt,seesCell,seenByParty,fogCompute,silenced,hears,illum,sensesOf},side,over,ui,down,move,up,sync,tick,esc:esc2,turnBtns,change,tools,key,tipExtra,isLive,partyStrip,speed,filterReach,canFly,_dbg:{rollDamage,weaponList,applyDef,saveRoll,spellDice,get opps(){return opps},get prev(){return prevPos},meleeReach,gapFt}};
 // refresh once the module is in
 if(K.ready){K.poll(true)}
 })();
