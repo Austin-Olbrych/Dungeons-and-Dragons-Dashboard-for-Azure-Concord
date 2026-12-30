@@ -340,6 +340,8 @@ function prompts(){const out=[];const cur=K.curId(),rd=round();
   // short rest: spend hit dice
   if(restOn())party().forEach(c=>{if(!canControl(c.id)||(restOn().done||[]).includes(c.id))return;if(!(B().pcs||{})[c.id]&&Object.keys(B().pcs||{}).length)return;const h=hdOf(c);
     out.push({k:'rest-'+c.id,type:'rest',on:c.id,f:{},text:`Short rest: ${nameOf(c.id)} has ${h.left} of ${h.lv} hit dice (d${h.die} ${sg(h.con)} each), HP ${c.hp}/${c.hpMax}.`})});
+  // Legendary Resistance was used for the DM: keep it, or take it back and let the failure land
+  if(K.isDM()&&!K.tv)Object.entries(fxAll()).forEach(([k,f])=>{if(f.kind!=='lres'||f.kept||!exists(f.on))return;out.push({k,type:'lres',on:f.on,f,text:`${nameOf(f.on)} used Legendary Resistance against ${f.src?nameOf(f.src)+'’s ':''}${f.what||'that'} (${lresLeft(f.on)} left). Keep the success, or take it back and let it fail?`})});
   // readied actions waiting on their trigger
   Object.entries(fxAll()).forEach(([k,f])=>{if(f.kind!=='ready'||!exists(f.on)||!canControl(f.on))return;if(((K.CB()||{}).react||{})[f.on]&&K.curId()!==f.on)return;out.push({k,type:'ready',on:f.on,f,optional:1,text:`${nameOf(f.on)} is ready to ${f.desc||'act'} when “${f.trig||'the trigger happens'}”.`})});
   // Undead Fortitude: a monster at 0 HP gets a CON save
@@ -377,6 +379,7 @@ function promptsHTML(){const P=prompts().filter(p=>!p.silent);if(!P.length&&!opp
     :p.type==='deflect'?`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">${p.sup?'Parry':'Deflect'}</button><button class="btn sm" data-tt="x-prskip" data-i="${i}">No</button>`
     :p.type==='cutting'||p.type==='riposte'||p.type==='sentinel'?`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">${p.type==='cutting'?'Cutting Words':p.type==='riposte'?'Riposte':'Attack'}</button><button class="btn sm" data-tt="x-prskip" data-i="${i}">No</button>`
     :p.type==='rest'?`<input class="tx-num" id="tx-hd-${i}" type="number" min="0" value="${Math.min(hdOf(pcOf(p.on)).left,Math.max(0,Math.ceil((pcOf(p.on).hpMax-pcOf(p.on).hp)/Math.max(1,hdOf(pcOf(p.on)).die/2+1+hdOf(pcOf(p.on)).con))))}" title="Hit dice to spend"><input class="tx-num" id="tx-hdt-${i}" placeholder="real total" title="Rolled them yourself? Type the total healing"><button class="btn sm primary" data-tt="x-pr" data-i="${i}">Spend</button><button class="btn sm" data-tt="x-prskip" data-i="${i}">None</button>`
+    :p.type==='lres'?`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">Keep it</button><button class="btn sm" data-tt="x-prskip" data-i="${i}">Take it back</button>`
     :p.type==='ready'?`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">Trigger it</button><button class="btn sm" data-tt="x-prskip" data-i="${i}">Drop it</button>`
     :p.type==='parry'||p.type==='ufort'?`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">${p.type==='parry'?'Parry':'Roll CON save'}</button><button class="btn sm" data-tt="x-prskip" data-i="${i}">No</button>`
     :p.type==='burden'||p.type==='repulse2'||p.type==='second'?`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">${p.type==='burden'?'Share it':p.type==='second'?'Charge in':'Push'}</button><button class="btn sm" data-tt="x-prskip" data-i="${i}">No</button>`
@@ -387,6 +390,10 @@ function promptsHTML(){const P=prompts().filter(p=>!p.silent);if(!P.length&&!opp
     :`<button class="btn sm primary" data-tt="x-pr" data-i="${i}">${p.dmg?'Roll damage':'Apply'}</button>${p.dmg?`<input class="tx-num" id="tx-pr-${i}" placeholder="total">`:''}${p.optional?`<button class="btn sm" data-tt="x-prskip" data-i="${i}">Skip</button>`:''}`}</div></div>`).join('')}</div>`}
 async function resolvePrompt(i,skip){const p=prompts().filter(p=>!p.silent)[i];if(!p)return;const typed=+((K.el.querySelector('#tx-pr-'+i)||{}).value||0);const f=p.f;const rd=round();
   const markDone=(ph)=>{const nf={...f,id:p.k};if(f.kind==='zone'){nf.done={...(f.done||{}),[p.on]:rd+ph}}else nf.done=rd+ph;return nf};
+  if(p.type==='lres'&&!skip){await act({who:p.on,fx:{add:[{...f,id:p.k,kept:1}]},noundo:true});return}
+  if(p.type==='lres'&&skip){const sum=list=>list&&list.length?applyDef(p.on,list).total:0;const extra=Math.max(0,sum(f.full)-sum(f.got));
+    const cc=f.src?Object.values(fxAll()).find(x=>x.kind==='conc'&&x.on===f.src&&x.spell===f.what):null;const add=(f.failFx||[]).map(x=>({...x,id:'x'+rid(),grp:cc?cc.grp:x.grp,c:cc?1:x.c}));
+    await act({who:p.on,label:`${nameOf(p.on)} doesn’t use Legendary Resistance: the ${f.what||'save'} fails${extra?`, ${extra} more damage`:''}${add.length?`, ${add.map(x=>(R.COND[x.k]||R.MARK[x.k]||{n:x.k}).n).join(', ')}`:''}`,hp:extra?[{id:p.on,dmg:extra}]:[],fx:{del:[p.k],add}});return}
   if(p.type==='rest'){const n=skip?0:+((K.el.querySelector('#tx-hd-'+i)||{}).value||0);const t=+((K.el.querySelector('#tx-hdt-'+i)||{}).value||0);await shortRestSpend(p.on,n,t);return}
   if(skip&&p.type==='ready'){const cc=Object.entries(fxAll()).filter(([,x])=>x.kind==='conc'&&x.on===p.on&&/\(readied\)/.test(x.spell||'')).map(([k])=>k);await act({who:p.on,label:`${nameOf(p.on)} lets the readied action go`,fx:{del:[p.k,...cc]},noundo:true});return}
   if(p.type==='ready'){const r=f.resp||'';const cc=Object.entries(fxAll()).filter(([,x])=>x.kind==='conc'&&x.on===p.on&&/\(readied\)/.test(x.spell||'')).map(([k])=>k);await act({who:p.on,fx:{del:[p.k,...cc]},noundo:true});actorPick=p.on;
@@ -690,18 +697,18 @@ async function applyAttack(){const a=act0,r=a.res,t=a.tg[0],w=a.w,pc=pcOf(a.who)
   if(r.dmg){const inputs=[...K.el.querySelectorAll('[data-dp]')];inputs.forEach(inp=>{const i=+inp.dataset.dp;if(r.dmg.parts[i])r.dmg.parts[i].v=Math.max(0,+inp.value||0)});
     const res=applyDef(t,r.dmg.parts,false);hp.push({id:t,dmg:res.total});txt+=` for ${res.total} ${res.lines.map(l=>l.t).join('/')}`;
     if(rd.wolftooth&&r.hit){const sv=saveRoll(t,'con',17);if(sv.ok){const pi=r.dmg.parts.findIndex(p=>p.t==='poison');if(pi>=0){const cut=Math.floor(applyDef(t,[r.dmg.parts[pi]]).total/2);hp[0].dmg-=cut;txt+=` (poison halved)`}}}}
-  const dcW=pc?8+R.profOf(pc)+R.abMod(pc,w.ability||'str'):10;const fxr=[];let lrUsed=0;const sv=(ab,dc)=>{let r=saveRoll(t,ab,dc);if(!r.ok&&!r.auto&&foeOf(t)&&lresLeft(t)-lrUsed>0){lrUsed++;r={...r,ok:true,lres:1};add.push({id:'L'+rid(),kind:'lres',on:t,r0:round()});fxr.push('Legendary Resistance')}return r};
+  const dcW=pc?8+R.profOf(pc)+R.abMod(pc,w.ability||'str'):10;const fxr=[];let lrUsed=0;const sv=(ab,dc,fail,what)=>{let r=saveRoll(t,ab,dc);if(!r.ok&&!r.auto&&foeOf(t)&&lresLeft(t)-lrUsed>0){lrUsed++;r={...r,ok:true,lres:1};add.push({id:'L'+rid(),kind:'lres',on:t,src:a.who,what:what||w.name,r0:round(),failFx:fail?[{id:'x'+rid(),...fail,on:t,src:a.who,r0:round()}]:[]});fxr.push('Legendary Resistance')}return r};
   if(r.hit){
-    if(rd.mastery&&w.mastery){const m=a.mswap||w.mastery;if(m==='topple'){const s=sv('con',dcW);if(!s.ok){add.push({id:'p'+rid(),kind:'cond',on:t,k:'prone',src:a.who});fxr.push('Prone')}else fxr.push('stays up')}
+    if(rd.mastery&&w.mastery){const m=a.mswap||w.mastery;if(m==='topple'){const s=sv('con',dcW,{kind:'cond',k:'prone'},'Topple');if(!s.ok){add.push({id:'p'+rid(),kind:'cond',on:t,k:'prone',src:a.who});fxr.push('Prone')}else fxr.push('stays up')}
       if(m==='push'&&bigOf(t)<=2){const p=pushCells(a.who,t,2);if(p){pos.push({id:t,...p});fxr.push('pushed 10 ft')}}
       if(m==='sap')add.push({id:'m'+rid(),kind:'mark',on:t,k:'sapped',src:a.who,r0:round(),turnOf:a.who});if(m==='slow')add.push({id:'m'+rid(),kind:'mark',on:t,k:'slowed',src:a.who,r0:round(),v:10,turnOf:a.who});
       if(m==='vex')add.push({id:'m'+rid(),kind:'mark',on:t,k:'vexed',src:a.who,r0:round(),turnOf:a.who})}
     if(rd.stun&&pc&&!(await spendUse(pc,/^Focus Points/i,1,'Focus Points')))rd.stun=false;
-    if(rd.stun){cnt.once.stun=1;const dc=pc&&pc.dc?+pc.dc:15;const s=sv('con',dc);if(!s.ok){add.push({id:'s'+rid(),kind:'cond',on:t,k:'stunned',src:a.who,r0:round(),dur:1,spell:'Stunning Strike'});fxr.push('Stunned')}else{add.push({id:'m'+rid(),kind:'mark',on:t,k:'advnext',src:a.who,r0:round(),turnOf:a.who});fxr.push('resists the stun (speed halved)')}}
+    if(rd.stun){cnt.once.stun=1;const dc=pc&&pc.dc?+pc.dc:15;const s=sv('con',dc,{kind:'cond',k:'stunned',dur:1,spell:'Stunning Strike'},'Stunning Strike');if(!s.ok){add.push({id:'s'+rid(),kind:'cond',on:t,k:'stunned',src:a.who,r0:round(),dur:1,spell:'Stunning Strike'});fxr.push('Stunned')}else{add.push({id:'m'+rid(),kind:'mark',on:t,k:'advnext',src:a.who,r0:round(),turnOf:a.who});fxr.push('resists the stun (speed halved)')}}
     if(a.flurry&&a.flurry!=='ma'){const ohr=ohRider(a,t,pc);add.push(...ohr.add);pos.push(...ohr.pos);fxr.push(...ohr.txt)}
     if(rd.grab&&pc){cnt.once.grab=1;const gdc=gsDC(pc);const ab=saveBonus(t,'str')>=saveBonus(t,'dex')?'str':'dex';const s=sv(ab,gdc);if(!s.ok&&bigOf(t)<=bigOf(a.who)+1){add.push({id:'g'+rid(),kind:'cond',on:t,k:'grappled',src:a.who,dc:gdc,label:`Grappled (DC ${gdc})`});fxr.push('Grappled')}else fxr.push('slips the grab')}
-    if(rd.bm_trip&&bigOf(t)<=2){const s=sv('str',pc&&pc.dc?+pc.dc:16);if(!s.ok){add.push({id:'p'+rid(),kind:'cond',on:t,k:'prone',src:a.who});fxr.push('tripped Prone')}}
-    if(rd.bm_goad){const s=sv('wis',pc&&pc.dc?+pc.dc:16);if(!s.ok){add.push({id:'m'+rid(),kind:'mark',on:t,k:'goaded',src:a.who,r0:round(),turnOf:a.who});fxr.push('Goaded')}}
+    if(rd.bm_trip&&bigOf(t)<=2){const s=sv('str',pc&&pc.dc?+pc.dc:16,{kind:'cond',k:'prone'},'Trip Attack');if(!s.ok){add.push({id:'p'+rid(),kind:'cond',on:t,k:'prone',src:a.who});fxr.push('tripped Prone')}}
+    if(rd.bm_goad){const s=sv('wis',pc&&pc.dc?+pc.dc:16,{kind:'mark',k:'goaded',turnOf:a.who},'Goading Attack');if(!s.ok){add.push({id:'m'+rid(),kind:'mark',on:t,k:'goaded',src:a.who,r0:round(),turnOf:a.who});fxr.push('Goaded')}}
     if(rd.sentinel)add.push({id:'m'+rid(),kind:'mark',on:t,k:'speed0',src:a.who,r0:round(),turnOf:a.who});
     if(w.mon&&w.mon.rider==='push10'){const p=pushCells(a.who,t,2);if(p){pos.push({id:t,...p});fxr.push('pushed 10 ft')}}
     if(w.mon&&w.mon.rider==='grapple'&&bigOf(t)<=bigOf(a.who)+1){add.push({id:'g'+rid(),kind:'cond',on:t,k:'grappled',src:a.who,dc:w.mon.dc||12,label:`Grappled (DC ${w.mon.dc||12})`});fxr.push('Grappled')}
@@ -751,7 +758,7 @@ function pushCells(from,t,n){const a=center(from),b=center(t),p=posOf(t);if(!a||
   if(x===p.x&&z===p.z)return null;return {x,z,face:p.face||0,fly:!!p.fly}}
 
 /* ======================= resolving a spell ======================= */
-async function castSpell(){const a=act0,s=a.sp,pc=pcOf(a.who);const L=a.slot;const lvl=pc?R.levelOf(pc):11;const dc=a.fixedDC||a.dcOverride||spellDC(a.who);
+async function castSpell(){const a=act0,s=a.sp,pc=pcOf(a.who);if(a.extraFx)a.extraFx=a.extraFx.filter(x=>x.kind!=='lres');const L=a.slot;const lvl=pc?R.levelOf(pc):11;const dc=a.fixedDC||a.dcOverride||spellDC(a.who);
   const typedDmg=+((K.el.querySelector('#tx-dmgtyped')||{}).value||0);
   const svTyped={},hvTyped={};K.el.querySelectorAll('[data-sv]').forEach(i=>{if(i.value)svTyped[i.dataset.sv]=+i.value});K.el.querySelectorAll('[data-hv]').forEach(i=>{if(i.value)hvTyped[i.dataset.hv]=i.value.split(/[ ,]+/).map(Number).filter(n=>n>0)});
   if(s.opts)a.opt=(K.el.querySelector('#tx-opt')||{}).value||a.opt;if(s.types)a.dtype=(K.el.querySelector('#tx-dtype')||{}).value||a.dtype;
@@ -771,10 +778,11 @@ async function castSpell(){const a=act0,s=a.sp,pc=pcOf(a.who);const L=a.slot;con
       row.hit=r.kept!==1&&(r.kept===20||tot>=ac);row.crit=r.kept===20;row.atk=tot;row.ac=ac;row.kept=r.kept;out.dice.push(...r.vals);
       if(row.hit&&dl.length){row.dmg=rollDmg(row.crit);out.dice.push(...row.dmg.dice);if(s.leap){const v=row.dmg.dice.filter(x=>x.t==='d8').map(x=>x.v);if(new Set(v).size<v.length)row.leap=1}}}
     else if(s.save&&!(s.saveOnlyFoe&&ally)){if(careful&&ally&&carefulLeft>0){row.save={ok:true,total:'auto',careful:1};carefulLeft--}else{
-        const cx=s.save==='dex'&&!s.noCover?(a.area?coverDex(a.area,id):(()=>{const c=coverOf(a.who,id);return c==='half'?2:c==='three'?5:0})()):0;magicCtx=!s.notMagic;let r=saveRoll(id,s.save,dc,svTyped[id],cx);magicCtx=false;if(!r.ok&&!r.auto&&foeOf(id)&&lresLeft(id)>0&&(s.l>=1||s.cond||s.mark||s.save!=='dex')){r={...r,ok:true,lres:1};a.extraFx=(a.extraFx||[]).concat([{id:'L'+rid(),kind:'lres',on:id,r0:round()}]);row.lres=1}if(heighten&&!svTyped[id]&&!r.auto){const r2=saveRoll(id,s.save,dc,null,cx);if(r2.total<r.total)r=r2;heighten=false}row.save=r}
+        const cx=s.save==='dex'&&!s.noCover?(a.area?coverDex(a.area,id):(()=>{const c=coverOf(a.who,id);return c==='half'?2:c==='three'?5:0})()):0;magicCtx=!s.notMagic;let r=saveRoll(id,s.save,dc,svTyped[id],cx);magicCtx=false;if(!r.ok&&!r.auto&&foeOf(id)&&lresLeft(id)>0&&(s.l>=1||s.cond||s.mark||s.save!=='dex')){r={...r,ok:true,lres:1};a.extraFx=(a.extraFx||[]).concat([{id:'L'+rid(),kind:'lres',on:id,src:a.who,what:s.n,r0:round(),failFx:[].concat(s.cond&&s.cond.fail?[{kind:'cond',k:s.cond.k,dur:s.cond.dur,rs:s.cond.rs,spell:s.n}]:[],s.mark&&s.mark.fail?[{kind:'mark',k:s.mark.k,dur:s.mark.dur,spell:s.n}]:[]).map(x=>({id:'x'+rid(),...x,on:id,src:a.who,r0:round()}))}]);row.lres=1}if(heighten&&!svTyped[id]&&!r.auto){const r2=saveRoll(id,s.save,dc,null,cx);if(r2.total<r.total)r=r2;heighten=false}row.save=r}
       if(shared){row.dmg={parts:shared.parts.map(p=>({...p,v:row.save.ok?(s.half?Math.floor(p.v/2):0):p.v})),dice:[]};
         // Evasion: DEX save for half → none on a success, half on a fail
         const tp=pcOf(id);if(s.save==='dex'&&s.half&&tp&&R.has(tp,/Evasion/i)&&!incap(id)){row.dmg.parts=shared.parts.map(p=>({...p,v:row.save.ok?0:Math.floor(p.v/2)}));row.evasion=1}
+        if(row.lres){const lf=(a.extraFx||[]).find(x=>x.kind==='lres'&&x.on===id&&!x.full);if(lf){lf.full=shared.parts.map(p=>({t:p.t,v:p.v}));lf.got=row.dmg.parts.map(p=>({t:p.t,v:p.v}))}}
         if(s.save==='dex'&&s.half&&!a.area&&(a.tg||[]).length===1&&tp&&R.has(tp,/^Shield Master/i)&&row.save.ok&&!incap(id)){row.dmg.parts=row.dmg.parts.map(p=>({...p,v:0}));row.evasion=1;row.shieldM=1}}}
     else if(s.auto&&s.per&&dl.length){row.dmg=rollDmg(false);out.dice.push(...row.dmg.dice)}
     else if(s.auto&&shared){row.dmg={parts:shared.parts.map(p=>({...p})),dice:[]}}
