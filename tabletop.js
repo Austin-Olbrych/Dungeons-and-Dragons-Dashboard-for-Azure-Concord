@@ -165,7 +165,7 @@ function figure(c){const g=new T.Group(),r=raceOf(c),k=classOf(c),col=(H().crest
   if(w==='lute'||k==='bard'){const lute=new T.Group();const bdy=new T.Mesh(new T.SphereGeometry(.13,10,8),mat('#a8743c'));bdy.scale.set(1,1.2,.45);lute.add(bdy);const nk=new T.Mesh(new T.BoxGeometry(.04,.32,.03),mat('#5a3a1f'));nk.position.y=.26;lute.add(nk);lute.position.set(0,.72,-.2);lute.rotation.z=.5;body.add(lute)}
   if(/off:[^|]*shield/.test(heldNames(c))){const sh=new T.Mesh(new T.CylinderGeometry(.2,.2,.04,14),mat(col,{m:.3,r:.5}));sh.rotation.z=Math.PI/2;sh.position.set(-.1,-.25,.05);arms[0].add(sh);arms[0].rotation.x=-.9}
   if(k==='artificer'){const pk=new T.Mesh(new T.BoxGeometry(.26,.3,.14),mat('#5a4a30'));pk.position.set(0,.74,-.2);body.add(pk)}
-  body.scale.setScalar(sc);g.add(body);
+  body.scale.setScalar(sc);g.add(body);g.userData.body=body;
   // base in the player's colour
   const base=new T.Mesh(new T.CylinderGeometry(.42,.45,.08,28),mat(col,{flat:false,r:.6}));base.position.y=.04;g.add(base);
   const rim=new T.Mesh(new T.TorusGeometry(.44,.025,6,32),mat('#d8c48a',{m:.6,r:.4,flat:false}));rim.rotation.x=Math.PI/2;rim.position.y=.08;g.add(rim);
@@ -201,7 +201,7 @@ function monster(f){const g=new T.Group(),big=SZ(f.size),col=f.col||'#7a4a3a',fu
     const hd=new T.Mesh(new T.SphereGeometry(.15,12,10),mat('#d9a882'));hd.position.y=1.08;body.add(hd);const hood=new T.Mesh(new T.SphereGeometry(.17,12,8,0,Math.PI*2,0,Math.PI*.6),om);hood.position.y=1.09;hood.rotation.x=-.3;body.add(hood);
     const mask=new T.Mesh(new T.BoxGeometry(.24,.08,.05),dk);mask.position.set(0,1.04,.13);body.add(mask);const a=new T.Mesh(new T.CylinderGeometry(.05,.045,.38,7),om);a.position.set(.25,.72,.12);a.rotation.x=-.8;body.add(a);
     const bl=new T.Mesh(new T.BoxGeometry(.045,.5,.015),mat('#c9ced6',{m:.7,r:.3}));bl.position.set(.26,.72,.5);bl.rotation.x=Math.PI/2.3;body.add(bl)}
-  body.scale.setScalar(1+(big-1)*.75);g.add(body);
+  body.scale.setScalar(1+(big-1)*.75);g.add(body);g.userData.body=body;
   const base=new T.Mesh(new T.CylinderGeometry(.42*big+(big-1)*.08,.45*big+(big-1)*.08,.08,28),mat('#3a1f1f',{flat:false}));base.position.y=.04;g.add(base);
   const rim=new T.Mesh(new T.TorusGeometry(.44*big+(big-1)*.08,.025,6,32),mat('#b8423a',{flat:false,m:.4,r:.4}));rim.rotation.x=Math.PI/2;rim.position.y=.08;g.add(rim);
   shadowAll(g,true,false);g.userData={body,rim,base,big};return g}
@@ -529,7 +529,7 @@ function trayHTML(){const t=tray,party=H().party()||[];const info=traySet();cons
       ${info.adv.length||info.dis.length?`<div class="tt-why">${info.adv.length?`Advantage: ${esc(info.adv.join(', '))}. `:''}${info.dis.length?`Disadvantage: ${esc(info.dis.join(', '))}.`:''}</div>`:''}
       ${info.note?`<div class="tt-why">${esc(info.note)}</div>`:''}
       ${info.opt.length?`<div class="tt-mods">${info.opt.map((x,i)=>`<button class="tt-mod" data-tt="topt" data-v="${i}" title="${x.t?'Adds a '+x.t:'Turns on Advantage'}">${esc(x.l)}${x.t?' +'+x.t:''}</button>`).join('')}</div>`:''}
-      <div class="tt-row"><label class="tt-in">Other bonus <input type="number" id="tt-mod" value="${t.mod}" class="tt-small"></label><label class="tt-in tt-grow">Real dice <input id="tt-real" value="${esc(t.real)}" placeholder="${d20k?(t.adv?'both d20s: 14, 6':'your d20'):'each die: 3, 5, 6'}"></label><button class="btn primary" data-tt="troll">${(t.real||'').trim()?'Add it up':'Roll'}</button></div></div>
+      <div class="tt-row">${isDM()?`<label class="tt-chk" title="Roll behind the DM screen: players don’t see it"><input type="checkbox" data-tt="thide"${t.hidden?' checked':''}> Only me</label>`:''}<label class="tt-in">Other bonus <input type="number" id="tt-mod" value="${t.mod}" class="tt-small"></label><label class="tt-in tt-grow">Real dice <input id="tt-real" value="${esc(t.real)}" placeholder="${d20k?(t.adv?'both d20s: 14, 6':'your d20'):'each die: 3, 5, 6'}"></label><button class="btn primary" data-tt="troll">${(t.real||'').trim()?'Add it up':'Roll'}</button></div></div>
   </div></div>`}
 function readTray(){const q=s=>el.querySelector(s);const v=x=>q(x)?q(x).value:undefined;if(v('#tt-mod')!==undefined)tray.mod=+v('#tt-mod')||0;if(v('#tt-vs')!==undefined)tray.vs=v('#tt-vs');if(v('#tt-tgt')!==undefined)tray.target=v('#tt-tgt');if(v('#tt-as')!==undefined)tray.as=v('#tt-as');if(v('#tt-real')!==undefined)tray.real=v('#tt-real');if(v('#tt-for')!==undefined)tray.purpose=v('#tt-for');if(v('#tt-sub')!==undefined)tray.sub=v('#tt-sub')}
 function trayRoll(){readTray();const t=tray;const who=trayWho();const party=H().party()||[];const info=trayInfoNow();const d20k=info.kind!=='dmg'&&info.kind!=='plain';
@@ -544,13 +544,14 @@ function trayRoll(){readTray();const t=tray;const who=trayWho();const party=H().
   const col=who&&isPC(who)&&H().crestCol?H().crestCol(who):'#7a2a2a';const mod=info.total+(+t.mod||0);
   const why=info.label+(info.parts.length||+t.mod?' ('+info.parts.map(p=>`${sg(p.v)} ${p.l}`).concat(+t.mod?[`${sg(+t.mod)} other`]:[]).join(', ')+')':'');
   const r=rollAndSend([],mod,why,{values:dice,kind:info.kind==='plain'?'check':info.kind,adv:d20k?t.adv:'',vs,target,crit:t.crit,who:who?nameOf(who):'DM',whoId:who||'',col,typed:!!values,from,at:tgtPos||(who&&posOf(who))||null});
-  t.real='';const ri=el.querySelector('#tt-real');if(ri)ri.value='';pOp('roll',{roll:r});panel()}
+  t.real='';const ri=el.querySelector('#tt-real');if(ri)ri.value='';if(isDM()&&t.hidden)H().toast('Hidden roll: only you saw it.');else pOp('roll',{roll:r});panel()}
 function groundAt(node){const r=node.getBoundingClientRect(),c=cv.getBoundingClientRect();const ev={clientX:Math.max(c.left+20,Math.min(c.right-20,r.left+r.width/2)),clientY:Math.max(c.top+20,Math.min(c.bottom-20,r.top-10))};const rc=ray();rc.setFromCamera(ndc(ev),cam);const v=new T.Vector3();if(!rc.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),v))return null;return {x:Math.max(.5,Math.min(W-.5,v.x)),z:Math.max(.5,Math.min(D-.5,v.z))}}
 function freeNear(sx,sz){const occ=occupied();for(let r=0;r<8;r++)for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){const x=sx+dx,z=sz+dz;if(canStand(x,z,1)&&!occ[key(x,z)])return {x,z}}return {x:sx,z:sz}}
 function onUI(ev){const b=ev.target.closest('[data-tt]');if(!b)return;const a=b.dataset.tt,id=b.dataset.id;if(window.TTX&&window.TTX.ui(a,b,ev))return;
   if(a==='measure'){mode=mode==='measure'?'move':'measure';meas=null;measObj=clearObj(measObj);if(mode==='measure')deselect();panel()}
   else if(a==='tray'){readTray&&trayOpen&&readTray();trayOpen=!trayOpen;panel()}
   else if(a==='tadd'){readTray();tray.dice[b.dataset.v]=Math.min(12,(tray.dice[b.dataset.v]||0)+1);panel()}
+  else if(a==='thide'){readTray();tray.hidden=!tray.hidden;panel()}
   else if(a==='topt'){readTray();const x=trayInfoNow().opt[+b.dataset.v];if(x){if(x.t)tray.dice[x.t]=(tray.dice[x.t]||0)+1;if(x.adv){tray.adv='adv';tray.advSet=true}}panel()}
   else if(a==='tmod'){readTray();tray.mod=+b.dataset.v;tray.why=b.dataset.l;const mi=el.querySelector('#tt-mod');if(mi)mi.value=tray.mod;panel()}else if(a==='tadv'){readTray();tray.advSet=true;tray.adv=b.dataset.v;panel()}
   else if(a==='tcrit'){readTray();tray.crit=b.checked;panel()}
