@@ -683,7 +683,7 @@ async function applyAttack(){const a=act0,r=a.res,t=a.tg[0],w=a.w,pc=pcOf(a.who)
   if(r.dmg){const inputs=[...K.el.querySelectorAll('[data-dp]')];inputs.forEach(inp=>{const i=+inp.dataset.dp;if(r.dmg.parts[i])r.dmg.parts[i].v=Math.max(0,+inp.value||0)});
     const res=applyDef(t,r.dmg.parts,false);hp.push({id:t,dmg:res.total});txt+=` for ${res.total} ${res.lines.map(l=>l.t).join('/')}`;
     if(rd.wolftooth&&r.hit){const sv=saveRoll(t,'con',17);if(sv.ok){const pi=r.dmg.parts.findIndex(p=>p.t==='poison');if(pi>=0){const cut=Math.floor(applyDef(t,[r.dmg.parts[pi]]).total/2);hp[0].dmg-=cut;txt+=` (poison halved)`}}}}
-  const dcW=pc?8+R.profOf(pc)+R.abMod(pc,w.ability||'str'):10;const sv=(ab,dc)=>saveRoll(t,ab,dc);const fxr=[];
+  const dcW=pc?8+R.profOf(pc)+R.abMod(pc,w.ability||'str'):10;const fxr=[];let lrUsed=0;const sv=(ab,dc)=>{let r=saveRoll(t,ab,dc);if(!r.ok&&!r.auto&&foeOf(t)&&lresLeft(t)-lrUsed>0){lrUsed++;r={...r,ok:true,lres:1};add.push({id:'L'+rid(),kind:'lres',on:t,r0:round()});fxr.push('Legendary Resistance')}return r};
   if(r.hit){
     if(rd.mastery&&w.mastery){const m=a.mswap||w.mastery;if(m==='topple'){const s=sv('con',dcW);if(!s.ok){add.push({id:'p'+rid(),kind:'cond',on:t,k:'prone',src:a.who});fxr.push('Prone')}else fxr.push('stays up')}
       if(m==='push'&&bigOf(t)<=2){const p=pushCells(a.who,t,2);if(p){pos.push({id:t,...p});fxr.push('pushed 10 ft')}}
