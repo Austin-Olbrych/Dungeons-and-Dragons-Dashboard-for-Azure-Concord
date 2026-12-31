@@ -17,9 +17,9 @@ const cam3={tx:W/2,tz:D/2,yaw:0,pitch:Math.PI/4,dist:CAMO.dist};
 const TER={
   grass:{n:'Grass',cost:5,c:'#5f8a3a'},
   path:{n:'Dirt path',cost:5,c:'#9a7a4e'},
-  water:{n:'River',cost:10,tip:'Difficult terrain: swimming, 10 ft per square. Heavy armor wearers may need an Athletics check in the fast water.'},
+  water:{n:'River',cost:10,tip:'Each foot of movement costs 1 extra foot (10 ft a square) unless you have a swim speed.'},
   bridge:{n:'Bridge',cost:5,tip:'Planks over the river.'},
-  tree:{n:'Tree',block:true,tip:'Blocks movement. A trunk between you and the target is three-quarters cover.'},
+  tree:{n:'Tree',block:true,tip:'Blocks movement. A trunk between you and the target is three-quarters cover. Climbable.'},
   bush:{n:'Bushes',cost:10,tip:'Difficult terrain, 10 ft per square. Lightly obscured: Perception that relies on sight has disadvantage.'},
   rock:{n:'Boulder',block:true,tip:'Blocks movement. Half cover for anyone behind it.'},
   wall:{n:'Shack wall',block:true,tip:'Solid log wall. Blocks movement and sight.'},
@@ -210,7 +210,7 @@ function monster(f){const g=new T.Group(),big=SZ(f.size),col=f.col||'#7a4a3a',fu
 const key=(x,z)=>x+','+z;
 const dist=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.z-b.z))*SQ;
 function occupied(exceptId){const o={};const add=(id,p,big,foe)=>{for(let i=0;i<big;i++)for(let j=0;j<big;j++)o[key(p.x+i,p.z+j)]={id,foe}};
-  Object.entries(B.pcs||{}).forEach(([id,p])=>{if(id!==exceptId)add(id,p,1,false)});Object.entries(allFoes()).forEach(([id,f])=>{if(id!==exceptId)add(id,f,f.size==='L'?2:1,true)});return o}
+  const bg=(id,d)=>minis[id]&&minis[id].big||d;Object.entries(B.pcs||{}).forEach(([id,p])=>{if(id!==exceptId)add(id,p,bg(id,1),false)});Object.entries(allFoes()).forEach(([id,f])=>{if(id!==exceptId)add(id,f,bg(id,SZ(f.size)),true)});return o}
 function canStand(x,z,big){for(let i=0;i<big;i++)for(let j=0;j<big;j++){const t=MAP.cell(x+i,z+j);if(!t||TER[t].block)return false}return true}
 function cellCost(x,z,big,id){let c=5;for(let i=0;i<big;i++)for(let j=0;j<big;j++){const t=MAP.cell(x+i,z+j);if(!t||TER[t].block)return Infinity;let v=TER[t].cost||5;if(id&&window.TTX&&TTX.costFor)v=TTX.costFor(id,t,v);c=Math.max(c,v)}return c}
 function reachFrom(id,start,speed,big,isFoe){const occ=occupied(id),best={},len={},prev={},q=[[0,start.x,start.z,0]];best[key(start.x,start.z)]=0;len[key(start.x,start.z)]=0;
@@ -272,7 +272,7 @@ function finishRoll(r,o){const ds=r.dice,mod=r.mod||0;
 function typedShow(r){clearOld();const st=rollStages(r),tx=st[0];const p=(r.whoId&&posOf(r.whoId))||{x:cam3.tx,z:cam3.tz};const g=new T.Group();const lab=onTop(labelSprite(tx.main,tx.col,{t:tx.sub+' (real dice)',c:'#ffe08a'}));lab.position.set(p.x+.5,2.6,p.z+.5);g.add(lab);root.add(g);rolling.push({roll:r,sim:{frames:[[]],hits:[],ups:[]},grp:g,meshes:[],t:0,fi:0,hitI:0,shown:true,end:0,lab,stage2:st[1]||null})}
 const nameOf=id=>{const c=(H().party()||[]).find(x=>x.id===id);return c?(H().first?H().first(c.name):c.name):(allFoes()[id]||{}).name||id};
 async function pullHidden(){try{const g=await H().rpc('dm_get',{pin:H().pin()});HID=(g&&g.docs&&g.docs[BID()+'-dm'])||{foes:{}}}catch(e){}}
-async function send(fn,args,ok){busy=true;try{const r=await H().rpc(fn,args);if(typeof r==='string'&&r!=='ok')throw new Error(r);busy=false;await poll(true);if(ok)H().toast(ok)}catch(e){busy=false;H().toast(e.message||String(e),true);await poll(true)}}
+async function send(fn,args,ok){busy=true;try{const r=await H().rpc(fn,args);if(typeof r==='string'&&r!=='ok')throw new Error(r);busy=false;await poll(true);if(ok)H().toast(ok);return true}catch(e){busy=false;H().toast(e.message||String(e),true);await poll(true);return false}}
 const CB=()=>B.combat||null,inCombat=()=>!!(CB()&&CB().phase==='on'),curId=()=>inCombat()&&CB().cur?CB().cur.id:null;
 const isPC=id=>(H().party()||[]).some(c=>c.id===id);
 const SZ=s=>({L:2,H:3,G:4})[s]||1;
